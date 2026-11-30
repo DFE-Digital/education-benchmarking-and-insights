@@ -1,3 +1,4 @@
+using System.Globalization;
 using AutoFixture;
 using Moq;
 using Platform.Api.LocalAuthority.Features.Accounts.Models;
@@ -87,8 +88,8 @@ public class WhenHighNeedsServiceQueries
 
         var historyParams = actualHistoryQuery.QueryTemplate.Parameters?.GetTemplateParameters("StartYear", "EndYear");
         Assert.NotNull(historyParams);
-        Assert.Equal(years.StartYear, historyParams["StartYear"]);
-        Assert.Equal(years.EndYear, historyParams["EndYear"]);
+        Assert.Equal(years.StartYear.ToString(CultureInfo.InvariantCulture), historyParams["StartYear"]);
+        Assert.Equal(years.EndYear.ToString(CultureInfo.InvariantCulture), historyParams["EndYear"]);
     }
 
     [Fact]
