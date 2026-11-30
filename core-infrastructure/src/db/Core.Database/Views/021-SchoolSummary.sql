@@ -21,5 +21,9 @@ AS
            -- See: https://learn.microsoft.com/en-us/azure/search/search-normalizers
            LOWER(s.SchoolName) AS SchoolNameSortable
     FROM School s
-             LEFT JOIN CurrentDefaultFinancial f on f.URN = s.URN
+             LEFT JOIN Parameters p ON p.Name = 'CurrentYear'
+             LEFT JOIN Financial f
+                       ON f.RunType = 'default'
+                           AND f.RunId = p.Value
+                           AND f.URN = s.URN
 GO
