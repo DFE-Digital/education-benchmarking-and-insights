@@ -1,5 +1,5 @@
 ﻿DROP VIEW IF EXISTS VW_LASchoolRiskMetricsDefault
-    GO
+GO
 
 CREATE VIEW VW_LASchoolRiskMetricsDefault AS
 SELECT RunId
@@ -12,10 +12,10 @@ SELECT RunId
      , RiskIndicatorContribution
      , RiskIndicatorContributionMax
 FROM LASchoolRiskIndicators
-    GO
+GO
 
 DROP VIEW IF EXISTS VW_LASchoolRiskMetricsDefaultCurrent
-    GO
+GO
 
 CREATE VIEW VW_LASchoolRiskMetricsDefaultCurrent AS
 SELECT URN
@@ -26,6 +26,6 @@ SELECT URN
      , RiskIndicatorFlag
      , RiskIndicatorContribution
      , RiskIndicatorContributionMax
-FROM VW_LASchoolRiskMetricsDefault
+FROM LASchoolRiskIndicators
 WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
-    GO
+GO

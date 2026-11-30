@@ -1,5 +1,5 @@
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryActual
-    GO
+GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryActual
 AS
@@ -9,7 +9,7 @@ SELECT n.RunType,
        n.TotalPupils,
        n.FinanceType,
        n.OverallPhase,
-       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL)      AS PupilTeacherRatio,
+       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL) AS PupilTeacherRatio,
        n.EHCPlan,
        n.SENSupport,
        s.SchoolName,
@@ -19,117 +19,130 @@ SELECT n.RunType,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM NonFinancial n
-         LEFT JOIN School s on n.URN = s.URN
+         LEFT JOIN School s ON n.URN = s.URN
 -- exclude non-lead federation schools
 WHERE s.FederationLeadURN = s.URN -- federation lead
-OR s.FederationLeadURN IS NULL -- not federated
-    GO
+   OR s.FederationLeadURN IS NULL -- not federated
+GO
 
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryPercentPupil
-    GO
+GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryPercentPupil
 AS
-SELECT RunType,
-       RunId,
-       URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       IIF(TotalPupils > 0.0, (EHCPlan / TotalPupils) * 100, NULL)      AS EHCPlan,
-       IIF(TotalPupils > 0.0, (SENSupport / TotalPupils) * 100, NULL)   AS SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryActual
-    GO
+SELECT n.RunType,
+       n.RunId,
+       n.URN,
+       n.TotalPupils,
+       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL) AS PupilTeacherRatio,
+       IIF(n.TotalPupils > 0.0, (n.EHCPlan / n.TotalPupils) * 100, NULL)    AS EHCPlan,
+       IIF(n.TotalPupils > 0.0, (n.SENSupport / n.TotalPupils) * 100, NULL) AS SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM NonFinancial n
+         LEFT JOIN School s ON n.URN = s.URN
+WHERE s.FederationLeadURN = s.URN
+   OR s.FederationLeadURN IS NULL
+GO
 
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryDefaultActual
-    GO
+GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryDefaultActual AS
-SELECT RunId,
-       URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       EHCPlan,
-       SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryActual
-WHERE RunType = 'default'
-    GO
+SELECT n.RunId,
+       n.URN,
+       n.TotalPupils,
+       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL) AS PupilTeacherRatio,
+       n.EHCPlan,
+       n.SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM NonFinancial n
+         LEFT JOIN School s ON n.URN = s.URN
+WHERE n.RunType = 'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
+GO
 
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryDefaultPercentPupil
-    GO
+GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryDefaultPercentPupil AS
-SELECT RunId,
-       URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       EHCPlan,
-       SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryPercentPupil
-WHERE RunType = 'default'
-    GO
+SELECT n.RunId,
+       n.URN,
+       n.TotalPupils,
+       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL) AS PupilTeacherRatio,
+       IIF(n.TotalPupils > 0.0, (n.EHCPlan / n.TotalPupils) * 100, NULL)    AS EHCPlan,
+       IIF(n.TotalPupils > 0.0, (n.SENSupport / n.TotalPupils) * 100, NULL) AS SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM NonFinancial n
+         LEFT JOIN School s ON n.URN = s.URN
+WHERE n.RunType = 'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
+GO
 
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryDefaultCurrentActual
-    GO
+GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryDefaultCurrentActual AS
-SELECT URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       EHCPlan,
-       SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryDefaultActual
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
-    GO
+SELECT n.URN,
+       n.TotalPupils,
+       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL) AS PupilTeacherRatio,
+       n.EHCPlan,
+       n.SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM NonFinancial n
+         LEFT JOIN School s ON n.URN = s.URN
+WHERE n.RunType = 'default'
+  AND n.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
+GO
 
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryDefaultCurrentPercentPupil
-    GO
+GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryDefaultCurrentPercentPupil AS
-SELECT URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       EHCPlan,
-       SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryDefaultPercentPupil
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
-    GO
+SELECT n.URN,
+       n.TotalPupils,
+       IIF(n.TeachersFTE > 0.0, (n.TotalPupils / n.TeachersFTE), NULL) AS PupilTeacherRatio,
+       IIF(n.TotalPupils > 0.0, (n.EHCPlan / n.TotalPupils) * 100, NULL)    AS EHCPlan,
+       IIF(n.TotalPupils > 0.0, (n.SENSupport / n.TotalPupils) * 100, NULL) AS SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM NonFinancial n
+         LEFT JOIN School s ON n.URN = s.URN
+WHERE n.RunType = 'default'
+  AND n.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
+GO

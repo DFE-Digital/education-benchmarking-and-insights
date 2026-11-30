@@ -10,9 +10,9 @@ SELECT s.URN,
        f.InYearBalance,
        f.RevenueReserve
 FROM School s
-         LEFT JOIN Financial f on f.URN = s.URN
-WHERE RunType = 'default'
-  AND RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+         INNER JOIN Financial f ON f.URN = s.URN
+WHERE f.RunType = 'default'
+  AND f.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
 GO
 
 DROP VIEW IF EXISTS VW_BalanceSchoolDefaultActual
@@ -79,9 +79,10 @@ SELECT RunId,
        URN,
        OverallPhase,
        FinanceType,
-       IIF (InYearBalance IS NULL OR InYearBalance <= 0, NULL, InYearBalance) AS 'InYearBalance',
-       IIF (RevenueReserve IS NULL OR RevenueReserve <= 0, NULL, RevenueReserve) AS 'RevenueReserve'
-FROM VW_BalanceSchoolDefaultActual
+       IIF(InYearBalance > 0, InYearBalance, NULL) AS 'InYearBalance',
+       IIF(RevenueReserve > 0, RevenueReserve, NULL) AS 'RevenueReserve'
+FROM Financial
+WHERE RunType = 'default'
 GO
 
 DROP VIEW IF EXISTS VW_BalanceSchoolDefaultNormalisedPercentExpenditure
@@ -92,9 +93,10 @@ SELECT RunId,
        URN,
        OverallPhase,
        FinanceType,
-       IIF (InYearBalance IS NULL OR InYearBalance <= 0, NULL, InYearBalance) AS 'InYearBalance',
-       IIF (RevenueReserve IS NULL OR RevenueReserve <= 0, NULL, RevenueReserve) AS 'RevenueReserve'
-FROM VW_BalanceSchoolDefaultPercentExpenditure
+       IIF((TotalExpenditure > 0 AND InYearBalance > 0) OR (TotalExpenditure < 0 AND InYearBalance < 0), (InYearBalance / TotalExpenditure) * 100, NULL) AS 'InYearBalance',
+       IIF((TotalExpenditure > 0 AND RevenueReserve > 0) OR (TotalExpenditure < 0 AND RevenueReserve < 0), (RevenueReserve / TotalExpenditure) * 100, NULL) AS 'RevenueReserve'
+FROM Financial
+WHERE RunType = 'default'
 GO
 
 DROP VIEW IF EXISTS VW_BalanceSchoolDefaultNormalisedPercentIncome
@@ -105,9 +107,10 @@ SELECT RunId,
        URN,
        OverallPhase,
        FinanceType,
-       IIF (InYearBalance IS NULL OR InYearBalance <= 0, NULL, InYearBalance) AS 'InYearBalance',
-       IIF (RevenueReserve IS NULL OR RevenueReserve <= 0, NULL, RevenueReserve) AS 'RevenueReserve'
-FROM VW_BalanceSchoolDefaultPercentIncome
+       IIF((TotalIncome > 0 AND InYearBalance > 0) OR (TotalIncome < 0 AND InYearBalance < 0), (InYearBalance / TotalIncome) * 100, NULL) AS 'InYearBalance',
+       IIF((TotalIncome > 0 AND RevenueReserve > 0) OR (TotalIncome < 0 AND RevenueReserve < 0), (RevenueReserve / TotalIncome) * 100, NULL) AS 'RevenueReserve'
+FROM Financial
+WHERE RunType = 'default'
 GO
 
 DROP VIEW IF EXISTS VW_BalanceSchoolDefaultNormalisedPerUnit
@@ -118,7 +121,8 @@ SELECT RunId,
        URN,
        OverallPhase,
        FinanceType,
-       IIF (InYearBalance IS NULL OR InYearBalance <= 0, NULL, InYearBalance) AS 'InYearBalance',
-       IIF (RevenueReserve IS NULL OR RevenueReserve <= 0, NULL, RevenueReserve) AS 'RevenueReserve'
-FROM VW_BalanceSchoolDefaultPerUnit
+       IIF((TotalPupils > 0 AND InYearBalance > 0) OR (TotalPupils < 0 AND InYearBalance < 0), InYearBalance / TotalPupils, NULL) AS 'InYearBalance',
+       IIF((TotalPupils > 0 AND RevenueReserve > 0) OR (TotalPupils < 0 AND RevenueReserve < 0), RevenueReserve / TotalPupils, NULL) AS 'RevenueReserve'
+FROM Financial
+WHERE RunType = 'default'
 GO

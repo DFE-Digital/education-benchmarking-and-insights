@@ -47,20 +47,20 @@ public class PlatformQueryTests
     public void ShouldAdRunIdBetweenParameter()
     {
         const string expectedParam1 = "StartYear";
-        const int expectedValue1 = 2020;
+        const int startYear = 2020;
         const string expectedParam2 = "EndYear";
-        const int expectedValue2 = 2025;
+        const int endYear = 2025;
         var expectedSql = BuildExpectedQuery("WHERE RunId BETWEEN @StartYear AND @EndYear");
 
-        var builder = new MockPlatformQuery().WhereRunIdBetween(expectedValue1, expectedValue2);
+        var builder = new MockPlatformQuery().WhereRunIdBetween(startYear, endYear);
         var parameters = builder.QueryTemplate.Parameters?.GetTemplateParameters(expectedParam1, expectedParam2);
 
         Assert.NotNull(parameters);
         Assert.Equal(2, parameters.Count);
         Assert.Contains(expectedParam1, parameters.Keys);
         Assert.Contains(expectedParam2, parameters.Keys);
-        Assert.Equal(expectedValue1, parameters[expectedParam1]);
-        Assert.Equal(expectedValue2, parameters[expectedParam2]);
+        Assert.Equal("2020", parameters[expectedParam1]);
+        Assert.Equal("2025", parameters[expectedParam2]);
         Assert.Equal(expectedSql, builder.QueryTemplate.RawSql);
     }
 
