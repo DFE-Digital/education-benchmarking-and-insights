@@ -97,8 +97,8 @@ public class WhenBudgetForecastServiceQueriesAsync
         {
             CompanyNumber = companyNumber,
             RunType = runType,
-            StartYear = 2019,
-            EndYear = 2021
+            StartYear = "2019",
+            EndYear = "2021"
         }, actualParam, true);
     }
 
