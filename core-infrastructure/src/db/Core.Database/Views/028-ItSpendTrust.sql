@@ -7,21 +7,34 @@ SELECT
     b.CompanyNumber,
     t.TrustName,
     b.Year,
-    MAX(CASE WHEN b.Category = 'Administration software and systems' THEN b.Value END) AS AdministrationSoftwareAndSystems,
-    MAX(CASE WHEN b.Category = 'Connectivity' THEN b.Value END) AS Connectivity,
-    MAX(CASE WHEN b.Category = 'IT Learning resources' THEN b.Value END) AS ItLearningResources,
-    MAX(CASE WHEN b.Category = 'IT support and training' THEN b.Value END) AS ItSupport,
-    MAX(CASE WHEN b.Category = 'Laptops, desktops and tablets' THEN b.Value END) AS LaptopsDesktopsAndTablets,
-    MAX(CASE WHEN b.Category = 'Onsite servers' THEN b.Value END) AS OnsiteServers,
-    MAX(CASE WHEN b.Category = 'Other hardware' THEN b.Value END) AS OtherHardware
-FROM BudgetForecastReturn b
+    b.AdministrationSoftwareAndSystems,
+    b.Connectivity,
+    b.ItLearningResources,
+    b.ItSupport,
+    b.LaptopsDesktopsAndTablets,
+    b.OnsiteServers,
+    b.OtherHardware
+FROM (
+    SELECT
+        RunId,
+        CompanyNumber,
+        Year,
+        MAX(CASE WHEN Category = 'Administration software and systems' THEN Value END) AS AdministrationSoftwareAndSystems,
+        MAX(CASE WHEN Category = 'Connectivity' THEN Value END) AS Connectivity,
+        MAX(CASE WHEN Category = 'IT Learning resources' THEN Value END) AS ItLearningResources,
+        MAX(CASE WHEN Category = 'IT support and training' THEN Value END) AS ItSupport,
+        MAX(CASE WHEN Category = 'Laptops, desktops and tablets' THEN Value END) AS LaptopsDesktopsAndTablets,
+        MAX(CASE WHEN Category = 'Onsite servers' THEN Value END) AS OnsiteServers,
+        MAX(CASE WHEN Category = 'Other hardware' THEN Value END) AS OtherHardware
+    FROM BudgetForecastReturn
+    WHERE RunType = 'default'
+    GROUP BY
+        RunId,
+        CompanyNumber,
+        Year
+) b
 INNER JOIN Trust t
-    ON b.CompanyNumber = t.CompanyNumber
-GROUP BY
-    b.RunId,
-    b.CompanyNumber,
-    t.TrustName,
-    b.Year;
+    ON b.CompanyNumber = t.CompanyNumber;
 GO
 
 DROP VIEW IF EXISTS VW_ItSpendTrustCurrentAllYearsActual;
@@ -29,21 +42,38 @@ GO
 
 CREATE VIEW VW_ItSpendTrustCurrentAllYearsActual AS
 SELECT
-    v.CompanyNumber,
-    v.TrustName,
-    v.Year,
-    v.AdministrationSoftwareAndSystems,
-    v.Connectivity,
-    v.ItLearningResources,
-    v.ItSupport,
-    v.LaptopsDesktopsAndTablets,
-    v.OnsiteServers,
-    v.OtherHardware
-FROM VW_ItSpendTrustDefaultActual v
-WHERE v.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
-AND v.Year BETWEEN
-    (SELECT CAST(Value AS INT) FROM Parameters WHERE Name = 'LatestBFRYear') - 1
-    AND (SELECT CAST(Value AS INT) FROM Parameters WHERE Name = 'LatestBFRYear') + 1;
+    b.CompanyNumber,
+    t.TrustName,
+    b.Year,
+    b.AdministrationSoftwareAndSystems,
+    b.Connectivity,
+    b.ItLearningResources,
+    b.ItSupport,
+    b.LaptopsDesktopsAndTablets,
+    b.OnsiteServers,
+    b.OtherHardware
+FROM (
+    SELECT
+        CompanyNumber,
+        Year,
+        MAX(CASE WHEN Category = 'Administration software and systems' THEN Value END) AS AdministrationSoftwareAndSystems,
+        MAX(CASE WHEN Category = 'Connectivity' THEN Value END) AS Connectivity,
+        MAX(CASE WHEN Category = 'IT Learning resources' THEN Value END) AS ItLearningResources,
+        MAX(CASE WHEN Category = 'IT support and training' THEN Value END) AS ItSupport,
+        MAX(CASE WHEN Category = 'Laptops, desktops and tablets' THEN Value END) AS LaptopsDesktopsAndTablets,
+        MAX(CASE WHEN Category = 'Onsite servers' THEN Value END) AS OnsiteServers,
+        MAX(CASE WHEN Category = 'Other hardware' THEN Value END) AS OtherHardware
+    FROM BudgetForecastReturn bfr
+    INNER JOIN Parameters cy ON cy.Name = 'CurrentYear' AND bfr.RunId = cy.Value
+    INNER JOIN Parameters byr ON byr.Name = 'LatestBFRYear'
+    WHERE bfr.RunType = 'default'
+      AND bfr.Year BETWEEN CAST(byr.Value AS INT) - 1 AND CAST(byr.Value AS INT) + 1
+    GROUP BY
+        CompanyNumber,
+        Year
+) b
+INNER JOIN Trust t
+    ON b.CompanyNumber = t.CompanyNumber;
 GO
 
 DROP VIEW IF EXISTS VW_ItSpendTrustCurrentPreviousYearActual;
@@ -51,15 +81,33 @@ GO
 
 CREATE VIEW VW_ItSpendTrustCurrentPreviousYearActual AS
 SELECT
-    v.CompanyNumber,
-    v.TrustName,
-    v.AdministrationSoftwareAndSystems,
-    v.Connectivity,
-    v.ItLearningResources,
-    v.ItSupport,
-    v.LaptopsDesktopsAndTablets,
-    v.OnsiteServers,
-    v.OtherHardware
-FROM VW_ItSpendTrustCurrentAllYearsActual v
-WHERE v.Year = (SELECT CAST(Value AS INT) FROM Parameters WHERE Name = 'LatestBFRYear') - 1
+    b.CompanyNumber,
+    t.TrustName,
+    b.AdministrationSoftwareAndSystems,
+    b.Connectivity,
+    b.ItLearningResources,
+    b.ItSupport,
+    b.LaptopsDesktopsAndTablets,
+    b.OnsiteServers,
+    b.OtherHardware
+FROM (
+    SELECT
+        CompanyNumber,
+        MAX(CASE WHEN Category = 'Administration software and systems' THEN Value END) AS AdministrationSoftwareAndSystems,
+        MAX(CASE WHEN Category = 'Connectivity' THEN Value END) AS Connectivity,
+        MAX(CASE WHEN Category = 'IT Learning resources' THEN Value END) AS ItLearningResources,
+        MAX(CASE WHEN Category = 'IT support and training' THEN Value END) AS ItSupport,
+        MAX(CASE WHEN Category = 'Laptops, desktops and tablets' THEN Value END) AS LaptopsDesktopsAndTablets,
+        MAX(CASE WHEN Category = 'Onsite servers' THEN Value END) AS OnsiteServers,
+        MAX(CASE WHEN Category = 'Other hardware' THEN Value END) AS OtherHardware
+    FROM BudgetForecastReturn bfr
+    INNER JOIN Parameters cy ON cy.Name = 'CurrentYear' AND bfr.RunId = cy.Value
+    INNER JOIN Parameters byr ON byr.Name = 'LatestBFRYear' AND bfr.Year = CAST(byr.Value AS INT) - 1
+    WHERE bfr.RunType = 'default'
+    GROUP BY
+        CompanyNumber,
+        Year
+) b
+INNER JOIN Trust t
+    ON b.CompanyNumber = t.CompanyNumber
 GO
