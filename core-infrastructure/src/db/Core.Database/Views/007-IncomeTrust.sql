@@ -20,7 +20,8 @@ SELECT CompanyNumber,
        ReceiptsSupplyTeacherInsuranceClaims,
        InvestmentIncome,
        OtherSelfGeneratedIncome
-FROM VW_TrustFinancialDefault
+FROM TrustFinancial
+WHERE RunType = 'default'
 GO
 
 DROP VIEW IF EXISTS VW_IncomeTrustDefaultPercentExpenditure
@@ -45,7 +46,8 @@ SELECT CompanyNumber,
        IIF(TotalExpenditure != 0, (ReceiptsSupplyTeacherInsuranceClaims / TotalExpenditure) * 100, NULL) AS 'ReceiptsSupplyTeacherInsuranceClaims',
        IIF(TotalExpenditure != 0, (InvestmentIncome / TotalExpenditure) * 100, NULL) AS 'InvestmentIncome',
        IIF(TotalExpenditure != 0, (OtherSelfGeneratedIncome / TotalExpenditure) * 100, NULL) AS 'OtherSelfGeneratedIncome'
-FROM VW_TrustFinancialDefault
+FROM TrustFinancial
+WHERE RunType = 'default'
 GO
 
 DROP VIEW IF EXISTS VW_IncomeTrustDefaultPercentIncome
@@ -70,7 +72,8 @@ SELECT CompanyNumber,
        IIF(TotalIncome != 0, (ReceiptsSupplyTeacherInsuranceClaims / TotalIncome) * 100, NULL) AS 'ReceiptsSupplyTeacherInsuranceClaims',
        IIF(TotalIncome != 0, (InvestmentIncome / TotalIncome) * 100, NULL) AS 'InvestmentIncome',
        IIF(TotalIncome != 0, (OtherSelfGeneratedIncome / TotalIncome) * 100, NULL) AS 'OtherSelfGeneratedIncome'
-FROM VW_TrustFinancialDefault
+FROM TrustFinancial
+WHERE RunType = 'default'
 GO
 
 DROP VIEW IF EXISTS VW_IncomeTrustDefaultPerUnit
@@ -95,5 +98,6 @@ SELECT CompanyNumber,
        IIF(TotalPupils != 0, ReceiptsSupplyTeacherInsuranceClaims / TotalPupils, NULL) AS 'ReceiptsSupplyTeacherInsuranceClaims',
        IIF(TotalPupils != 0, InvestmentIncome / TotalPupils, NULL) AS 'InvestmentIncome',
        IIF(TotalPupils != 0, OtherSelfGeneratedIncome / TotalPupils, NULL) AS 'OtherSelfGeneratedIncome'
-FROM VW_TrustFinancialDefault
+FROM TrustFinancial
+WHERE RunType = 'default'
 GO
