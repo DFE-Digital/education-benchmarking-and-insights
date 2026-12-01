@@ -104,6 +104,22 @@ describe('Markdown mathematical equation parsing (regression-test: docs-math-equ
     assert.match(html, /<code[^>]*>\$\(CI\)<\/code>/);
     assert.match(html, /<code[^>]*>\$root<\/code>/);
   });
+
+  it('strips blockquote prefixes from multiline block equations', () => {
+    const source = ['> $$', '> x^2 + y^2', '> = z^2', '> $$'].join('\n');
+    const html = mdLib.render(source);
+    assert.match(html, /<blockquote\b/);
+    assert.match(html, /class="app-math app-math--block"[^>]*data-math="block">x\^2 \+ y\^2\n= z\^2<\/div>/);
+    assert.doesNotMatch(html, /&gt;/);
+  });
+
+  it('renders number-leading inline equations while still ignoring currency', () => {
+    const source = 'Inline $2x + 1$ and $0.5$ should render, but $50 and $100 should not.';
+    const html = mdLib.render(source);
+    assert.match(html, /<span class="app-math app-math--inline" data-math="inline">2x \+ 1<\/span>/);
+    assert.match(html, /<span class="app-math app-math--inline" data-math="inline">0\.5<\/span>/);
+    assert.match(html, /\$50 and \$100 should not\./);
+  });
 });
 
 describe('Eleventy build and client-side KaTeX rendering (regression-test: docs-math-equation-rendering)', () => {

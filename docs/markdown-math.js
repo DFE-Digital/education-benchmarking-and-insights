@@ -53,7 +53,12 @@ function mathBlock(state, startLine, endLine, silent) {
       return false;
     }
 
-    content = state.src.slice(firstLineAfterOpen, closePos).trim();
+    const lines = [state.src.slice(firstLineAfterOpen, max)];
+    for (let line = startLine + 1; line < endNextLine - 1; line++) {
+      lines.push(state.src.slice(state.bMarks[line] + state.tShift[line], state.eMarks[line]));
+    }
+    lines.push(state.src.slice(state.bMarks[endNextLine - 1] + state.tShift[endNextLine - 1], closePos));
+    content = lines.join('\n').trim();
   }
 
   if (silent) {
@@ -77,9 +82,6 @@ function mathInline(state, silent) {
     return false;
   }
   if (start + 1 < max && state.src.charCodeAt(start + 1) === 0x24) {
-    return false;
-  }
-  if (start + 1 < max && /\d/.test(state.src.charAt(start + 1))) {
     return false;
   }
   if (start > 0 && state.src.charCodeAt(start - 1) === 0x5C) {
