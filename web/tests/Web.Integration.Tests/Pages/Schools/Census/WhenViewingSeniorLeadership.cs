@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
@@ -107,7 +108,7 @@ public class WhenViewingSeniorLeadership(SchoolBenchmarkingWebAppClient client) 
     {
         var (page, school, _) = await SetupNavigateInitPage(withMissingComparatorSet: true);
 
-        var comparatorSetDetailsElement = page.QuerySelector("[data-testid=comparator-set-details]"); ;
+        var comparatorSetDetailsElement = page.QuerySelector("[data-testid=comparator-set-details]");
         Assert.NotNull(comparatorSetDetailsElement);
 
         AssertMissingComparatorSetCreatedComparatorSetDetailsContent(comparatorSetDetailsElement, school);
@@ -198,7 +199,7 @@ public class WhenViewingSeniorLeadership(SchoolBenchmarkingWebAppClient client) 
                 .Without(x => x.LeadershipNonTeacher)
                 .Create();
 
-            group = otherSchools.Append(selectedSchool).ToArray();
+            group = [.. otherSchools, selectedSchool];
         }
 
         Assert.NotNull(school.URN);
@@ -287,12 +288,12 @@ public class WhenViewingSeniorLeadership(SchoolBenchmarkingWebAppClient client) 
             DocumentAssert.Link(schoolLink, expected.SchoolName, Paths.SchoolHome(expected.URN).ToAbsolute());
 
             Assert.Equal(cells[1], expected.LAName);
-            Assert.Equal(decimal.Parse(cells[2]), AsDecimalOrZero(expected.TotalPupils));
-            Assert.Equal(decimal.Parse(cells[3]), AsDecimalOrZero(expected.SeniorLeadership));
-            Assert.Equal(decimal.Parse(cells[4]), AsDecimalOrZero(expected.HeadTeacher));
-            Assert.Equal(decimal.Parse(cells[5]), AsDecimalOrZero(expected.DeputyHeadTeacher));
-            Assert.Equal(decimal.Parse(cells[6]), AsDecimalOrZero(expected.AssistantHeadTeacher));
-            Assert.Equal(decimal.Parse(cells[7]), AsDecimalOrZero(expected.LeadershipNonTeacher));
+            Assert.Equal(decimal.Parse(cells[2], CultureInfo.InvariantCulture), AsDecimalOrZero(expected.TotalPupils));
+            Assert.Equal(decimal.Parse(cells[3], CultureInfo.InvariantCulture), AsDecimalOrZero(expected.SeniorLeadership));
+            Assert.Equal(decimal.Parse(cells[4], CultureInfo.InvariantCulture), AsDecimalOrZero(expected.HeadTeacher));
+            Assert.Equal(decimal.Parse(cells[5], CultureInfo.InvariantCulture), AsDecimalOrZero(expected.DeputyHeadTeacher));
+            Assert.Equal(decimal.Parse(cells[6], CultureInfo.InvariantCulture), AsDecimalOrZero(expected.AssistantHeadTeacher));
+            Assert.Equal(decimal.Parse(cells[7], CultureInfo.InvariantCulture), AsDecimalOrZero(expected.LeadershipNonTeacher));
         }
     }
 
@@ -326,9 +327,9 @@ public class WhenViewingSeniorLeadership(SchoolBenchmarkingWebAppClient client) 
         Assert.NotNull(resultAsSelect);
 
         var optionEls = resultAsSelect.QuerySelectorAll("option");
-        Assert.Equal(CensusDimensions.All.Length, optionEls.Length);
+        Assert.Equal(CensusDimensions.SeniorLeadershipOptions.Length, optionEls.Length);
 
-        foreach (var option in CensusDimensions.All)
+        foreach (var option in CensusDimensions.SeniorLeadershipOptions)
         {
             var value = ((int)option).ToString();
 

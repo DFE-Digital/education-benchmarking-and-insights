@@ -55,6 +55,7 @@ builder.Services
     .AddScoped<IComparatorSetRankingService, ComparatorSetRankingService>()
     .AddScoped<ISchoolPerformanceDataService, SchoolPerformanceDataService>()
     .AddScoped<IComparisonExpenditureService, ComparisonExpenditureService>()
+    .AddScoped<ISchoolCensusService, SchoolCensusService>()
     .AddValidation()
     .AddActionResults();
 

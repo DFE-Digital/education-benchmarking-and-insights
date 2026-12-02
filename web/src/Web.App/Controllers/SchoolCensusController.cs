@@ -31,17 +31,18 @@ public class SchoolCensusController(
     IUserDataService userDataService,
     ISchoolComparatorSetService schoolComparatorSetService,
     IProgressBandingsService progressBandingsService,
+    ISchoolCensusService schoolCensusService,
     IFeatureManager featureManager)
     : Controller
 {
     [HttpGet]
     [SchoolRequestTelemetry(TrackedRequestFeature.BenchmarkWorkforce)]
-    public async Task<IActionResult> Index(string urn)
+    public async Task<IActionResult> Index(
+        string urn,
+        Views.ViewAsOptions viewAs = Views.ViewAsOptions.Chart,
+        Dictionary<SchoolCensusCategories.Category, CensusDimensions.ResultAsOptions>? resultsAs = null)
     {
-        using (logger.BeginScope(new
-        {
-            urn
-        }))
+        using (logger.BeginScope(new { urn }))
         {
             try
             {
@@ -52,6 +53,8 @@ public class SchoolCensusController(
                 var userData = await UserData(urn);
                 var defaultComparatorSet = await comparatorSetApi.GetDefaultSchoolAsync(urn).GetResultOrDefault<SchoolComparatorSet>();
 
+                var showSsrCharts = await featureManager.IsEnabledAsync(FeatureFlags.SchoolCensusSsrCharts);
+
                 string[]? customComparatorSet = null;
                 if (userData.ComparatorSet != null)
                 {
@@ -60,11 +63,50 @@ public class SchoolCensusController(
                     customComparatorSet = userDefinedSet?.Set;
                 }
 
+                var comparatorUrns = customComparatorSet ?? defaultComparatorSet?.Pupil ?? [];
+
                 var bandings = await featureManager.IsEnabledAsync(FeatureFlags.KS4ProgressBanding)
-                    ? await progressBandingsService.GetKS4ProgressBandings(customComparatorSet ?? defaultComparatorSet?.Pupil ?? [])
+                    ? await progressBandingsService.GetKS4ProgressBandings(comparatorUrns)
                     : null;
-                var viewModel = new SchoolCensusViewModel(school, userData.ComparatorSet, userData.CustomData, census, defaultComparatorSet, bandings);
-                return View(viewModel);
+
+                List<SchoolCensusCategoryViewModel>? categories = null;
+                var resolvedResultsAs = SchoolCensusCategories.All.ToDictionary(
+                    c => c,
+                    c => c.ResolveResultAs(resultsAs));
+
+                if (showSsrCharts && comparatorUrns.Length > 0)
+                {
+                    var censusData = await schoolCensusService.GetCensusDataAsync(
+                        comparatorUrns,
+                        resolvedResultsAs);
+
+                    categories = BuildCategories(censusData);
+
+                    if (viewAs == Views.ViewAsOptions.Chart)
+                    {
+                        await PopulateChartsAsync(urn, categories);
+                    }
+                }
+
+                var seniorLeadershipUrl = await featureManager.IsEnabledAsync(FeatureFlags.SeniorLeadership)
+                    ? Url.ActionLink("SeniorLeadership", "SchoolCensus", new { urn })
+                    : null;
+
+                var viewModel = new SchoolCensusViewModel(
+                    school,
+                    userData.ComparatorSet,
+                    userData.CustomData,
+                    census,
+                    defaultComparatorSet,
+                    bandings,
+                    categories)
+                {
+                    ViewAs = viewAs,
+                    ResultsAs = resolvedResultsAs,
+                    SeniorLeadershipUrl = seniorLeadershipUrl
+                };
+
+                return View(showSsrCharts ? $"{nameof(Index)}Ssr" : nameof(Index), viewModel);
             }
             catch (Exception e)
             {
@@ -72,6 +114,32 @@ public class SchoolCensusController(
                 return e is StatusCodeException s ? StatusCode((int)s.Status) : StatusCode(500);
             }
         }
+    }
+
+    [HttpPost]
+    public IActionResult Index(
+        string urn,
+        int viewAs,
+        Dictionary<SchoolCensusCategories.Category, int>? resultsAs)
+    {
+        var routeValues = new RouteValueDictionary
+        {
+            { nameof(urn), urn },
+            { nameof(viewAs), viewAs }
+        };
+
+        if (resultsAs != null)
+        {
+            foreach (var (category, value) in resultsAs)
+            {
+                if (category.GetAllowedResultsAs().Length > 0)
+                {
+                    routeValues.Add($"resultsAs[{category}]", value);
+                }
+            }
+        }
+
+        return RedirectToAction(nameof(Index), routeValues);
     }
 
     [HttpGet]
@@ -200,7 +268,7 @@ public class SchoolCensusController(
                     var urns = result
                         .Where(r => !string.IsNullOrWhiteSpace(r.URN))
                         .Select(r => r.URN!);
-                    bandings = await progressBandingsService.GetKS4ProgressBandings(urns?.ToArray() ?? []);
+                    bandings = await progressBandingsService.GetKS4ProgressBandings([.. urns]);
                 }
 
                 return new CsvResults([new CsvResult(MergeProgressBandings(result, bandings), $"census-{urn}.csv")], $"census-{urn}.zip");
@@ -277,7 +345,7 @@ public class SchoolCensusController(
         var customResult = await censusApi.GetCustom(urn, customDataId, customQuery).GetResultOrDefault<Census>();
 
         return customResult != null
-            ? defaultResults.Append(customResult).ToArray()
+            ? [.. defaultResults, customResult]
             : defaultResults;
     }
 
@@ -378,6 +446,73 @@ public class SchoolCensusController(
         }
 
         return chartSvg;
+    }
+
+    private static List<SchoolCensusCategoryViewModel> BuildCategories(
+    IReadOnlyDictionary<SchoolCensusCategories.Category, SchoolCensusCategoryData> censusData)
+    {
+        return SchoolCensusCategories.All
+            .Select(category =>
+            {
+                var item = censusData[category];
+                var rows = item.Data
+                    .Select(c => new SchoolCensusDatum
+                    {
+                        Urn = c.URN,
+                        SchoolName = c.SchoolName,
+                        LAName = c.LAName,
+                        SchoolType = c.SchoolType,
+                        TotalPupils = c.TotalPupils,
+                        Value = category.GetValue(c)
+                    })
+                    .OrderByDescending(x => x.Value)
+                    .ToArray();
+
+                return new SchoolCensusCategoryViewModel
+                {
+                    Category = category,
+                    ResultAs = item.ResultAs,
+                    Data = rows
+                };
+            })
+            .ToList();
+    }
+
+    private async Task PopulateChartsAsync(
+        string urn,
+        List<SchoolCensusCategoryViewModel> categories)
+    {
+        var requests = categories.Select(item => new SchoolCensusHorizontalBarChartRequest(
+            item.Uuid,
+            urn,
+            item.Category,
+            item.Data,
+            format => Uri.UnescapeDataString(Url.Action("Index", "School", new { urn = format }) ?? string.Empty),
+            item.ResultAs));
+
+        try
+        {
+            var charts = await chartRenderingApi
+                .PostHorizontalBarCharts(new PostHorizontalBarChartsRequest<SchoolCensusDatum>(requests))
+                .GetResultOrDefault<ChartResponse[]>() ?? [];
+
+            var chartMap = charts
+                .Where(c => !string.IsNullOrEmpty(c.Id))
+                .GroupBy(c => c.Id!)
+                .ToDictionary(g => g.Key, g => g.First().Html);
+
+            foreach (var item in categories)
+            {
+                if (chartMap.TryGetValue(item.Uuid, out var html))
+                {
+                    item.ChartSvg = html;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            logger.LogWarning(e, "Unable to load census charts from API");
+        }
     }
 
     private record CensusWithProgress : Census

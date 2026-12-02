@@ -77,7 +77,7 @@
                         Compare by
                     </label>
                     <select class="govuk-select" id="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)" name="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)">
-                        @foreach (var option in CensusDimensions.All)
+                        @foreach (var option in CensusDimensions.SeniorLeadershipOptions)
                         {
                             <option
                                 value="@((int)option)"
