@@ -27,6 +27,25 @@ public static class CensusDimensions
         ResultAsOptions.PercentWorkforce
     ];
 
+    public enum BandingsAsOptions
+    {
+        WellAbove = 0,
+        Above = 1
+    }
+
+    public static readonly BandingsAsOptions[] AllBandingsAs =
+    [
+        BandingsAsOptions.WellAbove,
+        BandingsAsOptions.Above
+    ];
+
+    public static string GetBandingAsDescription(this BandingsAsOptions option) => option switch
+    {
+        BandingsAsOptions.WellAbove => "Well above average",
+        BandingsAsOptions.Above => "Above average",
+        _ => throw new ArgumentOutOfRangeException(nameof(option))
+    };
+
     public static string GetQueryParam(this ResultAsOptions option) => option switch
     {
         ResultAsOptions.Total => "Total",

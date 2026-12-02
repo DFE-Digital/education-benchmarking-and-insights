@@ -1300,7 +1300,7 @@ table#current-comparators-la {
   }
 }
 
-.senior-leadership-actions .page-action .govuk-button
+.actions-form-with-download .page-action .govuk-button
 {
   @include govuk-media-query($from: tablet) {
     margin-top: govuk-spacing(6);

@@ -12,7 +12,8 @@ public class SchoolCensusViewModel(
     Census? census = null,
     SchoolComparatorSet? defaultComparatorSet = null,
     KS4ProgressBandings? ks4ProgressBandings = null,
-    List<SchoolCensusCategoryViewModel>? categories = null)
+    List<SchoolCensusCategoryViewModel>? categories = null,
+    IReadOnlyList<string>? topRankedAttainment8 = null)
 {
     public string? Urn => school.URN;
     public string? Name => school.SchoolName;
@@ -28,6 +29,18 @@ public class SchoolCensusViewModel(
         .Where(i => i.Banding is KS4ProgressBandings.Banding.WellAboveAverage or KS4ProgressBandings.Banding.AboveAverage)
         .ToArray() ?? [];
     public bool HasProgressIndicators => WellOrAboveAverageKS4ProgressBandingsInComparatorSet.Length > 0;
+    public bool HasTopRankedAttainment8 => topRankedAttainment8?.Count > 0;
+
+    public CensusDimensions.BandingsAsOptions[] AvailableBandingsAs =>
+    [
+        .. WellOrAboveAverageKS4ProgressBandingsInComparatorSet
+            .Select(x => KS4ProgressBandings.ToSchoolCensusBandingsAsOption(x.Banding))
+            .Where(x => x.HasValue)
+            .Select(x => x!.Value)
+            .Distinct()
+            .OrderBy(x => x)
+    ];
+
     public bool HasUserDefinedSet => !string.IsNullOrEmpty(UserDefinedSetId);
     public bool HasCustomData => !string.IsNullOrEmpty(CustomDataId);
     public bool HasMissingComparatorSet => !HasUserDefinedSet && !HasDefaultComparatorSet;
@@ -35,6 +48,8 @@ public class SchoolCensusViewModel(
     public List<SchoolCensusCategoryViewModel> Categories => categories ?? [];
     public Views.ViewAsOptions ViewAs { get; init; } = Views.ViewAsOptions.Chart;
     public Dictionary<SchoolCensusCategories.Category, CensusDimensions.ResultAsOptions> ResultsAs { get; init; } = [];
+    public CensusDimensions.BandingsAsOptions[] BandingsAs { get; init; } = [];
+    public bool DisplayAttainment8 { get; init; }
     public string? SeniorLeadershipUrl { get; init; }
 
     public FinanceToolsViewModel Tools => new(
@@ -61,8 +76,25 @@ public class SchoolCensusCategoryViewModel
 
 public class SchoolCensusDataViewModel(
     SchoolCensusCategoryViewModel category,
-    string urn)
+    string urn,
+    CensusDimensions.BandingsAsOptions[]? bandingsAs = null,
+    bool displayAttainment8 = false)
 {
     public SchoolCensusCategoryViewModel Category => category;
     public string Urn => urn;
+    public CensusDimensions.BandingsAsOptions[]? BandingsAs => bandingsAs;
+    public bool DisplayAttainment8 => displayAttainment8;
+}
+
+public class CensusProgressBandingCellViewModel(
+    CensusDimensions.BandingsAsOptions[] selectedBandings,
+    string? progressBanding)
+{
+    public KS4ProgressBandings.Banding ProgressBanding { get; init; } =
+        progressBanding.ToBanding() ?? KS4ProgressBandings.Banding.Unknown;
+
+    public CensusDimensions.BandingsAsOptions[] SelectedBandings => selectedBandings;
+
+    public bool ShouldShowTag =>
+        KS4ProgressBandings.ShouldShowTagForSchoolCensus(ProgressBanding, SelectedBandings);
 }

@@ -154,7 +154,8 @@ public class WhenViewingCensus : PageBase<SchoolBenchmarkingWebAppClient>
         bool withCustomUserData = false,
         bool withUserDefinedUserData = false,
         bool withEmptyComparatorSet = false,
-        bool ssrChartsEnabled = false)
+        bool ssrChartsEnabled = false,
+        bool attainment8Enabled = false)
     {
         var school = Fixture.Build<School>()
             .With(x => x.URN, "123456")
@@ -203,6 +204,10 @@ public class WhenViewingCensus : PageBase<SchoolBenchmarkingWebAppClient>
         if (!ssrChartsEnabled)
         {
             disabledFeatures.Add(FeatureFlags.SchoolCensusSsrCharts);
+        }
+        if (!attainment8Enabled)
+        {
+            disabledFeatures.Add(FeatureFlags.Attainment8);
         }
 
         var page = await Client

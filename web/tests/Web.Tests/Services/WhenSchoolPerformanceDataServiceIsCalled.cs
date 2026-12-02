@@ -141,8 +141,8 @@ public class WhenSchoolPerformanceDataServiceIsCalled
     [Fact]
     public void ShouldReturnEmptyArrayWhenMergingNullOrEmptyExpenditures()
     {
-        var actualFromNull = _service.Merge(null, null, []);
-        var actualFromEmpty = _service.Merge([], null, []);
+        var actualFromNull = _service.MergeExpenditure(null, null, []);
+        var actualFromEmpty = _service.MergeExpenditure([], null, []);
 
         Assert.Empty(actualFromNull);
         Assert.Empty(actualFromEmpty);
@@ -164,7 +164,7 @@ public class WhenSchoolPerformanceDataServiceIsCalled
             { "222222", "Above average" }
         });
 
-        var actual = _service.Merge(expenditures, bandings, ["222222"]);
+        var actual = _service.MergeExpenditure(expenditures, bandings, ["222222"]);
 
         Assert.Equal(3, actual.Length);
 

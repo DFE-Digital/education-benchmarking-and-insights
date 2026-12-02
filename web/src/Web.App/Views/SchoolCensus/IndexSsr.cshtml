@@ -21,6 +21,7 @@
     organisationType = OrganisationTypes.School,
     sourceType = DataSourceTypes.Census,
     showKs4Progress = Model.HasProgressIndicators,
+    showAttainment8 = Model is { HasTopRankedAttainment8: true, DisplayAttainment8: true },
     urn = Model.Urn
 })
 
@@ -36,11 +37,11 @@
 
 @if (!Model.HasMissingComparatorSet)
 {
-    <div class="govuk-grid-row">
+    <div class="govuk-grid-row actions-form-with-download">
         <div class="govuk-grid-column-two-thirds">
             @using (Html.BeginForm("Index", "SchoolCensus", new { urn = Model.Urn }, FormMethod.Post, true, new
             {
-                @class = "options-form",
+                @class = "actions-form",
                 novalidate = "novalidate",
                 role = "search"
             }))
@@ -79,6 +80,71 @@
                     </fieldset>
                 </div>
 
+                @if (Model.HasProgressIndicators)
+                {
+                    <div class="govuk-form-group options-form__checkboxes" data-test-id="progress-checkboxes">
+                        <fieldset class="govuk-fieldset">
+                            <legend class="govuk-label">
+                                School performance
+                            </legend>
+                            <div class="govuk-checkboxes govuk-checkboxes--small progress-checkboxes" data-module="govuk-checkboxes">
+                                @foreach (var option in Model.AvailableBandingsAs)
+                                {
+                                    var id = $"banding-{option}";
+                                    var isChecked = Model.BandingsAs.Contains(option);
+
+                                    <div class="govuk-checkboxes__item">
+                                        <input class="govuk-checkboxes__input"
+                                               id="@id"
+                                               name="@nameof(SchoolCensusViewModel.BandingsAs)"
+                                               type="checkbox"
+                                               value="@((int)option)"
+                                               @(isChecked ? "checked" : null) />
+
+                                        <label class="govuk-label govuk-checkboxes__label" for="@id">
+                                            @option.GetBandingAsDescription()
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        </fieldset>
+                    </div>
+                }
+
+                @if (Model.HasTopRankedAttainment8)
+                {
+                    var isChecked = Model.DisplayAttainment8;
+                    var hintId = isChecked ? "attainment-top5-hint" : null;
+
+                    <div class="govuk-form-group options-form__checkboxes options-form__checkboxes--attainment" data-test-id="attainment8-checkboxes">
+                        <fieldset class="govuk-fieldset">
+                            <legend class="govuk-label">
+                                Highlight schools
+                            </legend>
+                            <div class="govuk-checkboxes govuk-checkboxes--small progress-checkboxes" data-module="govuk-checkboxes">
+                                <div class="govuk-checkboxes__item">
+                                    <input class="govuk-checkboxes__input"
+                                           id="@nameof(SchoolCensusViewModel.DisplayAttainment8)"
+                                           name="@nameof(SchoolCensusViewModel.DisplayAttainment8)"
+                                           type="checkbox"
+                                           value="true"
+                                           aria-describedby="@hintId"
+                                           @(isChecked ? "checked" : null) />
+
+                                    <label class="govuk-label govuk-checkboxes__label" for="@nameof(SchoolCensusViewModel.DisplayAttainment8)">
+                                        @ChartLegendLabels.TopRankedAttainment8
+                                    </label>
+                                    @if (isChecked)
+                                    {
+                                        <div id="attainment-top5-hint" class="govuk-hint govuk-checkboxes__hint">
+                                            Of similar schools, excluding this one
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+                }
                 <div class="options-form__apply">
                     <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
                         Apply
@@ -113,7 +179,7 @@
             }
             else
             {
-                @await Html.PartialAsync("_SchoolCensusTable", new SchoolCensusDataViewModel(category, Model.Urn!))
+                @await Html.PartialAsync("_SchoolCensusTable", new SchoolCensusDataViewModel(category, Model.Urn!, Model.BandingsAs, Model.DisplayAttainment8))
             }
 
             @if (category.Category == SchoolCensusCategories.Category.SeniorLeadershipFte

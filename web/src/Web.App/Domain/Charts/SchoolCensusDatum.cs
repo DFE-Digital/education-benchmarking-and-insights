@@ -9,4 +9,5 @@ public record SchoolCensusDatum
     public decimal? TotalPupils { get; init; }
     public decimal? Value { get; init; }
     public string? ProgressBanding { get; init; }
+    public bool TopRankedAttainment8 { get; init; }
 }

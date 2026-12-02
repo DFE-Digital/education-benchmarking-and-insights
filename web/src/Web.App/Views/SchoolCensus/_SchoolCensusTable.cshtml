@@ -1,5 +1,7 @@
 ﻿@using System.Globalization
+@using Web.App.Domain.Charts
 @using Web.App.Domain.Schools
+@using Web.App.ViewModels
 @model Web.App.ViewModels.SchoolCensusDataViewModel
 
 @if (Model.Category.Data.Length == 0)
@@ -40,6 +42,23 @@
             <td class="govuk-table__cell govuk-table__cell--numeric">
                 @Model.Category.Category.GetFormattedValue(Model.Category.ResultAs, row.Value)
             </td>
+            @if (Model.BandingsAs?.Length > 0)
+            {
+                <td class="govuk-table__cell">
+                    @await Html.PartialAsync("_ProgressBandingCell", new CensusProgressBandingCellViewModel(Model.BandingsAs, row.ProgressBanding))
+                </td>
+            }
+            @if (Model.DisplayAttainment8)
+            {
+                <td class="govuk-table__cell">
+                    @if (row.TopRankedAttainment8)
+                    {
+                        <strong class="govuk-tag govuk-tag--turquoise govuk-!-font-size-16 app-attainment8-tag">
+                            @ChartLegendLabels.TopRankedAttainment8
+                        </strong>
+                    }
+                </td>
+            }
         </tr>
     }
     </tbody>
