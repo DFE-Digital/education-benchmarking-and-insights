@@ -1,4 +1,8 @@
-﻿@using Web.App.ViewModels.Components
+﻿@using Web.App.Domain.Charts
+@using Web.App.Domain.Schools
+@using Web.App.Extensions
+@using Web.App.ViewModels
+@using Web.App.ViewModels.Components
 @model Web.App.ViewModels.SchoolCensusViewModel
 @{
     ViewData[ViewDataKeys.Title] = PageTitles.Census;
@@ -34,7 +38,53 @@
 {
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
-            <p class="govuk-body">Placeholder form page options</p>
+            @using (Html.BeginForm("Index", "SchoolCensus", new { urn = Model.Urn }, FormMethod.Post, true, new
+            {
+                @class = "options-form",
+                novalidate = "novalidate",
+                role = "search"
+            }))
+            {
+                foreach (var (category, resultAs) in Model.ResultsAs)
+                {
+                    if (category.GetAllowedResultsAs().Length > 0)
+                    {
+                        <input type="hidden" name="resultsAs[@category]" value="@((int)resultAs)" />
+                    }
+                }
+
+                <div class="options-form__view-as">
+                    <fieldset class="govuk-fieldset">
+                        <legend class="govuk-label">
+                            View as
+                        </legend>
+                        <div class="govuk-radios govuk-radios--small govuk-radios--inline"
+                             data-module="govuk-radios"
+                             id="@nameof(SchoolCensusViewModel.ViewAs)">
+                            @foreach (var view in Views.All)
+                            {
+                                <div class="govuk-radios__item">
+                                    <input class="govuk-radios__input"
+                                           id="view-@view"
+                                           name="@nameof(SchoolCensusViewModel.ViewAs)"
+                                           type="radio"
+                                           value="@((int)view)"
+                                           @(Model.ViewAs == view ? "checked" : null)>
+                                    <label class="govuk-label govuk-radios__label" for="view-@view">
+                                        @view.GetDescription()
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="options-form__apply">
+                    <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+                        Apply
+                    </button>
+                </div>
+            }
         </div>
         <div class="govuk-grid-column-one-third">
             @await Component.InvokeAsync("PageActions", new
@@ -50,14 +100,34 @@
     </div>
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible govuk-!-margin-top-0">
 
-    // TODO: we will iterate over the categories that we will later implement for census
-    // TODO: chart and table partials + forms to follow
-    // TODO: senior leadership
-    /*Url.ActionLink("SeniorLeadership", "SchoolCensus", new
-        {
-            urn = Model.Urn
-        })*/
-    <p class="govuk-body">Placeholder for charts/tables</p>
+    @foreach (var category in Model.Categories)
+    {
+        <section id="school-census-@category.Category.ToString().ToSlug()"
+                 class="govuk-!-margin-bottom-6"
+                 data-testid="census-category-section">
+            <h2 class="govuk-heading-m">@category.Heading</h2>
+
+            @if (Model.ViewAs == Views.ViewAsOptions.Chart)
+            {
+                @await Html.PartialAsync("_SchoolCensusChart", new SchoolCensusDataViewModel(category, Model.Urn!))
+            }
+            else
+            {
+                @await Html.PartialAsync("_SchoolCensusTable", new SchoolCensusDataViewModel(category, Model.Urn!))
+            }
+
+            @if (category.Category == SchoolCensusCategories.Category.SeniorLeadershipFte
+                 && !string.IsNullOrEmpty(Model.SeniorLeadershipUrl))
+            {
+                <p class="govuk-body">
+                    <a href="@Model.SeniorLeadershipUrl"
+                       class="govuk-link govuk-link--no-visited-state">
+                        View more details on the composition of Senior Leadership
+                    </a>
+                </p>
+            }
+        </section>
+    }
 
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
 }

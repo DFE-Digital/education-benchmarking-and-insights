@@ -1,4 +1,6 @@
 ﻿using Web.App.Domain;
+using Web.App.Domain.Charts;
+using Web.App.Domain.Schools;
 using Web.App.ViewModels.Shared;
 
 namespace Web.App.ViewModels;
@@ -9,7 +11,8 @@ public class SchoolCensusViewModel(
     string? customDataId = null,
     Census? census = null,
     SchoolComparatorSet? defaultComparatorSet = null,
-    KS4ProgressBandings? ks4ProgressBandings = null)
+    KS4ProgressBandings? ks4ProgressBandings = null,
+    List<SchoolCensusCategoryViewModel>? categories = null)
 {
     public string? Urn => school.URN;
     public string? Name => school.SchoolName;
@@ -29,6 +32,11 @@ public class SchoolCensusViewModel(
     public bool HasCustomData => !string.IsNullOrEmpty(CustomDataId);
     public bool HasMissingComparatorSet => !HasUserDefinedSet && !HasDefaultComparatorSet;
 
+    public List<SchoolCensusCategoryViewModel> Categories => categories ?? [];
+    public Views.ViewAsOptions ViewAs { get; init; } = Views.ViewAsOptions.Chart;
+    public Dictionary<SchoolCensusCategories.Category, CensusDimensions.ResultAsOptions> ResultsAs { get; init; } = [];
+    public string? SeniorLeadershipUrl { get; init; }
+
     public FinanceToolsViewModel Tools => new(
         school.URN,
         FinanceTools.FinancialPlanning,
@@ -39,4 +47,22 @@ public class SchoolCensusViewModel(
         FinanceTools.SpendingComparison,
         FinanceTools.CompareYourCosts,
         FinanceTools.Spending);
+}
+
+public class SchoolCensusCategoryViewModel
+{
+    public string Uuid { get; init; } = Guid.NewGuid().ToString();
+    public SchoolCensusCategories.Category Category { get; init; }
+    public string Heading => Category.GetHeading();
+    public CensusDimensions.ResultAsOptions ResultAs { get; init; }
+    public SchoolCensusDatum[] Data { get; init; } = [];
+    public string? ChartSvg { get; set; }
+}
+
+public class SchoolCensusDataViewModel(
+    SchoolCensusCategoryViewModel category,
+    string urn)
+{
+    public SchoolCensusCategoryViewModel Category => category;
+    public string Urn => urn;
 }

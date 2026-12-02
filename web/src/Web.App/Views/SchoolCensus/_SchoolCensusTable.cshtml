@@ -1,0 +1,46 @@
+﻿@using System.Globalization
+@using Web.App.Domain.Schools
+@model Web.App.ViewModels.SchoolCensusDataViewModel
+
+@if (Model.Category.Data.Length == 0)
+{
+    <div class="govuk-warning-text govuk-!-margin-top-2 govuk-!-margin-bottom-2 ssr-chart-warning">
+        <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
+        <strong class="govuk-warning-text__text">
+            <span class="govuk-visually-hidden">Warning</span>
+            Unable to display data
+        </strong>
+    </div>
+    return;
+}
+
+<table class="govuk-table">
+    <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header">School name</th>
+        <th scope="col" class="govuk-table__header">Local Authority</th>
+        <th scope="col" class="govuk-table__header">School type</th>
+        <th scope="col" class="govuk-table__header govuk-table__header--numeric">Number of pupils</th>
+        <th scope="col" class="govuk-table__header govuk-table__header--numeric">
+            @Model.Category.Category.GetTableHeader(Model.Category.ResultAs)
+        </th>
+    </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+    @foreach (var row in Model.Category.Data)
+    {
+        <tr class="govuk-table__row">
+            <td class="govuk-table__cell @(row.Urn == Model.Urn ? "govuk-!-font-weight-bold" : "")">
+                <a class="govuk-link govuk-link--no-visited-state"
+                   href="@Url.ActionLink("Index", "School", new { urn = row.Urn })">@row.SchoolName</a>
+            </td>
+            <td class="govuk-table__cell">@row.LAName</td>
+            <td class="govuk-table__cell">@row.SchoolType</td>
+            <td class="govuk-table__cell govuk-table__cell--numeric">@row.TotalPupils?.ToString("N0", CultureInfo.InvariantCulture)</td>
+            <td class="govuk-table__cell govuk-table__cell--numeric">
+                @Model.Category.Category.GetFormattedValue(Model.Category.ResultAs, row.Value)
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
