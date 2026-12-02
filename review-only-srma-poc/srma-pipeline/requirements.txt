@@ -1,0 +1,7 @@
+openai
+pydantic
+pandas
+openpyxl
+python-dotenv
+requests
+httpx

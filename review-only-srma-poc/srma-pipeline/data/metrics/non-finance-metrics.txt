@@ -1,0 +1,55 @@
+Metric ID: InYear Balance
+Metric Name: InYear Balance
+Definition: 
+The difference between total income and total expenditure during the financial year, calculated by subtracting total expenditure from total income (Total Income (I01:I18 - E30) - Total Expenditure (E01:E29 + E31 + E32)). A positive figure indicates a surplus, while a negative figure indicates a deficit.
+
+
+Metric ID: No pupils (including dual registrations)
+Metric Name: No pupils (including dual registrations)
+Definition: 
+Source - Census (used within comparator groups and for any backward looking data)
+Number of pupils on roll on census day Statistics: school and pupil numbers - GOV.UK
+
+
+Metric ID: FTE Number of teachers
+Metric Name: Teachers (FTE)
+Definition: 
+The total Full-Time Equivalent of teachers in regular service at the census reference date
+
+
+Metric ID: % of pupils eligible for FSM
+Metric Name: Free School Meals (FSM) (%)
+Definition: 
+The percentage of pupils who are eligible for and claiming free school meals on the day of the school census. This measure includes pupils claiming a free school meal under the Universal Infant Free School Meals (UIFSM) programme, in addition to those eligible through household income and benefit-based entitlement criteria.
+
+Metric ID: % of pupils with SEN support
+Metric Name: Pupils with Special Educational Needs (SEN) support (%)
+Definition: 
+The percentage of pupils recorded as having Special Educational Needs (SEN) support, but who do not have an Education, Health and Care (EHC) plan.
+
+Metric ID: % of pupils with EHCP
+Metric Name: Pupils with Education, Health and Care (EHC) plan (%)
+Definition: 
+The percentage of all pupils who have an Education, Health and Care (EHC) plan.
+
+Metric ID: Revenue Reserve
+Metric Name: Revenue reserve
+Definition:
+Includes:
+committed cumulative balance of income, including any committed revenue balances carried over from previous years, less expenditure from revenue funding sources during the financial year and any clawback of committed balances during the year by the local authority 
+any unspent voluntary income brought into the public accounts in the financial year for specific purposes 
+any earmarked public funds (in accordance with the terms of the local authority’s scheme)
+any unspent and committed pupil-focused extended school funding and/or grants 
+unspent amount of current financial year’s pupil premium grant
+uncommitted cumulative balance of income, including any uncommitted revenue balances from previous years, less expenditure from revenue funding sources during the financial year and any clawback of uncommitted balances during the year by the local authority 
+any unspent community-focused school balances 
+any carried forward community-focused school balances from previous years 
+Excludes:
+any amount already spent during this year – all expenditure, regardless of how it was funded, should be recorded under the most appropriate expenditure heading in the framework 
+details of balances available in trust funds or other non-public accounts 
+any uncommitted balances
+any community-focused school balances 
+capital revenue balances 
+committed balances 
+community-focused school balances
+pupil-focused extended school balances   
