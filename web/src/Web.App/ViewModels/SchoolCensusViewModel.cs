@@ -1,6 +1,7 @@
 ﻿using Web.App.Domain;
 using Web.App.Domain.Charts;
 using Web.App.Domain.Schools;
+using Web.App.Extensions;
 using Web.App.ViewModels.Shared;
 
 namespace Web.App.ViewModels;
@@ -62,16 +63,31 @@ public class SchoolCensusViewModel(
         FinanceTools.SpendingComparison,
         FinanceTools.CompareYourCosts,
         FinanceTools.Spending);
+
+    public static class FormFieldNames
+    {
+        private const string ResultsAs = "resultsAs";
+        public const string Fragment = "fragment";
+        public static string ResultAsFor(SchoolCensusCategories.Category category) =>
+            $"{ResultsAs}[{category}]";
+    }
 }
 
 public class SchoolCensusCategoryViewModel
 {
-    public string Uuid { get; init; } = Guid.NewGuid().ToString();
-    public SchoolCensusCategories.Category Category { get; init; }
-    public string Heading => Category.GetHeading();
-    public CensusDimensions.ResultAsOptions ResultAs { get; init; }
-    public SchoolCensusDatum[] Data { get; init; } = [];
+    public required SchoolCensusCategories.Category Category { get; init; }
+    public required CensusDimensions.ResultAsOptions ResultAs { get; init; }
+    public required SchoolCensusDatum[] Data { get; init; }
     public string? ChartSvg { get; set; }
+    public string Uuid { get; } = Guid.NewGuid().ToString();
+
+    public string Heading => Category.GetHeading();
+    public string Slug => Category.ToString().ToSlug();
+    public string SectionId => $"school-census-{Slug}";
+    public string ResultAsFieldName => SchoolCensusViewModel.FormFieldNames.ResultAsFor(Category);
+    public CensusDimensions.ResultAsOptions[] AllowedResultsAs => Category.GetAllowedResultsAs();
+    public bool HasNonDefaultResultAs =>
+        AllowedResultsAs.Length > 0 && ResultAs != Category.GetDefaultResultAs();
 }
 
 public class SchoolCensusDataViewModel(
@@ -98,3 +114,4 @@ public class CensusProgressBandingCellViewModel(
     public bool ShouldShowTag =>
         KS4ProgressBandings.ShouldShowTagForSchoolCensus(ProgressBanding, SelectedBandings);
 }
+
