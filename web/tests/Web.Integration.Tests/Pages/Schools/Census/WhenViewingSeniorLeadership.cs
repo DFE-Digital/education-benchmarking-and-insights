@@ -119,13 +119,12 @@ public class WhenViewingSeniorLeadership(SchoolBenchmarkingWebAppClient client) 
     {
         var (page, school, _) = await SetupNavigateInitPage();
 
-        var action = page.QuerySelectorAll("button").FirstOrDefault(x => x.TextContent.Trim() == "Download page data");
-        Assert.NotNull(action);
-        var form = action.Closest("form");
-        Assert.NotNull(form);
-        page = await Client.SubmitForm(form, action);
+        var anchor = page.QuerySelectorAll("a.govuk-button").FirstOrDefault(x => x.TextContent.Trim() == "Download page data");
+        Assert.NotNull(anchor);
 
-        DocumentAssert.AssertPageUrl(page, Paths.SchoolSeniorLeadershipDownload(school.URN).ToAbsolute());
+        var newPage = await Client.Follow(anchor);
+
+        DocumentAssert.AssertPageUrl(newPage, Paths.SchoolSeniorLeadershipDownload(school.URN).ToAbsolute());
     }
 
     [Fact]
@@ -242,7 +241,7 @@ public class WhenViewingSeniorLeadership(SchoolBenchmarkingWebAppClient client) 
         Assert.NotNull(comparatorSetDetailsElement);
         AssertComparatorSetDetails(comparatorSetDetailsElement, school, withUserDefinedUserData);
 
-        var form = page.QuerySelector(".actions-form");
+        var form = page.QuerySelector(".options-form");
         Assert.NotNull(form);
 
         AssertFormOptions(form, viewAs, resultAs);
