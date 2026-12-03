@@ -4,10 +4,6 @@
 @model Web.App.ViewModels.SchoolSeniorLeadershipViewModel
 @{
     ViewData[ViewDataKeys.Title] = PageTitles.SeniorLeadership;
-    var downloadLink = Url.ActionLink("SeniorLeadershipDownload", "SchoolCensus", new
-    {
-        urn = Model.Urn
-    });
 }
 
 @await Component.InvokeAsync("EstablishmentHeading", new
@@ -38,73 +34,67 @@
 @if (!Model.HasMissingComparatorSet)
 {
 
-    <div class="govuk-grid-row actions-form-with-download">
-        <div class="govuk-grid-column-two-thirds">
-            @using (Html.BeginForm(FormMethod.Post, true, new
-                    {
-                        @class = "actions-form",
-                        novalidate = "novalidate",
-                        role = "search"
-                    }))
-            {
-                <div class="govuk-form-group">
-                    <fieldset class="govuk-fieldset">
-                        <legend class="govuk-label">
-                            View as
-                        </legend>
-                        <div class="govuk-radios govuk-radios--inline govuk-radios--small" data-module="govuk-radios"
-                             id="@nameof(SchoolSeniorLeadershipViewModel.ViewAs)">
-                            @foreach (var view in Views.All)
-                            {
-                                <div class="govuk-radios__item">
-                                    <input class="govuk-radios__input"
-                                           id="view-@view"
-                                           name="@nameof(SchoolSeniorLeadershipViewModel.ViewAs)" type="radio"
-                                           value="@((int)view)"
-                                           @(Model.ViewAs == view ? "checked" : "")>
-                                    <label class="govuk-label govuk-radios__label"
-                                           for="view-@view">
-                                        @view.GetDescription()
-                                    </label>
-                                </div>
-                            }
-                        </div>
-                    </fieldset>
-                </div>
-
-                <div class="govuk-form-group">
-                    <label class="govuk-label" for="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)">
-                        Compare by
-                    </label>
-                    <select class="govuk-select" id="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)" name="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)">
-                        @foreach (var option in CensusDimensions.SeniorLeadershipOptions)
-                        {
-                            <option
-                                value="@((int)option)"
-                                selected="@(Model.ResultAs == option ? "selected" : null)">
-                                @option.GetDescription()
-                            </option>
-                        }
-                    </select>
-                </div>
-
-                <div class="actions-form__button">
-                    <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
-                        Apply
-                    </button>
-                </div>
-            }
-        </div>
-
-        <div class="govuk-grid-column-one-third">
-            @await Component.InvokeAsync("PageActions", new
-            {
-                actions = new[]
+    <div class="options-form-and-page-actions">
+        @using (Html.BeginForm(FormMethod.Post, true, new
                 {
-                    PageActions.DownloadData
-                },
-                downloadLink
-            })
+                    @class = "options-form",
+                    novalidate = "novalidate",
+                    role = "search"
+                }))
+        {
+            <div class="options-form__view-as">
+                <fieldset class="govuk-fieldset">
+                    <legend class="govuk-label">
+                        View as
+                    </legend>
+                    <div class="govuk-radios govuk-radios--inline govuk-radios--small" data-module="govuk-radios"
+                         id="@nameof(SchoolSeniorLeadershipViewModel.ViewAs)">
+                        @foreach (var view in Views.All)
+                        {
+                            <div class="govuk-radios__item">
+                                <input class="govuk-radios__input"
+                                       id="view-@view"
+                                       name="@nameof(SchoolSeniorLeadershipViewModel.ViewAs)" type="radio"
+                                       value="@((int)view)"
+                                       @(Model.ViewAs == view ? "checked" : "")>
+                                <label class="govuk-label govuk-radios__label"
+                                       for="view-@view">
+                                    @view.GetDescription()
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="options-form__compare-by">
+                <label class="govuk-label" for="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)">
+                    Compare by
+                </label>
+                <select class="govuk-select" id="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)" name="@nameof(SchoolSeniorLeadershipViewModel.ResultAs)">
+                    @foreach (var option in CensusDimensions.SeniorLeadershipOptions)
+                    {
+                        <option
+                            value="@((int)option)"
+                            selected="@(Model.ResultAs == option ? "selected" : null)">
+                            @option.GetDescription()
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="options-form__apply">
+                <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+                    Apply
+                </button>
+            </div>
+        }
+
+        <div class="page-actions-stack-end">
+            <a href="@Url.Action("SeniorLeadershipDownload", "SchoolCensus", new { urn = Model.Urn })"
+           role="button"
+           class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+           data-module="govuk-button">Download page data</a>
         </div>
     </div>
 

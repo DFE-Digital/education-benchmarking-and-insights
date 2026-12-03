@@ -1277,36 +1277,6 @@ table#current-comparators-la {
   }
 }
 
-.actions-form
-{
-  display: flex;
-  gap: govuk-spacing(3);
-  align-items: flex-start;
-
-  @include govuk-media-query($until: tablet) {
-    flex-direction: column;
-    gap: govuk-spacing(1);
-  }
-}
-
-.actions-form__button
-{
-  width: 100%;
-
-  @include govuk-media-query($from: tablet) {
-    align-self: flex-start;
-    margin-top: govuk-spacing(6);
-    width: auto;
-  }
-}
-
-.actions-form-with-download .page-action .govuk-button
-{
-  @include govuk-media-query($from: tablet) {
-    margin-top: govuk-spacing(6);
-  }
-}
-
 .full-table-page-actions
 {
   display: flex;
@@ -1338,10 +1308,28 @@ table#current-comparators-la {
   display: flex;
   justify-content: space-between;
 
+  .options-form {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .options-form__apply {
+    flex-shrink: 0;
+  }
+
+  .page-actions-stack-end {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
   @include govuk-media-query($until: tablet) {
     flex-direction: column;
     align-items: stretch;
     gap: govuk-spacing(3);
+
+    .page-actions-stack-end {
+      margin-left: 0;
+    }
   }
 }
 
@@ -1349,6 +1337,7 @@ table#current-comparators-la {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  flex-shrink: 0;
   margin-top: govuk-spacing(6);
   gap: govuk-spacing(3);
 

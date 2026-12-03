@@ -37,131 +37,125 @@
 
 @if (!Model.HasMissingComparatorSet)
 {
-    <div class="govuk-grid-row actions-form-with-download">
-        <div class="govuk-grid-column-two-thirds">
-            @using (Html.BeginForm("Index", "SchoolCensus", new { urn = Model.Urn }, FormMethod.Post, true, new
+    <div class="options-form-and-page-actions">
+        @using (Html.BeginForm("Index", "SchoolCensus", new { urn = Model.Urn }, FormMethod.Post, true, new
+        {
+            @class = "options-form",
+            novalidate = "novalidate",
+            role = "search"
+        }))
+        {
+            foreach (var (category, resultAs) in Model.ResultsAs)
             {
-                @class = "actions-form",
-                novalidate = "novalidate",
-                role = "search"
-            }))
-            {
-                foreach (var (category, resultAs) in Model.ResultsAs)
+                if (category.GetAllowedResultsAs().Length > 0)
                 {
-                    if (category.GetAllowedResultsAs().Length > 0)
-                    {
-                        <input type="hidden" name="resultsAs[@category]" value="@((int)resultAs)" />
-                    }
+                    <input type="hidden" name="resultsAs[@category]" value="@((int)resultAs)" />
                 }
+            }
 
-                <div class="options-form__view-as">
+            <div class="options-form__view-as">
+                <fieldset class="govuk-fieldset">
+                    <legend class="govuk-label">
+                        View as
+                    </legend>
+                    <div class="govuk-radios govuk-radios--small govuk-radios--inline"
+                         data-module="govuk-radios"
+                         id="@nameof(SchoolCensusViewModel.ViewAs)">
+                        @foreach (var view in Views.All)
+                        {
+                            <div class="govuk-radios__item">
+                                <input class="govuk-radios__input"
+                                       id="view-@view"
+                                       name="@nameof(SchoolCensusViewModel.ViewAs)"
+                                       type="radio"
+                                       value="@((int)view)"
+                                       @(Model.ViewAs == view ? "checked" : null)>
+                                <label class="govuk-label govuk-radios__label" for="view-@view">
+                                    @view.GetDescription()
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+            </div>
+
+            @if (Model.HasProgressIndicators)
+            {
+                <div class="govuk-form-group options-form__checkboxes" data-test-id="progress-checkboxes">
                     <fieldset class="govuk-fieldset">
                         <legend class="govuk-label">
-                            View as
+                            School performance
                         </legend>
-                        <div class="govuk-radios govuk-radios--small govuk-radios--inline"
-                             data-module="govuk-radios"
-                             id="@nameof(SchoolCensusViewModel.ViewAs)">
-                            @foreach (var view in Views.All)
+                        <div class="govuk-checkboxes govuk-checkboxes--small progress-checkboxes" data-module="govuk-checkboxes">
+                            @foreach (var option in Model.AvailableBandingsAs)
                             {
-                                <div class="govuk-radios__item">
-                                    <input class="govuk-radios__input"
-                                           id="view-@view"
-                                           name="@nameof(SchoolCensusViewModel.ViewAs)"
-                                           type="radio"
-                                           value="@((int)view)"
-                                           @(Model.ViewAs == view ? "checked" : null)>
-                                    <label class="govuk-label govuk-radios__label" for="view-@view">
-                                        @view.GetDescription()
+                                var id = $"banding-{option}";
+                                var isChecked = Model.BandingsAs.Contains(option);
+
+                                <div class="govuk-checkboxes__item">
+                                    <input class="govuk-checkboxes__input"
+                                           id="@id"
+                                           name="@nameof(SchoolCensusViewModel.BandingsAs)"
+                                           type="checkbox"
+                                           value="@((int)option)"
+                                           @(isChecked ? "checked" : null) />
+
+                                    <label class="govuk-label govuk-checkboxes__label" for="@id">
+                                        @option.GetBandingAsDescription()
                                     </label>
                                 </div>
                             }
                         </div>
                     </fieldset>
                 </div>
+            }
 
-                @if (Model.HasProgressIndicators)
-                {
-                    <div class="govuk-form-group options-form__checkboxes" data-test-id="progress-checkboxes">
-                        <fieldset class="govuk-fieldset">
-                            <legend class="govuk-label">
-                                School performance
-                            </legend>
-                            <div class="govuk-checkboxes govuk-checkboxes--small progress-checkboxes" data-module="govuk-checkboxes">
-                                @foreach (var option in Model.AvailableBandingsAs)
+            @if (Model.HasTopRankedAttainment8)
+            {
+                var isChecked = Model.DisplayAttainment8;
+                var hintId = isChecked ? "attainment-top5-hint" : null;
+
+                <div class="govuk-form-group options-form__checkboxes options-form__checkboxes--attainment" data-test-id="attainment8-checkboxes">
+                    <fieldset class="govuk-fieldset">
+                        <legend class="govuk-label">
+                            Highlight schools
+                        </legend>
+                        <div class="govuk-checkboxes govuk-checkboxes--small progress-checkboxes" data-module="govuk-checkboxes">
+                            <div class="govuk-checkboxes__item">
+                                <input class="govuk-checkboxes__input"
+                                       id="@nameof(SchoolCensusViewModel.DisplayAttainment8)"
+                                       name="@nameof(SchoolCensusViewModel.DisplayAttainment8)"
+                                       type="checkbox"
+                                       value="true"
+                                       aria-describedby="@hintId"
+                                       @(isChecked ? "checked" : null) />
+
+                                <label class="govuk-label govuk-checkboxes__label" for="@nameof(SchoolCensusViewModel.DisplayAttainment8)">
+                                    @ChartLegendLabels.TopRankedAttainment8
+                                </label>
+                                @if (isChecked)
                                 {
-                                    var id = $"banding-{option}";
-                                    var isChecked = Model.BandingsAs.Contains(option);
-
-                                    <div class="govuk-checkboxes__item">
-                                        <input class="govuk-checkboxes__input"
-                                               id="@id"
-                                               name="@nameof(SchoolCensusViewModel.BandingsAs)"
-                                               type="checkbox"
-                                               value="@((int)option)"
-                                               @(isChecked ? "checked" : null) />
-
-                                        <label class="govuk-label govuk-checkboxes__label" for="@id">
-                                            @option.GetBandingAsDescription()
-                                        </label>
+                                    <div id="attainment-top5-hint" class="govuk-hint govuk-checkboxes__hint">
+                                        Of similar schools, excluding this one
                                     </div>
                                 }
                             </div>
-                        </fieldset>
-                    </div>
-                }
-
-                @if (Model.HasTopRankedAttainment8)
-                {
-                    var isChecked = Model.DisplayAttainment8;
-                    var hintId = isChecked ? "attainment-top5-hint" : null;
-
-                    <div class="govuk-form-group options-form__checkboxes options-form__checkboxes--attainment" data-test-id="attainment8-checkboxes">
-                        <fieldset class="govuk-fieldset">
-                            <legend class="govuk-label">
-                                Highlight schools
-                            </legend>
-                            <div class="govuk-checkboxes govuk-checkboxes--small progress-checkboxes" data-module="govuk-checkboxes">
-                                <div class="govuk-checkboxes__item">
-                                    <input class="govuk-checkboxes__input"
-                                           id="@nameof(SchoolCensusViewModel.DisplayAttainment8)"
-                                           name="@nameof(SchoolCensusViewModel.DisplayAttainment8)"
-                                           type="checkbox"
-                                           value="true"
-                                           aria-describedby="@hintId"
-                                           @(isChecked ? "checked" : null) />
-
-                                    <label class="govuk-label govuk-checkboxes__label" for="@nameof(SchoolCensusViewModel.DisplayAttainment8)">
-                                        @ChartLegendLabels.TopRankedAttainment8
-                                    </label>
-                                    @if (isChecked)
-                                    {
-                                        <div id="attainment-top5-hint" class="govuk-hint govuk-checkboxes__hint">
-                                            Of similar schools, excluding this one
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </fieldset>
-                    </div>
-                }
-                <div class="options-form__apply">
-                    <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
-                        Apply
-                    </button>
+                        </div>
+                    </fieldset>
                 </div>
             }
-        </div>
-        <div class="govuk-grid-column-one-third">
-            @await Component.InvokeAsync("PageActions", new
-            {
-                actions = new[] { PageActions.DownloadData },
-                downloadLink = Url.ActionLink("Download", "SchoolCensus", new
-                {
-                    urn = Model.Urn,
-                    customDataId = Model.CustomDataId
-                })
-            })
+            <div class="options-form__apply">
+                <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+                    Apply
+                </button>
+            </div>
+        }
+
+        <div class="page-actions-stack-end">
+            <a href="@Url.ActionLink("Download", "SchoolCensus", new { urn = Model.Urn, customDataId = Model.CustomDataId })"
+           role="button"
+           class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+           data-module="govuk-button">Download page data</a>
         </div>
     </div>
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible govuk-!-margin-top-0">
