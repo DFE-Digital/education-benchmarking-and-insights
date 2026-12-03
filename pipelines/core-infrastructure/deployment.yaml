@@ -76,7 +76,7 @@ jobs:
 
             - task: AzureCLI@1
               displayName: 'Run core database migrations'
-
+              timeoutInMinutes: 10
               inputs:
                 azureSubscription: ${{ parameters.subscription }}
                 scriptLocation: inlineScript

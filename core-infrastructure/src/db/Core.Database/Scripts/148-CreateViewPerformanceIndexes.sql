@@ -1,3 +1,5 @@
+-- Optimises VW_MetricRagSummaryExcludingOther and VW_MetricRagSummaryExcludingOtherDefaultCurrent (Views/029-MetricRagSummary.sql)
+-- by covering the SubCategory = 'Total' aggregation filter and grouping keys without scanning non-Total rows.
 IF NOT EXISTS (
     SELECT *
     FROM sys.indexes
@@ -8,10 +10,12 @@ BEGIN
     CREATE NONCLUSTERED INDEX [IX_MetricRAG_RunType_RunId_SubCategory]
         ON [dbo].[MetricRAG] ([RunType], [RunId], [SubCategory], [URN])
         INCLUDE ([Category], [RAG])
-        WITH (ONLINE = ON);
+        WHERE [SubCategory] = 'Total';
 END
 GO
 
+-- Optimises VW_LASchoolRisksDefaultCurrent (Views/037-LASchoolRisks.sql)
+-- by enabling direct seek on RunId = CurrentYear instead of scanning historical years under PK (URN, RunId).
 IF NOT EXISTS (
     SELECT *
     FROM sys.indexes
