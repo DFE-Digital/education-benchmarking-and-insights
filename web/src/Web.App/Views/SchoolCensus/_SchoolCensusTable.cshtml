@@ -26,6 +26,14 @@
         <th scope="col" class="govuk-table__header govuk-table__header--numeric">
             @Model.Category.Category.GetTableHeader(Model.Category.ResultAs)
         </th>
+        @if (Model.BandingsAs?.Length > 0)
+        {
+            <th scope="col" class="govuk-table__header">Progress 8 banding</th>
+        }
+        @if (Model.DisplayAttainment8)
+        {
+            <th scope="col" class="govuk-table__header">@ChartLegendLabels.TopRankedAttainment8</th>
+        }
     </tr>
     </thead>
     <tbody class="govuk-table__body">
