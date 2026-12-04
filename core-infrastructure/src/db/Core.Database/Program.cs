@@ -11,12 +11,14 @@ return;
 
 static Task Deploy(Options options)
 {
+    var timeout = options.Timeout > 0 ? options.Timeout : 600;
+
     //Deploy core structure
     DeployChanges.To
      .SqlDatabase(options.ConnectionString)
      .JournalToSqlTable("dbo", "SchemaVersions")
      .WithScriptsEmbeddedInAssembly(Assembly.GetExecutingAssembly(), s => s.StartsWith("Core.Database.Scripts"))
-     .SetTimeout(60 * 10)
+     .SetTimeout(timeout)
      .LogToConsole()
      .Build()
      .Execute();
@@ -26,7 +28,7 @@ static Task Deploy(Options options)
            .SqlDatabase(options.ConnectionString)
            .JournalTo(new NullJournal())
            .WithScriptsEmbeddedInAssembly(Assembly.GetExecutingAssembly(), s => s.StartsWith("Core.Database.Views"))
-           .SetTimeout(60 * 10)
+           .SetTimeout(timeout)
            .LogToConsole()
            .Build()
            .Execute();

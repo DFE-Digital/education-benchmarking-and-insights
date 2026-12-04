@@ -1,3 +1,4 @@
+using DbUp;
 using DbUp.Builder;
 using DbUp.Engine;
 
@@ -5,11 +6,9 @@ namespace Core.Database;
 
 public static class DbUpExtensions
 {
-
     public static UpgradeEngineBuilder SetTimeout(this UpgradeEngineBuilder builder, int seconds)
     {
-        builder.Configure(x => x.ScriptExecutor.ExecutionTimeoutSeconds = seconds);
-        return builder;
+        return builder.WithExecutionTimeout(TimeSpan.FromSeconds(seconds));
     }
 
     public static void Execute(this UpgradeEngine engine)
