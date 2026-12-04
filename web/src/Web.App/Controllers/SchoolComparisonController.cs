@@ -76,8 +76,8 @@ public class SchoolComparisonController(
                         pupilUrns,
                         resultAs,
                         customDataId);
-                    buildingResult = performanceDataService.Merge(expenditures.BuildingExpenditure, perf.Bandings, perf.TopRankedBuilding);
-                    pupilResult = performanceDataService.Merge(expenditures.PupilExpenditure, perf.Bandings, perf.TopRankedPupil);
+                    buildingResult = performanceDataService.MergeExpenditure(expenditures.BuildingExpenditure, perf.Bandings, perf.TopRankedBuilding);
+                    pupilResult = performanceDataService.MergeExpenditure(expenditures.PupilExpenditure, perf.Bandings, perf.TopRankedPupil);
 
                     subCategories = new SpendingComparisonSubCategoriesViewModel(
                         buildingResult,
@@ -225,9 +225,9 @@ public class SchoolComparisonController(
 
                 var csvResults = new CsvResult[]
                 {
-                    new(performanceDataService.Merge(expenditures.BuildingExpenditure, perf.Bandings, perf.TopRankedBuilding),
+                    new(performanceDataService.MergeExpenditure(expenditures.BuildingExpenditure, perf.Bandings, perf.TopRankedBuilding),
                         $"comparison-{urn}-building.csv", [.. exclude]),
-                    new(performanceDataService.Merge(expenditures.PupilExpenditure, perf.Bandings, perf.TopRankedPupil),
+                    new(performanceDataService.MergeExpenditure(expenditures.PupilExpenditure, perf.Bandings, perf.TopRankedPupil),
                         $"comparison-{urn}-pupil.csv", [.. exclude])
                 };
 

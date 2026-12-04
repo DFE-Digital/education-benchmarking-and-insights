@@ -32,6 +32,7 @@ public class SchoolCensusController(
     ISchoolComparatorSetService schoolComparatorSetService,
     IProgressBandingsService progressBandingsService,
     ISchoolCensusService schoolCensusService,
+    ISchoolPerformanceDataService performanceDataService,
     IFeatureManager featureManager)
     : Controller
 {
@@ -39,6 +40,8 @@ public class SchoolCensusController(
     [SchoolRequestTelemetry(TrackedRequestFeature.BenchmarkWorkforce)]
     public async Task<IActionResult> Index(
         string urn,
+        bool displayAttainment8 = false,
+        CensusDimensions.BandingsAsOptions[]? bandingsAs = null,
         Views.ViewAsOptions viewAs = Views.ViewAsOptions.Chart,
         Dictionary<SchoolCensusCategories.Category, CensusDimensions.ResultAsOptions>? resultsAs = null)
     {
@@ -64,10 +67,10 @@ public class SchoolCensusController(
                 }
 
                 var comparatorUrns = customComparatorSet ?? defaultComparatorSet?.Pupil ?? [];
+                var resolvedBandingsAs = bandingsAs ?? [];
 
-                var bandings = await featureManager.IsEnabledAsync(FeatureFlags.KS4ProgressBanding)
-                    ? await progressBandingsService.GetKS4ProgressBandings(comparatorUrns)
-                    : null;
+                var perf = await performanceDataService.GetPerformanceDataAsync(urn, null, comparatorUrns);
+                var effectiveDisplayAttainment8 = perf.ResolveDisplayAttainment8(displayAttainment8);
 
                 List<SchoolCensusCategoryViewModel>? categories = null;
                 var resolvedResultsAs = SchoolCensusCategories.All.ToDictionary(
@@ -80,11 +83,11 @@ public class SchoolCensusController(
                         comparatorUrns,
                         resolvedResultsAs);
 
-                    categories = BuildCategories(censusData);
+                    categories = BuildCategories(censusData, perf);
 
                     if (viewAs == Views.ViewAsOptions.Chart)
                     {
-                        await PopulateChartsAsync(urn, categories);
+                        await PopulateChartsAsync(urn, categories, resolvedBandingsAs, effectiveDisplayAttainment8);
                     }
                 }
 
@@ -98,11 +101,14 @@ public class SchoolCensusController(
                     userData.CustomData,
                     census,
                     defaultComparatorSet,
-                    bandings,
-                    categories)
+                    perf.Bandings,
+                    categories,
+                    perf.ShowAttainment8 ? perf.TopRankedPupil : [])
                 {
                     ViewAs = viewAs,
                     ResultsAs = resolvedResultsAs,
+                    BandingsAs = resolvedBandingsAs,
+                    DisplayAttainment8 = effectiveDisplayAttainment8,
                     SeniorLeadershipUrl = seniorLeadershipUrl
                 };
 
@@ -119,7 +125,9 @@ public class SchoolCensusController(
     [HttpPost]
     public IActionResult Index(
         string urn,
+        bool displayAttainment8,
         int viewAs,
+        int[]? bandingsAs,
         Dictionary<SchoolCensusCategories.Category, int>? resultsAs)
     {
         var routeValues = new RouteValueDictionary
@@ -127,6 +135,16 @@ public class SchoolCensusController(
             { nameof(urn), urn },
             { nameof(viewAs), viewAs }
         };
+
+        if (displayAttainment8)
+        {
+            routeValues.Add(nameof(displayAttainment8), true);
+        }
+
+        if (bandingsAs is { Length: > 0 })
+        {
+            routeValues.Add(nameof(bandingsAs), bandingsAs);
+        }
 
         if (resultsAs != null)
         {
@@ -139,7 +157,7 @@ public class SchoolCensusController(
             }
         }
 
-        return RedirectToAction(nameof(Index), routeValues);
+        return RedirectToAction("Index", routeValues);
     }
 
     [HttpGet]
@@ -448,39 +466,48 @@ public class SchoolCensusController(
         return chartSvg;
     }
 
-    private static List<SchoolCensusCategoryViewModel> BuildCategories(
-    IReadOnlyDictionary<SchoolCensusCategories.Category, SchoolCensusCategoryData> censusData)
+    private List<SchoolCensusCategoryViewModel> BuildCategories(
+        IReadOnlyDictionary<SchoolCensusCategories.Category, SchoolCensusCategoryData> censusData,
+        PerformanceDataResult perf)
     {
-        return SchoolCensusCategories.All
-            .Select(category =>
-            {
-                var item = censusData[category];
-                var rows = item.Data
-                    .Select(c => new SchoolCensusDatum
-                    {
-                        Urn = c.URN,
-                        SchoolName = c.SchoolName,
-                        LAName = c.LAName,
-                        SchoolType = c.SchoolType,
-                        TotalPupils = c.TotalPupils,
-                        Value = category.GetValue(c)
-                    })
-                    .OrderByDescending(x => x.Value)
-                    .ToArray();
-
-                return new SchoolCensusCategoryViewModel
+        return
+        [
+            .. SchoolCensusCategories.All
+                .Select(category =>
                 {
-                    Category = category,
-                    ResultAs = item.ResultAs,
-                    Data = rows
-                };
-            })
-            .ToList();
+                    var item = censusData[category];
+                    var merged = performanceDataService.MergeCensus(item.Data, perf.Bandings, perf.TopRankedPupil);
+
+                    var rows = merged
+                        .Select(c => new SchoolCensusDatum
+                        {
+                            Urn = c.URN,
+                            SchoolName = c.SchoolName,
+                            LAName = c.LAName,
+                            SchoolType = c.SchoolType,
+                            TotalPupils = c.TotalPupils,
+                            Value = category.GetValue(c),
+                            ProgressBanding = c.ProgressBanding,
+                            TopRankedAttainment8 = c.TopRankedAttainment8
+                        })
+                        .OrderByDescending(x => x.Value)
+                        .ToArray();
+
+                    return new SchoolCensusCategoryViewModel
+                    {
+                        Category = category,
+                        ResultAs = item.ResultAs,
+                        Data = rows
+                    };
+                })
+        ];
     }
 
     private async Task PopulateChartsAsync(
         string urn,
-        List<SchoolCensusCategoryViewModel> categories)
+        List<SchoolCensusCategoryViewModel> categories,
+        CensusDimensions.BandingsAsOptions[] bandingsAs,
+        bool displayAttainment8)
     {
         var requests = categories.Select(item => new SchoolCensusHorizontalBarChartRequest(
             item.Uuid,
@@ -488,7 +515,9 @@ public class SchoolCensusController(
             item.Category,
             item.Data,
             format => Uri.UnescapeDataString(Url.Action("Index", "School", new { urn = format }) ?? string.Empty),
-            item.ResultAs));
+            item.ResultAs,
+            bandingsAs,
+            displayAttainment8));
 
         try
         {

@@ -71,6 +71,23 @@ public class KS4ProgressBandings : ISerializable
             Banding.AboveAverage => SchoolSpendingDimensions.BandingsAsOptions.Above,
             _ => null
         };
+
+    public static bool ShouldShowTagForSchoolCensus(
+        Banding banding,
+        CensusDimensions.BandingsAsOptions[] selected)
+    {
+        var option = ToSchoolCensusBandingsAsOption(banding);
+        return option.HasValue && selected.Contains(option.Value);
+    }
+
+    public static CensusDimensions.BandingsAsOptions? ToSchoolCensusBandingsAsOption(
+        Banding banding)
+        => banding switch
+        {
+            Banding.WellAboveAverage => CensusDimensions.BandingsAsOptions.WellAbove,
+            Banding.AboveAverage => CensusDimensions.BandingsAsOptions.Above,
+            _ => null
+        };
 }
 
 [Serializable]

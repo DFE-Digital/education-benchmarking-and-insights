@@ -30,8 +30,13 @@ public interface ISchoolPerformanceDataService
         string[]? buildingUrns,
         string[]? pupilUrns);
 
-    SchoolExpenditureWithPerformance[] Merge(
+    SchoolExpenditureWithPerformance[] MergeExpenditure(
         SchoolExpenditure[]? expenditures,
+        KS4ProgressBandings? bandings,
+        IReadOnlyList<string> topRanked);
+
+    CensusWithPerformance[] MergeCensus(
+        Census[]? censuses,
         KS4ProgressBandings? bandings,
         IReadOnlyList<string> topRanked);
 }
@@ -81,12 +86,36 @@ public class SchoolPerformanceDataService(
         return new PerformanceDataResult(showKs4Progress, showAttainment8, bandings, topBuilding, topPupil);
     }
 
-    public SchoolExpenditureWithPerformance[] Merge(
+    public SchoolExpenditureWithPerformance[] MergeExpenditure(
         SchoolExpenditure[]? expenditures,
         KS4ProgressBandings? bandings,
+        IReadOnlyList<string> topRanked) =>
+        MergeItems(
+            expenditures,
+            e => e.URN,
+            e => new SchoolExpenditureWithPerformance(e, bandings?[e.URN]),
+            (item, isTop) => item.TopRankedAttainment8 = isTop,
+            topRanked);
+
+    public CensusWithPerformance[] MergeCensus(
+        Census[]? censuses,
+        KS4ProgressBandings? bandings,
+        IReadOnlyList<string> topRanked) =>
+        MergeItems(
+            censuses,
+            c => c.URN,
+            c => new CensusWithPerformance(c, bandings?[c.URN]),
+            (item, isTop) => item.TopRankedAttainment8 = isTop,
+            topRanked);
+
+    private static TOut[] MergeItems<TIn, TOut>(
+        TIn[]? items,
+        Func<TIn, string?> urnSelector,
+        Func<TIn, TOut> factory,
+        Action<TOut, bool> setTopRanked,
         IReadOnlyList<string> topRanked)
     {
-        if (expenditures == null || expenditures.Length == 0) return [];
+        if (items == null || items.Length == 0) return [];
 
         var topSet = topRanked.Count > 0
             ? new HashSet<string>(topRanked)
@@ -94,12 +123,13 @@ public class SchoolPerformanceDataService(
 
         return
         [
-            .. expenditures.Select(e =>
+            .. items.Select(x =>
             {
-                var item = new SchoolExpenditureWithPerformance(e, bandings?[e.URN]);
-                if (topSet != null && e.URN != null && topSet.Contains(e.URN))
+                var item = factory(x);
+                var urn = urnSelector(x);
+                if (topSet != null && urn != null && topSet.Contains(urn))
                 {
-                    item.TopRankedAttainment8 = true;
+                    setTopRanked(item, true);
                 }
 
                 return item;
