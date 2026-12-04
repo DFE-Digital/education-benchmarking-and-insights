@@ -30,7 +30,6 @@ public class SchoolCensusController(
     ILogger<SchoolCensusController> logger,
     IUserDataService userDataService,
     ISchoolComparatorSetService schoolComparatorSetService,
-    IProgressBandingsService progressBandingsService,
     ISchoolCensusService schoolCensusService,
     ISchoolPerformanceDataService performanceDataService,
     IFeatureManager featureManager)
@@ -272,16 +271,28 @@ public class SchoolCensusController(
                     ? await GetCustomAsync(urn, customDataId)
                     : await GetDefaultAsync(urn);
 
-                KS4ProgressBandings? bandings = null;
-                if (await featureManager.IsEnabledAsync(FeatureFlags.KS4ProgressBanding))
+                var urns = result
+                    .Where(r => !string.IsNullOrWhiteSpace(r.URN))
+                    .Select(r => r.URN!)
+                    .ToArray();
+
+                var perf = await performanceDataService.GetPerformanceDataAsync(urn, null, urns);
+
+                List<string> exclude = [];
+
+                if (perf.ShouldExcludeProgressBandingColumn)
                 {
-                    var urns = result
-                        .Where(r => !string.IsNullOrWhiteSpace(r.URN))
-                        .Select(r => r.URN!);
-                    bandings = await progressBandingsService.GetKS4ProgressBandings([.. urns]);
+                    exclude.Add(nameof(CensusWithPerformance.ProgressBanding));
                 }
 
-                return new CsvResults([new CsvResult(MergeProgressBandings(result, bandings), $"census-{urn}.csv")], $"census-{urn}.zip");
+                if (perf.ShouldExcludeAttainment8Column)
+                {
+                    exclude.Add(nameof(CensusWithPerformance.TopRankedAttainment8));
+                }
+
+                var merged = performanceDataService.MergeCensus(result, perf.Bandings, perf.TopRankedPupil);
+
+                return new CsvResults([new CsvResult(merged, $"census-{urn}.csv", [.. exclude])], $"census-{urn}.zip");
             }
             catch (Exception e)
             {
@@ -418,16 +429,6 @@ public class SchoolCensusController(
             .GetResultOrThrow<SeniorLeadershipGroup[]>();
     }
 
-    private static IEnumerable<object>? MergeProgressBandings(Census[]? censuses, KS4ProgressBandings? bandings)
-    {
-        if (censuses == null || bandings == null)
-        {
-            return censuses;
-        }
-
-        return censuses.Select(e => new CensusWithProgress(e, bandings[e.URN]));
-    }
-
     private async Task<string?> BuildChart(string urn, CensusDimensions.ResultAsOptions resultAs, SeniorLeadershipGroup[] group, string chartId)
     {
 
@@ -555,35 +556,5 @@ public class SchoolCensusController(
 
             routeValues.Add(SchoolCensusViewModel.FormFieldNames.ResultAsFor(category), (int)value);
         }
-    }
-
-    private record CensusWithProgress : Census
-    {
-        public CensusWithProgress(Census census, KS4ProgressBanding? banding) : base(census)
-        {
-            Workforce = census.Workforce;
-            WorkforceHeadcount = census.WorkforceHeadcount;
-            Teachers = census.Teachers;
-            SeniorLeadership = census.SeniorLeadership;
-            TeachingAssistant = census.TeachingAssistant;
-            TeachingAssistant = census.TeachingAssistant;
-            NonClassroomSupportStaff = census.NonClassroomSupportStaff;
-            AuxiliaryStaff = census.AuxiliaryStaff;
-            PercentTeacherWithQualifiedStatus = census.PercentTeacherWithQualifiedStatus;
-
-            URN = census.URN;
-            SchoolName = census.SchoolName;
-            SchoolType = census.SchoolType;
-            LAName = census.LAName;
-            TotalPupils = census.TotalPupils;
-
-            if (banding?.Banding is KS4ProgressBandings.Banding.AboveAverage or KS4ProgressBandings.Banding.WellAboveAverage)
-            {
-                ProgressBanding = banding.Banding.ToStringValue();
-            }
-        }
-
-        [PropertyOrder(int.MaxValue)]
-        public string? ProgressBanding { get; set; }
     }
 }
