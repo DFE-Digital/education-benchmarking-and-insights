@@ -149,8 +149,7 @@ public class SchoolCensusController(
 
         AddResultsAsRouteValues(routeValues, resultsAs);
 
-        var url = Url.Action("Index", routeValues);
-        return LocalRedirect($"{url}{(string.IsNullOrWhiteSpace(fragment) ? string.Empty : $"#{Uri.EscapeDataString(fragment)}")}");
+        return RedirectToAction("Index", "SchoolCensus", routeValues, fragment);
     }
 
     [HttpGet]
