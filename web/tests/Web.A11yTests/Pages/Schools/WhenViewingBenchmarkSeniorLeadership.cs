@@ -19,7 +19,7 @@ public class WhenViewingBenchmarkSeniorLeadership(
     {
         await GoToPage();
         await Page.Locator($"#view-{mode}").ClickAsync();
-        await Page.Locator("form .actions-form__button button.govuk-button").ClickAsync();
+        await Page.Locator("form .options-form__apply button.govuk-button").ClickAsync();
         await EvaluatePage();
     }
 }
