@@ -304,7 +304,7 @@ SELECT f.RunId,
        IIF(n.EHCPTotal > 0.0, f.BudgetEdPsychologyService / n.EHCPTotal, NULL) AS BudgetEdPsychologyService,
        IIF(n.EHCPTotal > 0.0, f.BudgetSENAdmin / n.EHCPTotal, NULL) AS BudgetSENAdmin
 FROM LocalAuthorityFinancial f
-    LEFT JOIN LocalAuthorityNonFinancial n ON n.LaCode = f.LaCode AND f.RunId = n.RunId
+    LEFT JOIN LocalAuthorityNonFinancial n ON n.RunType = f.RunType AND n.RunId = f.RunId AND n.LaCode = f.LaCode
 GO
 
 DROP VIEW IF EXISTS VW_LocalAuthorityFinancialPerSENSupport
@@ -382,7 +382,7 @@ SELECT f.RunId,
        IIF(n.SENSupport > 0.0, f.BudgetEdPsychologyService / n.SENSupport, NULL) AS BudgetEdPsychologyService,
        IIF(n.SENSupport > 0.0, f.BudgetSENAdmin / n.SENSupport, NULL) AS BudgetSENAdmin
 FROM LocalAuthorityFinancial f
-     LEFT JOIN LocalAuthorityNonFinancial n ON n.LaCode = f.LaCode AND f.RunId = n.RunId
+     LEFT JOIN LocalAuthorityNonFinancial n ON n.RunType = f.RunType AND n.RunId = f.RunId AND n.LaCode = f.LaCode
 GO
 
 DROP VIEW IF EXISTS VW_LocalAuthorityFinancialPerSENSupportAndEHCP
@@ -461,7 +461,7 @@ SELECT f.RunId,
        IIF(x.TotalSupport > 0.0, f.BudgetEdPsychologyService / x.TotalSupport, NULL) AS BudgetEdPsychologyService,
        IIF(x.TotalSupport > 0.0, f.BudgetSENAdmin / x.TotalSupport, NULL) AS BudgetSENAdmin
 FROM LocalAuthorityFinancial f
-    LEFT JOIN LocalAuthorityNonFinancial n ON n.LaCode = f.LaCode AND f.RunId = n.RunId
+    LEFT JOIN LocalAuthorityNonFinancial n ON n.RunType = f.RunType AND n.RunId = f.RunId AND n.LaCode = f.LaCode
     CROSS APPLY (
         SELECT n.EHCPTotal + n.SENSupport AS TotalSupport
 ) x
@@ -625,7 +625,8 @@ AS
         SELECT LaCode,
             OutturnDSGCarriedForward AS OutturnDSGCarriedForwardPreviousPeriod
         FROM LocalAuthorityFinancial
-        WHERE RunId = (SELECT (Value - 1)
+        WHERE RunType = 'default'
+          AND RunId = (SELECT CAST(CAST(Value AS INT) - 1 AS NVARCHAR(50))
             FROM Parameters
             WHERE Name = 'LatestS251Year')
         )
@@ -636,7 +637,8 @@ AS
         cte.OutturnDSGCarriedForwardPreviousPeriod
     FROM LocalAuthorityFinancial AS laf
     LEFT JOIN ctePreviousPeriod AS cte ON laf.LaCode = cte.LaCode
-    WHERE laf.RunId = (SELECT Value
+    WHERE laf.RunType = 'default'
+      AND laf.RunId = (SELECT Value
                    FROM Parameters
                    WHERE Name = 'LatestS251Year')
 GO
