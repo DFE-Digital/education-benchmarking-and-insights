@@ -128,7 +128,8 @@ public class SchoolCensusController(
         bool displayAttainment8,
         int viewAs,
         int[]? bandingsAs,
-        Dictionary<SchoolCensusCategories.Category, int>? resultsAs)
+        Dictionary<SchoolCensusCategories.Category, CensusDimensions.ResultAsOptions>? resultsAs,
+        string? fragment = null)
     {
         var routeValues = new RouteValueDictionary
         {
@@ -146,18 +147,9 @@ public class SchoolCensusController(
             routeValues.Add(nameof(bandingsAs), bandingsAs);
         }
 
-        if (resultsAs != null)
-        {
-            foreach (var (category, value) in resultsAs)
-            {
-                if (category.GetAllowedResultsAs().Length > 0)
-                {
-                    routeValues.Add($"resultsAs[{category}]", value);
-                }
-            }
-        }
+        AddResultsAsRouteValues(routeValues, resultsAs);
 
-        return RedirectToAction("Index", routeValues);
+        return RedirectToAction("Index", "SchoolCensus", routeValues, fragment);
     }
 
     [HttpGet]
@@ -467,7 +459,7 @@ public class SchoolCensusController(
     }
 
     private List<SchoolCensusCategoryViewModel> BuildCategories(
-        IReadOnlyDictionary<SchoolCensusCategories.Category, SchoolCensusCategoryData> censusData,
+        Dictionary<SchoolCensusCategories.Category, SchoolCensusCategoryData> censusData,
         PerformanceDataResult perf)
     {
         return
@@ -541,6 +533,27 @@ public class SchoolCensusController(
         catch (Exception e)
         {
             logger.LogWarning(e, "Unable to load census charts from API");
+        }
+    }
+
+    private static void AddResultsAsRouteValues(
+        RouteValueDictionary routeValues,
+        Dictionary<SchoolCensusCategories.Category, CensusDimensions.ResultAsOptions>? resultsAs)
+    {
+        if (resultsAs == null)
+        {
+            return;
+        }
+
+        foreach (var (category, value) in resultsAs)
+        {
+            var allowed = category.GetAllowedResultsAs();
+            if (!allowed.Contains(value) || value == category.GetDefaultResultAs())
+            {
+                continue;
+            }
+
+            routeValues.Add(SchoolCensusViewModel.FormFieldNames.ResultAsFor(category), (int)value);
         }
     }
 

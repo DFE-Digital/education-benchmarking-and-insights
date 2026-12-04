@@ -1,6 +1,5 @@
 ﻿@using Web.App.Domain.Charts
 @using Web.App.Domain.Schools
-@using Web.App.Extensions
 @using Web.App.ViewModels
 @using Web.App.ViewModels.Components
 @model Web.App.ViewModels.SchoolCensusViewModel
@@ -45,12 +44,9 @@
             role = "search"
         }))
         {
-            foreach (var (category, resultAs) in Model.ResultsAs)
+            @foreach (var other in Model.Categories.Where(c => c.AllowedResultsAs.Length > 0))
             {
-                if (category.GetAllowedResultsAs().Length > 0)
-                {
-                    <input type="hidden" name="resultsAs[@category]" value="@((int)resultAs)" />
-                }
+                <input type="hidden" name="@other.ResultAsFieldName" value="@((int)other.ResultAs)" />
             }
 
             <div class="options-form__view-as">
@@ -153,19 +149,83 @@
 
         <div class="page-actions-stack-end">
             <a href="@Url.ActionLink("Download", "SchoolCensus", new { urn = Model.Urn, customDataId = Model.CustomDataId })"
-           role="button"
-           class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
-           data-module="govuk-button">Download page data</a>
+               role="button"
+               class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+               data-module="govuk-button">Download page data</a>
         </div>
     </div>
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible govuk-!-margin-top-0">
 
     @foreach (var category in Model.Categories)
     {
-        <section id="school-census-@category.Category.ToString().ToSlug()"
+        <section id="@category.SectionId"
                  class="govuk-!-margin-bottom-6"
                  data-testid="census-category-section">
-            <h2 class="govuk-heading-m">@category.Heading</h2>
+            <div class="govuk-grid-row">
+                <div class="govuk-grid-column-two-thirds">
+                    <h2 class="govuk-heading-m">@category.Heading</h2>
+                </div>
+                <div class="govuk-grid-column-one-third">
+                    @if (Model.ViewAs == Views.ViewAsOptions.Chart)
+                    {
+                        <p class="govuk-body">
+                            Placeholder Save as image
+                        </p>
+                    }
+                </div>
+            </div>
+
+            @if (category.AllowedResultsAs.Length > 0)
+            {
+                var selectId = $"{category.Slug}-dimension";
+
+                using (Html.BeginForm("Index", "SchoolCensus", new
+                       {
+                           urn = Model.Urn
+                       }, FormMethod.Post, true, new
+                       {
+                           @class = "options-form govuk-!-margin-bottom-4",
+                           novalidate = "novalidate"
+                       }))
+                {
+                    <input type="hidden" name="@SchoolCensusViewModel.FormFieldNames.Fragment" value="@category.SectionId" />
+                    <input type="hidden" name="@nameof(SchoolCensusViewModel.ViewAs)" value="@((int)Model.ViewAs)" />
+
+                    @if (Model.DisplayAttainment8)
+                    {
+                        <input type="hidden" name="@nameof(SchoolCensusViewModel.DisplayAttainment8)" value="true" />
+                    }
+
+                    @foreach (var banding in Model.BandingsAs)
+                    {
+                        <input type="hidden" name="@nameof(SchoolCensusViewModel.BandingsAs)" value="@((int)banding)" />
+                    }
+
+                    @foreach (var other in Model.Categories.Where(c => c.Category != category.Category && c.AllowedResultsAs.Length > 0))
+                    {
+                        <input type="hidden" name="@other.ResultAsFieldName" value="@((int)other.ResultAs)" />
+                    }
+
+                    <label class="govuk-label govuk-visually-hidden" for="@selectId">
+                        Results as for @category.Heading
+                    </label>
+                    <select class="govuk-select"
+                            name="@category.ResultAsFieldName"
+                            id="@selectId">
+                        @foreach (var option in category.AllowedResultsAs)
+                        {
+                            <option value="@((int)option)" selected="@(category.ResultAs == option)">
+                                @option.GetDescription()
+                            </option>
+                        }
+                    </select>
+                    <button class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+                            type="submit"
+                            data-module="govuk-button">
+                        Apply<span class="govuk-visually-hidden"> to @category.Heading</span>
+                    </button>
+                }
+            }
 
             @if (Model.ViewAs == Views.ViewAsOptions.Chart)
             {
