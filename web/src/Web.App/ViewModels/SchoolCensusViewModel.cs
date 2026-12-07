@@ -53,6 +53,33 @@ public class SchoolCensusViewModel(
     public bool DisplayAttainment8 { get; init; }
     public string? SeniorLeadershipUrl { get; init; }
 
+    public SchoolCensusChartTooltipData[] TooltipData =>
+    [
+        .. Categories
+            .SelectMany(c => c.Data)
+            .Where(d => !string.IsNullOrWhiteSpace(d.Urn))
+            .GroupBy(d => d.Urn!)
+            .Select(g =>
+            {
+                var d = g.First();
+                var banding = d.ProgressBanding.ToBanding() ?? KS4ProgressBandings.Banding.Unknown;
+
+                return new SchoolCensusChartTooltipData
+                {
+                    Urn = d.Urn,
+                    SchoolName = d.SchoolName,
+                    SchoolType = d.SchoolType,
+                    LAName = d.LAName,
+                    TotalPupils = d.TotalPupils,
+                    ProgressBanding = d.ProgressBanding,
+                    ProgressBandingColour = banding.ToGdsColour(),
+                    ShouldShowKs4ProgressTag = KS4ProgressBandings.ShouldShowTagForSchoolCensus(banding, BandingsAs),
+                    TopRankedAttainment8 = d.TopRankedAttainment8,
+                    ShouldShowAttainment8Tag = DisplayAttainment8 && d.TopRankedAttainment8
+                };
+            })
+    ];
+
     public FinanceToolsViewModel Tools => new(
         school.URN,
         FinanceTools.FinancialPlanning,
