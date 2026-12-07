@@ -168,9 +168,11 @@
                 <div class="govuk-grid-column-one-third">
                     @if (Model.ViewAs == Views.ViewAsOptions.Chart)
                     {
-                        <p class="govuk-body">
-                            Placeholder Save as image
-                        </p>
+                        @await Component.InvokeAsync("ChartActionsSsr", new
+                        {
+                            elementId = category.Uuid,
+                            title = category.Heading
+                        })
                     }
                 </div>
             </div>
@@ -259,5 +261,13 @@
     @await Html.PartialAsync("_SchoolCensusChartTooltip", new SchoolCensusChartTooltipViewModel
     {
         Data = Model.TooltipData
+    })
+
+    @await Html.PartialAsync("Enhancements/_ChartActions", new Web.App.ViewModels.Enhancements.ChartActionsViewModel
+    {
+        DataSetAttribute = "chart-actions",
+        ShowCopy = false,
+        ShowSave = true,
+        ShowTitle = true
     })
 }
