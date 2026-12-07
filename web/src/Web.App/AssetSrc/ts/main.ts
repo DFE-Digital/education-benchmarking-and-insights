@@ -5,6 +5,8 @@ import PageActions from "./components/page-actions/PageActions.vue";
 import ProgressIndicator from "./components/progress-indicator/ProgressIndicator.vue";
 import SchoolChartTooltip from "./components/school-chart-tooltip/SchoolChartTooltip.vue";
 import SchoolChartTooltips from "./components/school-chart-tooltip/SchoolChartTooltips.vue";
+import SchoolCensusChartTooltip from "./components/school-census-chart-tooltip/SchoolCensusChartTooltip.vue";
+import SchoolCensusChartTooltips from "./components/school-census-chart-tooltip/SchoolCensusChartTooltips.vue";
 import SchoolComparisonChartTooltip from "./components/school-comparison-chart-tooltip/SchoolComparisonChartTooltip.vue";
 import SchoolComparisonChartTooltips from "./components/school-comparison-chart-tooltip/SchoolComparisonChartTooltips.vue";
 import SeniorLeadershipChartTooltip from "./components/senior-leadership-chart-tooltip/SeniorLeadershipChartTooltip.vue";
@@ -18,6 +20,8 @@ export { ChartActions,
          ProgressIndicator,
          SchoolChartTooltip,
          SchoolChartTooltips,
+         SchoolCensusChartTooltip,
+         SchoolCensusChartTooltips,
          SchoolComparisonChartTooltip,
          SchoolComparisonChartTooltips,
          SeniorLeadershipChartTooltip,

@@ -253,3 +253,11 @@
 }
 
 @await Html.PartialAsync("FinanceTools/_School", Model.Tools)
+
+@section scripts
+{
+    @await Html.PartialAsync("_SchoolCensusChartTooltip", new SchoolCensusChartTooltipViewModel
+    {
+        Data = Model.TooltipData
+    })
+}
