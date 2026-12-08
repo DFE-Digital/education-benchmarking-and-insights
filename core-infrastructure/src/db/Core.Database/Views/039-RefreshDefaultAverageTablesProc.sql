@@ -1,5 +1,6 @@
 CREATE OR ALTER PROCEDURE dbo.usp_RefreshDefaultAverageTables
     @RunId nvarchar(50) = NULL
+WITH RECOMPILE
 AS
 BEGIN
     SET NOCOUNT ON;

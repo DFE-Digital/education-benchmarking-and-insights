@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Platform.Domain;
 using Platform.Orchestrator.Functions;
@@ -116,6 +116,6 @@ public class PipelineDb(IDatabaseFactory dbFactory) : IPipelineDb
         const string sql = "EXEC dbo.usp_RefreshDefaultAverageTables @RunId = @RunId";
 
         using var conn = await dbFactory.GetConnection();
-        await conn.ExecuteAsync(sql, new { RunId = runId });
+        await conn.ExecuteAsync(sql, new { RunId = runId }, transaction: null, commandTimeout: 300);
     }
 }
