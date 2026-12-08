@@ -96,40 +96,51 @@ DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryDefaultCurrentActual
     GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryDefaultCurrentActual AS
-SELECT URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       EHCPlan,
-       SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryDefaultActual
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT n.URN,
+       n.TotalPupils,
+       n.TotalPupils / d.Teachers AS PupilTeacherRatio,
+       n.EHCPlan,
+       n.SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM dbo.NonFinancial n
+LEFT JOIN dbo.School s ON n.URN = s.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND n.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN n.TeachersFTE > 0.0 THEN n.TeachersFTE END AS Teachers) d
+WHERE n.RunType = N'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
     GO
 
 DROP VIEW IF EXISTS VW_SchoolsWorkforceSummaryDefaultCurrentPercentPupil
     GO
 
 CREATE VIEW VW_SchoolsWorkforceSummaryDefaultCurrentPercentPupil AS
-SELECT URN,
-       TotalPupils,
-       PupilTeacherRatio,
-       EHCPlan,
-       SENSupport,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsWorkforceSummaryDefaultPercentPupil
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT n.URN,
+       n.TotalPupils,
+       n.TotalPupils / d.Teachers         AS PupilTeacherRatio,
+       (n.EHCPlan / d.Pupils) * 100       AS EHCPlan,
+       (n.SENSupport / d.Pupils) * 100    AS SENSupport,
+       n.FinanceType,
+       n.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM dbo.NonFinancial n
+LEFT JOIN dbo.School s ON n.URN = s.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND n.RunId = p.Value
+CROSS APPLY (
+    SELECT CASE WHEN n.TotalPupils > 0.0 THEN n.TotalPupils END AS Pupils,
+           CASE WHEN n.TeachersFTE > 0.0 THEN n.TeachersFTE END AS Teachers
+) d
+WHERE n.RunType = N'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
     GO

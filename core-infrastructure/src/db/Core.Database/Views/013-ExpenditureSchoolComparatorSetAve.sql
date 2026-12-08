@@ -1,4 +1,4 @@
-﻿DROP VIEW IF EXISTS VW_ExpenditureSchoolDefaultComparatorAvgActual
+DROP VIEW IF EXISTS VW_ExpenditureSchoolDefaultComparatorAvgActual
 GO
 
 CREATE VIEW VW_ExpenditureSchoolDefaultComparatorAvgActual AS
