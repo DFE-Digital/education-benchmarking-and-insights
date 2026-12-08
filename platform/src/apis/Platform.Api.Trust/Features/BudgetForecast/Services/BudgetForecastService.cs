@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
@@ -80,8 +81,8 @@ public class BudgetForecastService(IDatabaseFactory dbFactory) : IBudgetForecast
         {
             CompanyNumber = companyNumber,
             RunType = runType,
-            StartYear = year - 2,
-            EndYear = year
+            StartYear = (year - 2).ToString(CultureInfo.InvariantCulture),
+            EndYear = year.ToString(CultureInfo.InvariantCulture)
         };
 
         return await conn.QueryAsync<BudgetForecastReturnMetricModelDto>(sql, parameters, cancellationToken);
@@ -135,8 +136,8 @@ public class BudgetForecastService(IDatabaseFactory dbFactory) : IBudgetForecast
         var parameters = new
         {
             CompanyNumber = companyNumber,
-            StartYear = year - 2,
-            EndYear = year
+            StartYear = (year - 2).ToString(CultureInfo.InvariantCulture),
+            EndYear = year.ToString(CultureInfo.InvariantCulture)
         };
 
         using var conn = await dbFactory.GetConnection();

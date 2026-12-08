@@ -59,8 +59,8 @@ public class PlatformQueryTests
         Assert.Equal(2, parameters.Count);
         Assert.Contains(expectedParam1, parameters.Keys);
         Assert.Contains(expectedParam2, parameters.Keys);
-        Assert.Equal(expectedValue1, parameters[expectedParam1]);
-        Assert.Equal(expectedValue2, parameters[expectedParam2]);
+        Assert.Equal(expectedValue1.ToString(), parameters[expectedParam1]);
+        Assert.Equal(expectedValue2.ToString(), parameters[expectedParam2]);
         Assert.Equal(expectedSql, builder.QueryTemplate.RawSql);
     }
 

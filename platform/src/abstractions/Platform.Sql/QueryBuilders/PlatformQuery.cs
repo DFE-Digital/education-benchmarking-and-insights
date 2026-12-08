@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using System.Globalization;
+using Dapper;
 
 namespace Platform.Sql.QueryBuilders;
 
@@ -40,8 +41,8 @@ public abstract class PlatformQuery : SqlBuilder
         const string sql = "RunId BETWEEN @StartYear AND @EndYear";
         var parameters = new
         {
-            StartYear = start,
-            EndYear = end
+            StartYear = start.ToString(CultureInfo.InvariantCulture),
+            EndYear = end.ToString(CultureInfo.InvariantCulture)
         };
 
         Where(sql, parameters);

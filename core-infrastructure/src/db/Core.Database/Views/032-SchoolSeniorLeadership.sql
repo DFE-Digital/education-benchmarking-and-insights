@@ -76,32 +76,37 @@ DROP VIEW IF EXISTS VW_SchoolSeniorLeadershipCurrentDefaultActual
     GO
 
 CREATE VIEW VW_SchoolSeniorLeadershipCurrentDefaultActual AS
-SELECT URN,
-       SchoolName,
-       LAName,
-       TotalPupils,
-       SeniorLeadership,
-       Headteacher,
-       DeputyHeadTeacher,
-       AssistantHeadTeacher,
-       LeadershipNonTeacher
-FROM VW_SchoolSeniorLeadershipDefaultActual
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT f.URN,
+       s.SchoolName,
+       s.LAName,
+       f.TotalPupils,
+       f.SeniorLeadershipFTE     AS 'SeniorLeadership',
+       f.HeadTeacherFTE          AS 'Headteacher',
+       f.DeputyHeadTeacherFTE    AS 'DeputyHeadTeacher',
+       f.AssistantHeadTeacherFTE AS 'AssistantHeadTeacher',
+       f.LeadershipNonTeacherFTE AS 'LeadershipNonTeacher'
+FROM dbo.NonFinancial f
+INNER JOIN dbo.School s ON s.URN = f.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+WHERE f.RunType = N'default'
     GO
 
 DROP VIEW IF EXISTS VW_SchoolSeniorLeadershipCurrentDefaultPercentWorkforce
     GO
 
 CREATE VIEW VW_SchoolSeniorLeadershipCurrentDefaultPercentWorkforce AS
-SELECT URN,
-       SchoolName,
-       LAName,
-       TotalPupils,
-       SeniorLeadership,
-       Headteacher,
-       DeputyHeadTeacher,
-       AssistantHeadTeacher,
-       LeadershipNonTeacher
-FROM VW_SchoolSeniorLeadershipDefaultPercentWorkforce
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT f.URN,
+       s.SchoolName,
+       s.LAName,
+       f.TotalPupils,
+       (f.SeniorLeadershipFTE / d.Workforce) * 100     AS 'SeniorLeadership',
+       (f.HeadTeacherFTE / d.Workforce) * 100          AS 'Headteacher',
+       (f.DeputyHeadTeacherFTE / d.Workforce) * 100    AS 'DeputyHeadTeacher',
+       (f.AssistantHeadTeacherFTE / d.Workforce) * 100 AS 'AssistantHeadTeacher',
+       (f.LeadershipNonTeacherFTE / d.Workforce) * 100 AS 'LeadershipNonTeacher'
+FROM dbo.NonFinancial f
+INNER JOIN dbo.School s ON s.URN = f.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.WorkforceFTE > 0.0 THEN f.WorkforceFTE END AS Workforce) d
+WHERE f.RunType = N'default'
     GO
