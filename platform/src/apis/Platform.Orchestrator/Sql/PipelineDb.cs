@@ -12,6 +12,7 @@ public interface IPipelineDb
     Task<int> WriteToLog(string? orchestrationId, string? message);
     Task<int> DeactivateUserData();
     Task<int> WriteLocalAuthorityRisksFileDetails(FileRecord file);
+    Task RefreshDefaultAverageTables(string? runId);
 }
 
 public class PipelineDb(IDatabaseFactory dbFactory) : IPipelineDb
@@ -108,5 +109,13 @@ public class PipelineDb(IDatabaseFactory dbFactory) : IPipelineDb
 
         transaction.Commit();
         return rowsAffected;
+    }
+
+    public async Task RefreshDefaultAverageTables(string? runId)
+    {
+        const string sql = "EXEC dbo.usp_RefreshDefaultAverageTables @RunId = @RunId";
+
+        using var conn = await dbFactory.GetConnection();
+        await conn.ExecuteAsync(sql, new { RunId = runId });
     }
 }

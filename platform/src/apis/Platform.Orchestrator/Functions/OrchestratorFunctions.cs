@@ -66,6 +66,7 @@ public class OrchestratorFunctions(ILogger<OrchestratorFunctions> logger, ITelem
                 return;
             }
 
+            await context.CallActivityAsync(nameof(ActivityTriggerFunctions.RefreshDefaultAverageTablesTrigger), input);
             var runIndexerTask = context.CallActivityAsync(nameof(ActivityTriggerFunctions.RunIndexerTrigger), input);
             var clearCacheTask = context.CallActivityAsync(nameof(ActivityTriggerFunctions.ClearCacheTrigger), input);
             var deactivateUserDataTask = context.CallActivityAsync(nameof(ActivityTriggerFunctions.DeactivateUserDataTrigger), input);

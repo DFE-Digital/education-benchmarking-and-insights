@@ -138,6 +138,23 @@ public class ActivityTriggerFunctions(
             logger.LogInformation("Finished deactivating user data for {RunId} ({Rows} row(s) affected)", status.RunId, rowsAffected);
         }
     }
+
+    [Function(nameof(RefreshDefaultAverageTablesTrigger))]
+    public async Task RefreshDefaultAverageTablesTrigger([ActivityTrigger] PipelineStatus status)
+    {
+        using (logger.BeginApplicationScope(status.JobId))
+        {
+            if (!status.Success)
+            {
+                logger.LogInformation("Skipping default average table refresh due to failed status for {RunId}", status.RunId);
+                return;
+            }
+
+            logger.LogInformation("Refreshing default average summary tables for {RunId}", status.RunId);
+            await db.RefreshDefaultAverageTables(status.RunId);
+            logger.LogInformation("Finished refreshing default average summary tables for {RunId}", status.RunId);
+        }
+    }
 }
 
 public record PipelineStatus
