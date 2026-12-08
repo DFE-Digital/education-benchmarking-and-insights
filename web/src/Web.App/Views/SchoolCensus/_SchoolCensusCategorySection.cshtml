@@ -31,7 +31,6 @@
                    urn = Model.Urn
                }, FormMethod.Post, true, new
                {
-                   @class = "options-form govuk-!-margin-bottom-4",
                    novalidate = "novalidate"
                }))
         {
@@ -53,24 +52,29 @@
                 <input type="hidden" name="@other.ResultAsFieldName" value="@((int)other.ResultAs)" />
             }
 
-            <label class="govuk-label govuk-visually-hidden" for="@selectId">
-                Results as for @Model.Category.Heading
-            </label>
-            <select class="govuk-select"
-                    name="@Model.Category.ResultAsFieldName"
-                    id="@selectId">
-                @foreach (var option in Model.Category.AllowedResultsAs)
-                {
-                    <option value="@((int)option)" selected="@(Model.Category.ResultAs == option)">
-                        @option.GetDescription()
-                    </option>
-                }
-            </select>
-            <button class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
-                    type="submit"
-                    data-module="govuk-button">
-                Apply<span class="govuk-visually-hidden"> to @Model.Category.Heading</span>
-            </button>
+            <div class="govuk-form-group govuk-!-margin-bottom-4">
+                <label class="govuk-label" for="@selectId">
+                    @(Model.ViewAs == Views.ViewAsOptions.Chart ? "View graph as" : "View table as")
+                </label>
+                <div class="options-form">
+                    <select class="govuk-select"
+                            name="@Model.Category.ResultAsFieldName"
+                            id="@selectId">
+                        @foreach (var option in Model.Category.AllowedResultsAs)
+                        {
+                            <option value="@((int)option)" selected="@(Model.Category.ResultAs == option)">
+                                @option.GetDescription()
+                            </option>
+                        }
+                    </select>
+                    <button class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+                            type="submit"
+                            data-module="govuk-button">
+                        Apply<span class="govuk-visually-hidden"> to @Model.Category.Heading</span>
+                    </button>
+                </div>
+            </div>
+
         }
     }
 
