@@ -270,6 +270,78 @@ public class BenchmarkCensusSteps(PageDriver driver)
         await _censusPage.IsTableDataForChartDisplayed(chartName, expected);
     }
 
+    [Given("I am on the server-side rendered charts version of the census page for school with URN '(.*)'")]
+    public async Task GivenIAmOnTheServerSideRenderedChartsVersionOfTheCensusPageForSchoolWithURN(string urn)
+    {
+        _censusPage = await LoadCensusPageForSchoolWithUrn(urn);
+        await _censusPage.IsDisplayed(ssrEnabled: true);
+    }
+
+    [When("I hover on a bar for the school with urn '(.*)' in the '(.*)' census chart")]
+    public async Task WhenIHoverOnABarForTheSchoolWithUrnInTheCensusChart(string urn, string chartTitle)
+    {
+        Assert.NotNull(_censusPage);
+        await _censusPage.HoverOnChartBar(chartTitle, urn);
+    }
+
+    [When("I apply Top 5 Attainment 8 on census page")]
+    public async Task WhenIApplyTop5Attainment8OnCensusPage()
+    {
+        Assert.NotNull(_censusPage);
+        await _censusPage.ApplyTop5Attainment8();
+    }
+
+    [When("I apply Progress 8 banding '(.*)' on census page")]
+    public async Task WhenIApplyProgress8BandingOnCensusPage(string bandingLabel)
+    {
+        Assert.NotNull(_censusPage);
+        await _censusPage.ApplyProgress8Banding(bandingLabel);
+    }
+
+    [Given("focus is on the apply button for the '(.*)' census chart")]
+    public async Task GivenFocusIsOnTheApplyButtonForTheCensusChart(string chartTitle)
+    {
+        Assert.NotNull(_censusPage);
+        await _censusPage.FocusSectionApplyButton(chartTitle);
+    }
+
+    [When("I press tab to select the next school in a chart")]
+    public async Task WhenIPressTabToSelectTheNextSchoolInAChart()
+    {
+        Assert.NotNull(_censusPage);
+        await _censusPage.PressTab();
+    }
+
+    [When("I click on save as image for the '(.*)' chart")]
+    public async Task WhenIClickOnSaveAsImageForTheChart(string chartTitle)
+    {
+        Assert.NotNull(_censusPage);
+        var page = await driver.Current;
+        _download = await page.RunAndWaitForDownloadAsync(() => _censusPage.ClickImageSaveControl(chartTitle));
+    }
+
+    [Then("additional census information is displayed")]
+    public async Task ThenAdditionalCensusInformationIsDisplayed()
+    {
+        Assert.NotNull(_censusPage);
+        await _censusPage.IsCensusTooltipVisible();
+    }
+
+    [Then("additional census information contains")]
+    public async Task ThenAdditionalCensusInformationContains(DataTable table)
+    {
+        var expected = GetExpectedTableData(table);
+        Assert.NotNull(_censusPage);
+        await _censusPage.IsTableDataForTooltipDisplayed(expected);
+    }
+
+    [Then("the '(.*)' census chart file is downloaded")]
+    public void ThenTheCensusChartFileIsDownloaded(string expectedFileName)
+    {
+        Assert.NotNull(_download);
+        Assert.Equal(expectedFileName, _download.SuggestedFilename);
+    }
+
     private static string BenchmarkCensusUrl(string urn) => $"{TestConfiguration.ServiceUrl}/school/{urn}/census";
 
     private static List<List<string>> GetExpectedTableData(Table table)

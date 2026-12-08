@@ -1,15 +1,18 @@
 ﻿Feature: School benchmark pupil and workforce data
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Download school workforce chart
         Given I am on census page for school with URN '777042'
         When I click on save as image for 'school workforce'
         Then the 'school workforce' chart image is downloaded
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Change dimension of school workforce
         Given I am on census page for school with URN '777042'
         When I change 'school workforce' dimension to 'pupils per staff role'
         Then the 'school workforce' dimension is 'pupils per staff role'
 
+    @SchoolCensusSsrChartsDisabled
     Scenario Outline: Change dimension in table view for total number of teachers
         Given I am on census page for school with URN '777042'
         And table view is selected
@@ -24,6 +27,7 @@
           | percentage of workforce | Percentage            |
           | pupils per staff role   | Pupils per staff role |
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Change chart view to table view
         Given I am on census page for school with URN '777042'
         When I click on view as table
@@ -31,6 +35,7 @@
         But save as image buttons are hidden
         And copy image buttons are hidden
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Change table view to chart view
         Given I am on census page for school with URN '777042'
         And table view is selected
@@ -38,6 +43,7 @@
         Then chart view is showing
         And save as image buttons are displayed
 
+    @SchoolCensusSsrChartsDisabled
     Scenario Outline: Checking the charts dimension dropdown items
         Given I am on census page for school with URN '777042'
         When I click the dimension for '<Chart>'
@@ -54,25 +60,30 @@
           | auxiliary staff              | total, headcount per FTE, percentage of workforce, pupils per staff role |
           | school workforce headcount   | total, pupils per staff role                                             |
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: View additional details upon hover
         Given I am on census page for school with URN '777042'
         When I hover over a chart bar
         Then additional information is displayed
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Clicking school name in chart directs to homepage
         Given I am on census page for school with URN '777042'
         When I select the school name on the chart
         Then I am navigated to selected school home page
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Benchmarking for school(s) with missing census data does not display comparators
         Given I am on census page for part year school with URN '990754'
         Then the benchmarking charts are not displayed
 
+    @SchoolCensusSsrChartsDisabled
     Scenario: Clicking download button downloads .zip file
         Given I am on census page for school with URN '777042'
         When I click on download data
         Then the file 'census-777042.zip' is downloaded
 
+    @SchoolCensusSsrChartsDisabled
     @KS4ProgressBandingEnabled
     Scenario: Table view should not display progress bandings when checkbox not selected
         Given I am on census page for school with URN '990002'
@@ -110,6 +121,7 @@
           | Test academy school 88  | Portsmouth                       | Academy converter              |               40 |                   1.6 |
           | Test school 140         | Bury                             | Foundation special school      |              104 |                  0.47 |
 
+    @SchoolCensusSsrChartsDisabled
     @KS4ProgressBandingEnabled
     Scenario: Table view should display correct progress bandings when checkbox selected
         Given I am on census page for school with URN '990002'
@@ -147,3 +159,59 @@
           | Test academy school 176 | Wandsworth                       | Academy sponsor led            |              113 |                  3.42 |                    |
           | Test academy school 88  | Portsmouth                       | Academy converter              |               40 |                   1.6 |                    |
           | Test school 140         | Bury                             | Foundation special school      |              104 |                  0.47 |                    |
+
+    @Attainment8Enabled
+    @SchoolCensusSsrChartsEnabled
+    Scenario: Hovering on a bar in a census chart shows tooltip before and after applying Top 5 Attainment 8
+        Given I am on the server-side rendered charts version of the census page for school with URN '777042'
+        When I hover on a bar for the school with urn '990218' in the 'School workforce (Full Time Equivalent)' census chart
+        Then additional census information is displayed
+        And additional census information contains
+          | Item             | Value            |
+          | Local authority  | Redbridge        |
+          | School type      | Community school |
+          | Number of pupils | 457              |
+        When I apply Top 5 Attainment 8 on census page
+        And I hover on a bar for the school with urn '990218' in the 'School workforce (Full Time Equivalent)' census chart
+        Then additional census information is displayed
+        And additional census information contains
+          | Item             | Value                  |
+          | Local authority  | Redbridge              |
+          | School type      | Community school       |
+          | Number of pupils | 457                    |
+          | Attainment 8     | Top 5 for Attainment 8 |
+
+    @KS4ProgressBandingEnabled
+    @SchoolCensusSsrChartsEnabled
+    Scenario: Hovering on a bar in a census chart shows tooltip before and after applying Progress 8
+        Given I am on the server-side rendered charts version of the census page for school with URN '990002'
+        When I hover on a bar for the school with urn '990000' in the 'School workforce (Full Time Equivalent)' census chart
+        Then additional census information is displayed
+        And additional census information contains
+          | Item             | Value                  |
+          | Local authority  | Test Local Authority   |
+          | School type      | Voluntary aided school |
+          | Number of pupils | 337                    |
+        When I apply Progress 8 banding 'Well above average' on census page
+        And I hover on a bar for the school with urn '990000' in the 'School workforce (Full Time Equivalent)' census chart
+        Then additional census information is displayed
+        And additional census information contains
+          | Item               | Value                  |
+          | Local authority    | Test Local Authority   |
+          | School type        | Voluntary aided school |
+          | Number of pupils   | 337                    |
+          | Progress 8 banding | Well above average     |
+
+
+    @SchoolCensusSsrChartsEnabled
+    Scenario: Tabbing from census apply button displays tooltip
+        Given I am on the server-side rendered charts version of the census page for school with URN '777042'
+        And focus is on the apply button for the 'School workforce (Full Time Equivalent)' census chart
+        When I press tab to select the next school in a chart
+        Then additional census information is displayed
+
+    @SchoolCensusSsrChartsEnabled
+    Scenario: Save as image button starts download for census chart
+        Given I am on the server-side rendered charts version of the census page for school with URN '777042'
+        When I click on save as image for the 'School workforce (Full Time Equivalent)' chart
+        Then the 'school-workforce-full-time-equivalent.png' census chart file is downloaded

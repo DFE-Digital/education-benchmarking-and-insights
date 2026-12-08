@@ -35,6 +35,10 @@ public class BenchmarkCensusPage(IPage page)
     private ILocator CopyImageSchoolWorkforce => page.Locator(Selectors.SchoolWorkforceCopyImage);
     private ILocator ChartByDataTitle(string title) => page.Locator($"[data-title='{title}']");
     private ILocator ChartTableByDataTitle(string title) => ChartByDataTitle(title).Locator("table.govuk-table");
+    private ILocator ChartBarByUrn(string chartTitle, string urn) =>
+        ChartContainerByTitle(chartTitle).Locator($"rect.chart-cell[data-key='{urn}']");
+    private ILocator ChartContainerByTitle(string chartTitle) =>
+        page.Locator($".costs-chart-container[data-title=\"{chartTitle}\"]");
 
     private ILocator DownloadDataButton =>
         page.Locator(Selectors.Button, new PageLocatorOptions
@@ -82,10 +86,26 @@ public class BenchmarkCensusPage(IPage page)
         {
             HasText = banding
         });
+    private ILocator ChartTooltip => page.Locator(Selectors.EnhancementSchoolChartTooltip);
+    private ILocator ChartSectionByTitle(string chartTitle) =>
+        page.Locator($"section[data-testid='census-category-section']:has(.costs-chart-container[data-title=\"{chartTitle}\"])");
+    private ILocator SaveImageControlByTitle(string chartTitle) =>
+        ChartSectionByTitle(chartTitle).Locator(".chart-actions .share-button--save");
+    private ILocator DisplayAttainment8Checkbox => page.Locator("#DisplayAttainment8");
+    private ILocator ProgressBandingCheckboxLabel(string bandingLabel) =>
+        page.Locator(".progress-checkboxes .govuk-checkboxes__label", new PageLocatorOptions { HasText = bandingLabel });
+    private ILocator CensusOptionsBarApplyButton => page.GetByTestId("census-options-bar-apply");
+    private ILocator SectionApplyButtonByTitle(string chartTitle) =>
+        ChartSectionByTitle(chartTitle).Locator(".options-form button[type='submit']");
 
-    public async Task IsDisplayed(bool isPartYear = false)
+    public async Task IsDisplayed(bool isPartYear = false, bool ssrEnabled = false)
     {
         await PageH1Heading.ShouldBeVisible();
+
+        if (ssrEnabled)
+        {
+            return;
+        }
 
         if (!isPartYear)
         {
@@ -271,6 +291,58 @@ public class BenchmarkCensusPage(IPage page)
         var checkbox = SchoolPerformanceCheckbox(banding);
         await checkbox.ShouldBeVisible();
         await checkbox.Click();
+    }
+
+    public async Task HoverOnChartBar(string chartTitle, string urn)
+    {
+        await ChartBarByUrn(chartTitle, urn).First.HoverAsync();
+    }
+
+    public async Task ApplyTop5Attainment8()
+    {
+        await DisplayAttainment8Checkbox.CheckAsync();
+        await CensusOptionsBarApplyButton.ClickAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    public async Task ApplyProgress8Banding(string bandingLabel)
+    {
+        await ProgressBandingCheckboxLabel(bandingLabel).ClickAsync();
+        await CensusOptionsBarApplyButton.ClickAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+    }
+
+    public async Task FocusCensusOptionsApplyButton()
+    {
+        await CensusOptionsBarApplyButton.FocusAsync();
+    }
+
+    public async Task PressTab()
+    {
+        await page.Keyboard.PressAsync("Tab");
+    }
+
+    public async Task ClickImageSaveControl(string chartTitle)
+    {
+        await SaveImageControlByTitle(chartTitle).ClickAsync();
+    }
+
+    public async Task IsCensusTooltipVisible()
+    {
+        await ChartTooltip.ShouldBeVisible();
+    }
+
+    public async Task IsTableDataForTooltipDisplayed(List<List<string>> expectedData)
+    {
+        await IsCensusTooltipVisible();
+        var table = ChartTooltip.Locator("table");
+        await table.ShouldBeVisible();
+        await table.ShouldHaveTableContent(expectedData, true);
+    }
+
+    public async Task FocusSectionApplyButton(string chartTitle)
+    {
+        await SectionApplyButtonByTitle(chartTitle).FocusAsync();
     }
 
     private ILocator ChartDimensionDropdown(CensusChartNames chartName)
