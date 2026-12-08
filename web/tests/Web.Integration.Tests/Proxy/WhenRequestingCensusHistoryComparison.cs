@@ -61,24 +61,34 @@ public class WhenRequestingCensusHistoryComparison(SchoolBenchmarkingWebAppClien
             FinanceType = financeType
         };
 
+        var historySchool = new CensusHistoryRows
+        {
+            StartYear = StartYear,
+            EndYear = EndYear,
+            Rows = HistorySchool
+        };
+
+        var historyComparatorSet = new CensusHistoryRows
+        {
+            StartYear = StartYear,
+            EndYear = EndYear,
+            Rows = HistoryComparatorSet
+        };
+
+        var historyNational = new CensusHistoryRows
+        {
+            StartYear = StartYear,
+            EndYear = EndYear,
+            Rows = HistoryNational
+        };
+
         var response = await client
             .SetupEstablishment(school)
-            .SetupCensus(school, new CensusHistoryRows
-            {
-                StartYear = StartYear,
-                EndYear = EndYear,
-                Rows = HistorySchool
-            }, new CensusHistoryRows
-            {
-                StartYear = StartYear,
-                EndYear = EndYear,
-                Rows = HistoryComparatorSet
-            }, new CensusHistoryRows
-            {
-                StartYear = StartYear,
-                EndYear = EndYear,
-                Rows = HistoryNational
-            })
+            .SetupCensus(
+                school: school,
+                historySchool: historySchool,
+                historyComparatorSet: historyComparatorSet,
+                historyNational: historyNational)
             .Get(Paths.ApiCensusHistoryComparison(urn, dimension, phase, financeType));
 
         Assert.IsType<HttpResponseMessage>(response);

@@ -178,7 +178,7 @@ public class WhenViewingCustomDataWorkforceData : PageBase<SchoolBenchmarkingWeb
         var page = await Client.SetupEstablishment(school)
             .SetupUserData(userData)
             .SetupIncome(school, _income)
-            .SetupCensus(school, _census)
+            .SetupCensus(school: school, census: _census)
             .SetupBalance(school)
             .SetupExpenditure(school, _expenditure)
             .SetupSchoolInsight(school, _floorAreaMetric)

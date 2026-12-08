@@ -318,7 +318,7 @@ public class WhenViewingCustomDataFinancialData : PageBase<SchoolBenchmarkingWeb
 
         var client = Client.SetupEstablishment(school)
             .SetupIncome(school, _income)
-            .SetupCensus(school, _census)
+            .SetupCensus(school: school, census: _census)
             .SetupBalance(school, _balance)
             .SetupExpenditure(school, _expenditure)
             .SetupSchoolInsight(school)
