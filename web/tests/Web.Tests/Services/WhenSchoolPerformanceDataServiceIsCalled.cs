@@ -183,4 +183,50 @@ public class WhenSchoolPerformanceDataServiceIsCalled
         Assert.Null(actual[2].ProgressBanding);
         Assert.False(actual[2].TopRankedAttainment8);
     }
+
+    [Fact]
+    public void ShouldReturnEmptyArrayWhenMergingNullOrEmptyCensuses()
+    {
+        var actualFromNull = _service.MergeCensus(null, null, []);
+        var actualFromEmpty = _service.MergeCensus([], null, []);
+
+        Assert.Empty(actualFromNull);
+        Assert.Empty(actualFromEmpty);
+    }
+
+    [Fact]
+    public void ShouldMergeBandingAndAttainmentPerformanceOntoCensus()
+    {
+        var censuses = new[]
+        {
+            new Census { URN = "111111" },
+            new Census { URN = "222222" },
+            new Census { URN = "333333" }
+        };
+
+        var bandings = new KS4ProgressBandings(new Dictionary<string, string?>
+        {
+            { "111111", "Well above average" },
+            { "222222", "Above average" }
+        });
+
+        var actual = _service.MergeCensus(censuses, bandings, ["222222"]);
+
+        Assert.Equal(3, actual.Length);
+
+        // 111111: has banding, not top ranked
+        Assert.Equal("111111", actual[0].URN);
+        Assert.Equal("Well above average", actual[0].ProgressBanding);
+        Assert.False(actual[0].TopRankedAttainment8);
+
+        // 222222: has banding, top ranked
+        Assert.Equal("222222", actual[1].URN);
+        Assert.Equal("Above average", actual[1].ProgressBanding);
+        Assert.True(actual[1].TopRankedAttainment8);
+
+        // 333333: no banding, not top ranked
+        Assert.Equal("333333", actual[2].URN);
+        Assert.Null(actual[2].ProgressBanding);
+        Assert.False(actual[2].TopRankedAttainment8);
+    }
 }
