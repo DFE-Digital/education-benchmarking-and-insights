@@ -336,32 +336,39 @@ public abstract class BenchmarkingWebAppClient(IMessageSink messageSink, Action<
         return this;
     }
 
-    public BenchmarkingWebAppClient SetupCensus(School school, Census census)
+    public BenchmarkingWebAppClient SetupCensus(
+        School? school = null,
+        Census? census = null,
+        Census[]? censuses = null,
+        CensusHistoryRows? historySchool = null,
+        CensusHistoryRows? historyComparatorSet = null,
+        CensusHistoryRows? historyNational = null)
     {
         CensusApi.Reset();
-        CensusApi.Setup(api => api.Get(school.URN, It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>())).ReturnsAsync(ApiResult.Ok(census));
-        return this;
-    }
 
-    public BenchmarkingWebAppClient SetupCensus(Census[] censuses)
-    {
-        CensusApi.Reset();
-        CensusApi.Setup(api => api.Query(It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>())).ReturnsAsync(ApiResult.Ok(censuses));
-        return this;
-    }
+        if (school?.URN != null)
+        {
+            CensusApi
+                .Setup(api => api.Get(school.URN, It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ApiResult.Ok(census));
 
-    public BenchmarkingWebAppClient SetupCensus(School school, CensusHistoryRows historySchool, CensusHistoryRows? historyComparatorSet = null, CensusHistoryRows? historyNational = null)
-    {
-        CensusApi.Reset();
+            CensusApi
+                .Setup(api => api.SchoolHistory(school.URN, It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ApiResult.Ok(historySchool));
+
+            CensusApi
+                .Setup(api => api.SchoolHistoryComparatorSetAverage(school.URN, It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ApiResult.Ok(historyComparatorSet));
+        }
+
         CensusApi
-            .Setup(api => api.SchoolHistory(school.URN, It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ApiResult.Ok(historySchool));
-        CensusApi
-            .Setup(api => api.SchoolHistoryComparatorSetAverage(school.URN, It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ApiResult.Ok(historyComparatorSet));
+            .Setup(api => api.Query(It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ApiResult.Ok(censuses ?? []));
+
         CensusApi
             .Setup(api => api.SchoolHistoryNationalAverage(It.IsAny<ApiQuery?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ApiResult.Ok(historyNational));
+
         return this;
     }
 

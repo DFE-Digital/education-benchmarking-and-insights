@@ -202,7 +202,7 @@ public class WhenViewingPlanningSelectYear(SchoolBenchmarkingWebAppClient client
             .SetupFinancialPlan(plan)
             .SetupIncome(school, income)
             .SetupExpenditure(school, expenditure)
-            .SetupCensus(school, census)
+            .SetupCensus(school: school, census: census)
             .Navigate(Paths.SchoolFinancialPlanningSelectYear(school.URN));
 
         return (page, school);

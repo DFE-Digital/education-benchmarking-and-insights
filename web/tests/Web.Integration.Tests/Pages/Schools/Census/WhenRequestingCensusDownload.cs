@@ -59,7 +59,7 @@ public class WhenRequestingCensusDownload : PageBase<SchoolBenchmarkingWebAppCli
             .SetupEstablishment(school)
             .SetupSchool(school, characteristics: characteristics)
             .SetupComparatorSet(school, comparatorSet)
-            .SetupCensus(_censuses)
+            .SetupCensus(censuses: _censuses)
             .SetupSchoolInsight(characteristics)
             .Get(Paths.SchoolCensusDownload(school.URN!));
 
@@ -124,7 +124,7 @@ public class WhenRequestingCensusDownload : PageBase<SchoolBenchmarkingWebAppCli
             .SetupEstablishment(school)
             .SetupSchool(school, characteristics: characteristics)
             .SetupComparatorSet(school, comparatorSet)
-            .SetupCensus(_censuses)
+            .SetupCensus(censuses: _censuses)
             .SetupSchoolInsight(characteristics)
             .SetupUserData(userData)
             .Get(Paths.SchoolCensusDownload(school.URN!));
@@ -191,7 +191,7 @@ public class WhenRequestingCensusDownload : PageBase<SchoolBenchmarkingWebAppCli
             .SetupEstablishment(school)
             .SetupSchool(school, characteristics: characteristics)
             .SetupCustomComparatorSet(school, comparatorSet, userDefinedComparatorSet)
-            .SetupCensus(_censuses)
+            .SetupCensus(censuses: _censuses)
             .SetupExpenditure(
                 school,
                 customDataIdentifier: customDataId,

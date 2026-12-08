@@ -180,7 +180,7 @@ public class WhenViewingFinancialBenchmarkingInsightsSummary(SchoolBenchmarkingW
             .SetupInsights()
             .SetupExpenditure(school)
             .SetupBalance(balance)
-            .SetupCensus(censuses)
+            .SetupCensus(censuses: censuses)
             .SetupComparatorSet(school, comparatorSet)
             .Navigate(Paths.SchoolFinancialBenchmarkingInsightsSummary(school.URN));
 
