@@ -1,0 +1,100 @@
+﻿@using Web.App.Domain.Charts
+@using Web.App.Domain.Schools
+@using Web.App.ViewModels
+@model Web.App.ViewModels.SchoolCensusCategorySectionViewModel
+
+<section id="@Model.Category.SectionId"
+         class="govuk-!-margin-bottom-6"
+         data-testid="census-category-section">
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <h2 class="govuk-heading-m">@Model.Category.Heading</h2>
+        </div>
+        <div class="govuk-grid-column-one-third">
+            @if (Model.ViewAs == Views.ViewAsOptions.Chart)
+            {
+                @await Component.InvokeAsync("ChartActionsSsr", new
+                {
+                    elementId = Model.Category.Uuid,
+                    title = Model.Category.Heading
+                })
+            }
+        </div>
+    </div>
+
+    @if (Model.Category.AllowedResultsAs.Length > 0)
+    {
+        var selectId = $"{Model.Category.Slug}-dimension";
+
+        using (Html.BeginForm("Index", "SchoolCensus", new
+               {
+                   urn = Model.Urn
+               }, FormMethod.Post, true, new
+               {
+                   novalidate = "novalidate"
+               }))
+        {
+            <input type="hidden" name="@SchoolCensusViewModel.FormFieldNames.Fragment" value="@Model.Category.SectionId" />
+            <input type="hidden" name="@nameof(SchoolCensusViewModel.ViewAs)" value="@((int)Model.ViewAs)" />
+
+            @if (Model.DisplayAttainment8)
+            {
+                <input type="hidden" name="@nameof(SchoolCensusViewModel.DisplayAttainment8)" value="true" />
+            }
+
+            @foreach (var banding in Model.BandingsAs)
+            {
+                <input type="hidden" name="@nameof(SchoolCensusViewModel.BandingsAs)" value="@((int)banding)" />
+            }
+
+            @foreach (var other in Model.OtherCategories.Where(c => c.Category != Model.Category.Category && c.AllowedResultsAs.Length > 0))
+            {
+                <input type="hidden" name="@other.ResultAsFieldName" value="@((int)other.ResultAs)" />
+            }
+
+            <div class="govuk-form-group govuk-!-margin-bottom-4">
+                <label class="govuk-label" for="@selectId">
+                    @(Model.ViewAs == Views.ViewAsOptions.Chart ? "View graph as" : "View table as")
+                </label>
+                <div class="options-form">
+                    <select class="govuk-select"
+                            name="@Model.Category.ResultAsFieldName"
+                            id="@selectId">
+                        @foreach (var option in Model.Category.AllowedResultsAs)
+                        {
+                            <option value="@((int)option)" selected="@(Model.Category.ResultAs == option)">
+                                @option.GetDescription()
+                            </option>
+                        }
+                    </select>
+                    <button class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+                            type="submit"
+                            data-module="govuk-button">
+                        Apply<span class="govuk-visually-hidden"> to @Model.Category.Heading</span>
+                    </button>
+                </div>
+            </div>
+
+        }
+    }
+
+    @if (Model.ViewAs == Views.ViewAsOptions.Chart)
+    {
+        @await Html.PartialAsync("_SchoolCensusChart", new SchoolCensusDataViewModel(Model.Category, Model.Urn!))
+    }
+    else
+    {
+        @await Html.PartialAsync("_SchoolCensusTable", new SchoolCensusDataViewModel(Model.Category, Model.Urn!, Model.BandingsAs, Model.DisplayAttainment8))
+    }
+
+    @if (Model.Category.Category == SchoolCensusCategories.Category.SeniorLeadershipFte
+         && !string.IsNullOrEmpty(Model.SeniorLeadershipUrl))
+    {
+        <p class="govuk-body">
+            <a href="@Model.SeniorLeadershipUrl"
+               class="govuk-link govuk-link--no-visited-state">
+                View more details on the composition of Senior Leadership
+            </a>
+        </p>
+    }
+</section>

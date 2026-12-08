@@ -142,3 +142,13 @@ public class CensusProgressBandingCellViewModel(
         KS4ProgressBandings.ShouldShowTagForSchoolCensus(ProgressBanding, SelectedBandings);
 }
 
+public class SchoolCensusCategorySectionViewModel
+{
+    public required SchoolCensusCategoryViewModel Category { get; init; }
+    public string? Urn { get; init; }
+    public Views.ViewAsOptions ViewAs { get; init; } = Views.ViewAsOptions.Chart;
+    public CensusDimensions.BandingsAsOptions[] BandingsAs { get; init; } = [];
+    public bool DisplayAttainment8 { get; init; }
+    public string? SeniorLeadershipUrl { get; init; }
+    public IEnumerable<SchoolCensusCategoryViewModel> OtherCategories { get; init; } = [];
+}
