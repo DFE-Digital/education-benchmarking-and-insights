@@ -210,7 +210,7 @@ SELECT f.URN,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM dbo.Financial f
-INNER JOIN dbo.School s ON f.URN = s.URN
+LEFT JOIN dbo.School s ON f.URN = s.URN
 INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
 WHERE f.RunType = N'default'
   AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
@@ -235,7 +235,7 @@ SELECT f.URN,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM dbo.Financial f
-INNER JOIN dbo.School s ON f.URN = s.URN
+LEFT JOIN dbo.School s ON f.URN = s.URN
 INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
 CROSS APPLY (SELECT CASE WHEN f.TotalPupils > 0.0 THEN f.TotalPupils END AS Pupils) d
 WHERE f.RunType = N'default'
@@ -261,7 +261,7 @@ SELECT f.URN,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM dbo.Financial f
-INNER JOIN dbo.School s ON f.URN = s.URN
+LEFT JOIN dbo.School s ON f.URN = s.URN
 INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
 CROSS APPLY (SELECT CASE WHEN f.TotalExpenditure > 0.0 THEN f.TotalExpenditure END AS Exp) d
 WHERE f.RunType = N'default'
@@ -287,7 +287,7 @@ SELECT f.URN,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM dbo.Financial f
-INNER JOIN dbo.School s ON f.URN = s.URN
+LEFT JOIN dbo.School s ON f.URN = s.URN
 INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
 CROSS APPLY (SELECT CASE WHEN f.TotalIncome > 0.0 THEN f.TotalIncome END AS Inc) d
 WHERE f.RunType = N'default'

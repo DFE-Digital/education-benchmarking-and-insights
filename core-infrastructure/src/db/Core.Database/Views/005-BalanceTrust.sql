@@ -5,8 +5,8 @@ CREATE VIEW VW_BalanceTrustDefaultCurrentActual AS
 SELECT t.CompanyNumber,
        t.TrustName,
        f.InYearBalance,
-       f.InYearBalanceCS,
-       f.InYearBalanceSchool,
+       CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END AS 'InYearBalanceCS',
+       f.InYearBalance - ISNULL(f.InYearBalanceCS, 0) AS 'InYearBalanceSchool',
        f.RevenueReserve
 FROM dbo.Trust t
 LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
@@ -23,10 +23,10 @@ GO
 CREATE VIEW VW_BalanceTrustDefaultCurrentPercentExpenditure AS
 SELECT t.CompanyNumber,
        t.TrustName,
-       (f.InYearBalance / d.Exp) * 100       AS 'InYearBalance',
-       (f.InYearBalanceCS / d.Exp) * 100     AS 'InYearBalanceCS',
-       (f.InYearBalanceSchool / d.Exp) * 100 AS 'InYearBalanceSchool',
-       (f.RevenueReserve / d.Exp) * 100      AS 'RevenueReserve'
+       (f.InYearBalance / d.Exp) * 100                                                                AS 'InYearBalance',
+       (CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END / d.Exp) * 100 AS 'InYearBalanceCS',
+       ((f.InYearBalance - ISNULL(f.InYearBalanceCS, 0)) / d.Exp) * 100                             AS 'InYearBalanceSchool',
+       (f.RevenueReserve / d.Exp) * 100                                                               AS 'RevenueReserve'
 FROM dbo.Trust t
 LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
 LEFT JOIN dbo.TrustFinancial f
@@ -42,10 +42,10 @@ GO
 CREATE VIEW VW_BalanceTrustDefaultCurrentPercentIncome AS
 SELECT t.CompanyNumber,
        t.TrustName,
-       (f.InYearBalance / d.Inc) * 100       AS 'InYearBalance',
-       (f.InYearBalanceCS / d.Inc) * 100     AS 'InYearBalanceCS',
-       (f.InYearBalanceSchool / d.Inc) * 100 AS 'InYearBalanceSchool',
-       (f.RevenueReserve / d.Inc) * 100      AS 'RevenueReserve'
+       (f.InYearBalance / d.Inc) * 100                                                                AS 'InYearBalance',
+       (CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END / d.Inc) * 100 AS 'InYearBalanceCS',
+       ((f.InYearBalance - ISNULL(f.InYearBalanceCS, 0)) / d.Inc) * 100                             AS 'InYearBalanceSchool',
+       (f.RevenueReserve / d.Inc) * 100                                                               AS 'RevenueReserve'
 FROM dbo.Trust t
 LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
 LEFT JOIN dbo.TrustFinancial f
@@ -61,10 +61,10 @@ GO
 CREATE VIEW VW_BalanceTrustDefaultCurrentPerUnit AS
 SELECT t.CompanyNumber,
        t.TrustName,
-       f.InYearBalance / d.Pupils       AS 'InYearBalance',
-       f.InYearBalanceCS / d.Pupils     AS 'InYearBalanceCS',
-       f.InYearBalanceSchool / d.Pupils AS 'InYearBalanceSchool',
-       f.RevenueReserve / d.Pupils      AS 'RevenueReserve'
+       f.InYearBalance / d.Pupils                                                                AS 'InYearBalance',
+       CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END / d.Pupils AS 'InYearBalanceCS',
+       (f.InYearBalance - ISNULL(f.InYearBalanceCS, 0)) / d.Pupils                             AS 'InYearBalanceSchool',
+       f.RevenueReserve / d.Pupils                                                               AS 'RevenueReserve'
 FROM dbo.Trust t
 LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
 LEFT JOIN dbo.TrustFinancial f

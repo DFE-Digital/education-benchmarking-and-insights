@@ -110,7 +110,7 @@ SELECT n.URN,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM dbo.NonFinancial n
-INNER JOIN dbo.School s ON n.URN = s.URN
+LEFT JOIN dbo.School s ON n.URN = s.URN
 INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND n.RunId = p.Value
 CROSS APPLY (SELECT CASE WHEN n.TeachersFTE > 0.0 THEN n.TeachersFTE END AS Teachers) d
 WHERE n.RunType = N'default'
@@ -135,7 +135,7 @@ SELECT n.URN,
        s.SpecialClassProvision,
        s.SixthFormProvision
 FROM dbo.NonFinancial n
-INNER JOIN dbo.School s ON n.URN = s.URN
+LEFT JOIN dbo.School s ON n.URN = s.URN
 INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND n.RunId = p.Value
 CROSS APPLY (
     SELECT CASE WHEN n.TotalPupils > 0.0 THEN n.TotalPupils END AS Pupils,

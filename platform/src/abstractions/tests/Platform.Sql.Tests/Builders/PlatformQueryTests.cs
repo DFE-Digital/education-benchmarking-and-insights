@@ -1,4 +1,5 @@
-﻿using Platform.Sql.QueryBuilders;
+using System.Globalization;
+using Platform.Sql.QueryBuilders;
 using Xunit;
 
 namespace Platform.Sql.Tests.Builders;
@@ -59,8 +60,8 @@ public class PlatformQueryTests
         Assert.Equal(2, parameters.Count);
         Assert.Contains(expectedParam1, parameters.Keys);
         Assert.Contains(expectedParam2, parameters.Keys);
-        Assert.Equal(expectedValue1.ToString(), parameters[expectedParam1]);
-        Assert.Equal(expectedValue2.ToString(), parameters[expectedParam2]);
+        Assert.Equal(expectedValue1.ToString(CultureInfo.InvariantCulture), parameters[expectedParam1]);
+        Assert.Equal(expectedValue2.ToString(CultureInfo.InvariantCulture), parameters[expectedParam2]);
         Assert.Equal(expectedSql, builder.QueryTemplate.RawSql);
     }
 
