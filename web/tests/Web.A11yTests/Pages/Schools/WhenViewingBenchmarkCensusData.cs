@@ -14,10 +14,25 @@ public class WhenViewingBenchmarkCensusData(
     [Theory]
     [InlineData("table")]
     [InlineData("chart")]
+    [Trait("Category", "SchoolCensusSsrChartsDisabled")]
     public async Task ThenThereAreNoAccessibilityIssues(string mode)
     {
         await GoToPage();
         await Page.Locator($"#mode-{mode}").ClickAsync();
         await EvaluatePage();
     }
+
+    [Fact]
+    [Trait("Category", "SchoolCensusSsrChartsEnabled")]
+    public async Task ThenThereAreNoAccessibilityIssuesSsr()
+    {
+        await GoToPage();
+        await EvaluatePage();
+
+        await Page.Locator("#view-Table").ClickAsync();
+        await Page.GetByTestId("census-options-bar-apply").ClickAsync();
+
+        await EvaluatePage();
+    }
 }
+
