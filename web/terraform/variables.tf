@@ -125,7 +125,8 @@ variable "configuration" {
         News                         = true,
         KS4ProgressBanding           = false,
         KS4ProgressBandingSchoolHome = false,
-        Attainment8                  = true
+        Attainment8                  = true,
+        SchoolCensusSsrCharts        = true
       },
       CacheOptions = {
         ReturnYears = {
@@ -157,7 +158,8 @@ variable "configuration" {
         News                         = true,
         KS4ProgressBanding           = false,
         KS4ProgressBandingSchoolHome = false,
-        Attainment8                  = true
+        Attainment8                  = true,
+        SchoolCensusSsrCharts        = true
       },
       CacheOptions = {
         ReturnYears = {
