@@ -36,3 +36,4 @@ AB#[issue number]
 
 ## 🔍 Notes
 > Add any additional context for reviewers, required dependencies, or specific testing instructions.
+> Apply the `ai-assisted` label to this PR if AI assisted with or generated any of the code.
