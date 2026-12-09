@@ -109,17 +109,16 @@ public class CensusService(IDatabaseFactory dbFactory, ICacheKeyFactory cacheKey
 
     public async Task<(YearsModel?, IEnumerable<CensusHistoryModel>)> GetNationalAvgHistoryAsync(string overallPhase, string financeType, string dimension, CancellationToken cancellationToken = default)
     {
-        var range = await dbFactory.GetYearsOverallPhaseRangeAsync(overallPhase, financeType, cancellationToken);
-        if (range == null)
+        using var conn = await dbFactory.GetConnection();
+        var years = await conn.QueryYearsOverallPhaseAsync(overallPhase, financeType, cancellationToken);
+        if (years == null)
         {
             return (null, []);
         }
 
-        var years = new YearsModel { StartYear = range.Value.StartYear, EndYear = range.Value.EndYear };
         var cacheKey = cacheKeyFactory.CreateCensusHistoryNationalAverageCacheKey(years.EndYear, overallPhase, financeType, dimension);
         var history = await cache.GetSetAsync(cacheKey, async () =>
         {
-            using var conn = await dbFactory.GetConnection();
             return await GetNationalAvgHistoryAsync(conn, years, overallPhase, financeType, dimension, cancellationToken);
         });
         return (years, history);
