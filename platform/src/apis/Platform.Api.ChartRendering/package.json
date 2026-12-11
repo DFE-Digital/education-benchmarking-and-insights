@@ -45,7 +45,7 @@
     "jest": "^30.5.2",
     "jest-junit": "^17.0.0",
     "jest-theories": "^1.5.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "rimraf": "^6.1.4",
     "swagger-ui-dist": "^5.36.0",
     "ts-jest": "^29.4.15",
