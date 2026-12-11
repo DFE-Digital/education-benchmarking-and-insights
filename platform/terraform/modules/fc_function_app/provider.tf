@@ -5,7 +5,7 @@ terraform {
 
       source = "hashicorp/azurerm"
 
-      version = "= 4.36.0"
+      version = "= 4.81.0"
 
     }
     azapi = {

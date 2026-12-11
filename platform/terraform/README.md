@@ -4,7 +4,7 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | = 4.36.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | = 4.81.0 |
 
 ## Providers
 
@@ -39,32 +39,32 @@
 
 | Name | Type |
 |------|------|
-| [azurerm_key_vault_secret.cache-host-name](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_key_vault_secret.cache-ssl-port](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_key_vault_secret.platform-search-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_monitor_diagnostic_setting.storage-blob](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/monitor_diagnostic_setting) | resource |
-| [azurerm_redis_cache.cache](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/redis_cache) | resource |
-| [azurerm_redis_cache_access_policy_assignment.owner](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/redis_cache_access_policy_assignment) | resource |
-| [azurerm_resource_group.resource-group](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/resource_group) | resource |
-| [azurerm_role_assignment.data-storage](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/role_assignment) | resource |
-| [azurerm_search_service.search](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/search_service) | resource |
-| [azurerm_search_shared_private_link_service.search-sql-link](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/search_shared_private_link_service) | resource |
-| [azurerm_storage_account.storage](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/storage_account) | resource |
-| [azurerm_storage_account_queue_properties.storage-queue-properties](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/storage_account_queue_properties) | resource |
-| [azurerm_application_insights.application-insights](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/application_insights) | data source |
-| [azurerm_client_config.client](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/client_config) | data source |
-| [azurerm_key_vault.key-vault](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/key_vault) | data source |
-| [azurerm_key_vault_secret.core-sql-connection-string](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/key_vault_secret) | data source |
-| [azurerm_key_vault_secret.pipeline-message-hub-storage-connection-string](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/key_vault_secret) | data source |
-| [azurerm_key_vault_secret.sql-password](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/key_vault_secret) | data source |
-| [azurerm_key_vault_secret.sql-user-name](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/key_vault_secret) | data source |
-| [azurerm_log_analytics_workspace.application-insights-workspace](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/log_analytics_workspace) | data source |
-| [azurerm_mssql_server.sql-server](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/mssql_server) | data source |
-| [azurerm_storage_account.data-storage](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/storage_account) | data source |
-| [azurerm_subnet.load-test-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/subnet) | data source |
-| [azurerm_subnet.orchestrator-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/subnet) | data source |
-| [azurerm_subnet.platform-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/subnet) | data source |
-| [azurerm_subnet.web-app-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/subnet) | data source |
+| [azurerm_key_vault_secret.cache-host-name](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_key_vault_secret.cache-ssl-port](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_key_vault_secret.platform-search-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_monitor_diagnostic_setting.storage-blob](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/monitor_diagnostic_setting) | resource |
+| [azurerm_redis_cache.cache](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/redis_cache) | resource |
+| [azurerm_redis_cache_access_policy_assignment.owner](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/redis_cache_access_policy_assignment) | resource |
+| [azurerm_resource_group.resource-group](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/resource_group) | resource |
+| [azurerm_role_assignment.data-storage](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/role_assignment) | resource |
+| [azurerm_search_service.search](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/search_service) | resource |
+| [azurerm_search_shared_private_link_service.search-sql-link](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/search_shared_private_link_service) | resource |
+| [azurerm_storage_account.storage](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/storage_account) | resource |
+| [azurerm_storage_account_queue_properties.storage-queue-properties](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/storage_account_queue_properties) | resource |
+| [azurerm_application_insights.application-insights](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/application_insights) | data source |
+| [azurerm_client_config.client](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/client_config) | data source |
+| [azurerm_key_vault.key-vault](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/key_vault) | data source |
+| [azurerm_key_vault_secret.core-sql-connection-string](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/key_vault_secret) | data source |
+| [azurerm_key_vault_secret.pipeline-message-hub-storage-connection-string](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/key_vault_secret) | data source |
+| [azurerm_key_vault_secret.sql-password](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/key_vault_secret) | data source |
+| [azurerm_key_vault_secret.sql-user-name](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/key_vault_secret) | data source |
+| [azurerm_log_analytics_workspace.application-insights-workspace](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/log_analytics_workspace) | data source |
+| [azurerm_mssql_server.sql-server](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/mssql_server) | data source |
+| [azurerm_storage_account.data-storage](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/storage_account) | data source |
+| [azurerm_subnet.load-test-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/subnet) | data source |
+| [azurerm_subnet.orchestrator-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/subnet) | data source |
+| [azurerm_subnet.platform-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/subnet) | data source |
+| [azurerm_subnet.web-app-subnet](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/subnet) | data source |
 | [external_external.agent_ip_address](https://registry.terraform.io/providers/hashicorp/external/latest/docs/data-sources/external) | data source |
 
 ## Inputs

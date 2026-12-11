@@ -4,13 +4,13 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | 4.36.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | 4.81.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | 4.36.0 |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | 4.81.0 |
 
 ## Modules
 
@@ -23,12 +23,12 @@
 
 | Name | Type |
 |------|------|
-| [azurerm_container_app_environment.main](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/container_app_environment) | resource |
-| [azurerm_mssql_firewall_rule.cae-fw-rule](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/mssql_firewall_rule) | resource |
-| [azurerm_resource_group.resource-group](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/resource_group) | resource |
-| [azurerm_application_insights.application-insights](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/application_insights) | data source |
-| [azurerm_log_analytics_workspace.application-insights-workspace](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/log_analytics_workspace) | data source |
-| [azurerm_mssql_server.sql-server](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/data-sources/mssql_server) | data source |
+| [azurerm_container_app_environment.main](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/container_app_environment) | resource |
+| [azurerm_mssql_firewall_rule.cae-fw-rule](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/mssql_firewall_rule) | resource |
+| [azurerm_resource_group.resource-group](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/resource_group) | resource |
+| [azurerm_application_insights.application-insights](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/application_insights) | data source |
+| [azurerm_log_analytics_workspace.application-insights-workspace](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/log_analytics_workspace) | data source |
+| [azurerm_mssql_server.sql-server](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/data-sources/mssql_server) | data source |
 
 ## Inputs
 

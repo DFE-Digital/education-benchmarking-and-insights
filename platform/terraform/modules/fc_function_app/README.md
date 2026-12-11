@@ -5,7 +5,7 @@
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
 | <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.5.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | = 4.36.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | = 4.81.0 |
 | <a name="requirement_mssql"></a> [mssql](#requirement\_mssql) | 0.3.1 |
 
 ## Providers
@@ -26,24 +26,24 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [azurerm_function_app_flex_consumption.func-app](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/function_app_flex_consumption) | resource |
-| [azurerm_key_vault.func_app_kv](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault) | resource |
-| [azurerm_key_vault_access_policy.func-kv-access](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_access_policy) | resource |
-| [azurerm_key_vault_access_policy.shared_key_vault_policy](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_access_policy) | resource |
-| [azurerm_key_vault_access_policy.terraform-agent-kv-access](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_access_policy) | resource |
-| [azurerm_key_vault_secret.default-function-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_key_vault_secret.fa-host](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_key_vault_secret.fa-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_key_vault_secret.master-function-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/key_vault_secret) | resource |
-| [azurerm_monitor_diagnostic_setting.func-app](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/monitor_diagnostic_setting) | resource |
-| [azurerm_monitor_diagnostic_setting.func-app-service](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/monitor_diagnostic_setting) | resource |
-| [azurerm_redis_cache_access_policy_assignment.contributor](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/redis_cache_access_policy_assignment) | resource |
-| [azurerm_redis_cache_access_policy_assignment.owner](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/redis_cache_access_policy_assignment) | resource |
-| [azurerm_role_assignment.storage-data-owner](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/role_assignment) | resource |
-| [azurerm_service_plan.func-asp](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/service_plan) | resource |
-| [azurerm_storage_account.func_app_sa](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/storage_account) | resource |
-| [azurerm_storage_container.func_app_sc](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/storage_container) | resource |
-| [azurerm_user_assigned_identity.func-identity](https://registry.terraform.io/providers/hashicorp/azurerm/4.36.0/docs/resources/user_assigned_identity) | resource |
+| [azurerm_function_app_flex_consumption.func-app](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/function_app_flex_consumption) | resource |
+| [azurerm_key_vault.func_app_kv](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault) | resource |
+| [azurerm_key_vault_access_policy.func-kv-access](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_access_policy) | resource |
+| [azurerm_key_vault_access_policy.shared_key_vault_policy](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_access_policy) | resource |
+| [azurerm_key_vault_access_policy.terraform-agent-kv-access](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_access_policy) | resource |
+| [azurerm_key_vault_secret.default-function-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_key_vault_secret.fa-host](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_key_vault_secret.fa-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_key_vault_secret.master-function-key](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/key_vault_secret) | resource |
+| [azurerm_monitor_diagnostic_setting.func-app](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/monitor_diagnostic_setting) | resource |
+| [azurerm_monitor_diagnostic_setting.func-app-service](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/monitor_diagnostic_setting) | resource |
+| [azurerm_redis_cache_access_policy_assignment.contributor](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/redis_cache_access_policy_assignment) | resource |
+| [azurerm_redis_cache_access_policy_assignment.owner](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/redis_cache_access_policy_assignment) | resource |
+| [azurerm_role_assignment.storage-data-owner](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/role_assignment) | resource |
+| [azurerm_service_plan.func-asp](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/service_plan) | resource |
+| [azurerm_storage_account.func_app_sa](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/storage_account) | resource |
+| [azurerm_storage_container.func_app_sc](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/storage_container) | resource |
+| [azurerm_user_assigned_identity.func-identity](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/user_assigned_identity) | resource |
 | [mssql_user.app-service-user](https://registry.terraform.io/providers/betr-io/mssql/0.3.1/docs/resources/user) | resource |
 | [random_password.default_function_key](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [random_password.master_function_key](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
