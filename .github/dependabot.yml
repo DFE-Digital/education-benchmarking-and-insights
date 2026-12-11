@@ -9,6 +9,9 @@ registries:
 updates:
   - package-ecosystem: "terraform"
     directory: "/core-infrastructure/terraform"
+    # Suppress routine version-update PRs while keeping security updates separate.
+    # See https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/customizing-dependabot-security-prs#preparing-to-customize-pull-requests
+    open-pull-requests-limit: 0
     schedule:
       interval: "monthly"
     cooldown:
@@ -144,6 +147,9 @@ updates:
 
   - package-ecosystem: "terraform"
     directory: "/platform/terraform"
+    # Suppress routine version-update PRs while keeping security updates separate.
+    # See https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/customizing-dependabot-security-prs#preparing-to-customize-pull-requests
+    open-pull-requests-limit: 0
     schedule:
       interval: "monthly"
     cooldown:
@@ -264,6 +270,9 @@ updates:
 
   - package-ecosystem: "terraform"
     directory: "/web/terraform"
+    # Suppress routine version-update PRs while keeping security updates separate.
+    # See https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/customizing-dependabot-security-prs#preparing-to-customize-pull-requests
+    open-pull-requests-limit: 0
     schedule:
       interval: "monthly"
     cooldown:
