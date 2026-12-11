@@ -87,8 +87,8 @@ public class WhenHighNeedsServiceQueries
 
         var historyParams = actualHistoryQuery.QueryTemplate.Parameters?.GetTemplateParameters("StartYear", "EndYear");
         Assert.NotNull(historyParams);
-        Assert.Equal(years.StartYear, historyParams["StartYear"]);
-        Assert.Equal(years.EndYear, historyParams["EndYear"]);
+        Assert.Equal(years.StartYear.ToString(), historyParams["StartYear"]);
+        Assert.Equal(years.EndYear.ToString(), historyParams["EndYear"]);
     }
 
     [Fact]

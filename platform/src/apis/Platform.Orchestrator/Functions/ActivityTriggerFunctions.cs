@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
@@ -136,6 +136,23 @@ public class ActivityTriggerFunctions(
             logger.LogInformation("Deactivating user data due to success status for {RunId}", status.RunId);
             var rowsAffected = await db.DeactivateUserData();
             logger.LogInformation("Finished deactivating user data for {RunId} ({Rows} row(s) affected)", status.RunId, rowsAffected);
+        }
+    }
+
+    [Function(nameof(RefreshDefaultAverageTablesTrigger))]
+    public async Task RefreshDefaultAverageTablesTrigger([ActivityTrigger] PipelineStatus status)
+    {
+        using (logger.BeginApplicationScope(status.JobId))
+        {
+            if (!status.Success)
+            {
+                logger.LogInformation("Skipping default average table refresh due to failed status for {RunId}", status.RunId);
+                return;
+            }
+
+            logger.LogInformation("Refreshing default average summary tables for {RunId}", status.RunId);
+            await db.RefreshDefaultAverageTables(status.RunId);
+            logger.LogInformation("Finished refreshing default average summary tables for {RunId}", status.RunId);
         }
     }
 }

@@ -150,14 +150,16 @@ public class ExpenditureService(IDatabaseFactory dbFactory, ICacheKeyFactory cac
     {
         using var conn = await dbFactory.GetConnection();
         var years = await conn.QueryYearsOverallPhaseAsync(overallPhase, financeType, cancellationToken);
-
         if (years == null)
         {
             return (null, []);
         }
 
         var cacheKey = cacheKeyFactory.CreateExpenditureHistoryNationalAverageCacheKey(years.EndYear, overallPhase, financeType, dimension);
-        var history = await cache.GetSetAsync(cacheKey, () => GetNationalAvgHistoryAsync(conn, years, overallPhase, financeType, dimension, cancellationToken));
+        var history = await cache.GetSetAsync(cacheKey, async () =>
+        {
+            return await GetNationalAvgHistoryAsync(conn, years, overallPhase, financeType, dimension, cancellationToken);
+        });
         return (years, history);
     }
 
