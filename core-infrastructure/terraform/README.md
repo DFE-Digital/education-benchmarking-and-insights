@@ -4,7 +4,7 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
-| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.5.0 |
+| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.14.0 |
 | <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | = 4.81.0 |
 | <a name="requirement_mssql"></a> [mssql](#requirement\_mssql) | 0.3.1 |
 
@@ -12,7 +12,7 @@
 
 | Name | Version |
 |------|---------|
-| <a name="provider_azapi"></a> [azapi](#provider\_azapi) | 2.5.0 |
+| <a name="provider_azapi"></a> [azapi](#provider\_azapi) | 2.14.0 |
 | <a name="provider_azuread"></a> [azuread](#provider\_azuread) | 3.10.0 |
 | <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | 4.81.0 |
 | <a name="provider_local"></a> [local](#provider\_local) | 2.9.1 |
@@ -27,7 +27,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [azapi_resource_action.sql-server-auto-tuning](https://registry.terraform.io/providers/azure/azapi/2.5.0/docs/resources/resource_action) | resource |
+| [azapi_resource_action.sql-server-auto-tuning](https://registry.terraform.io/providers/azure/azapi/2.14.0/docs/resources/resource_action) | resource |
 | [azurerm_application_insights.application-insights](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/application_insights) | resource |
 | [azurerm_automation_account.automation](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/automation_account) | resource |
 | [azurerm_automation_job_schedule.backup-database-runbook-daily-schedule](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/automation_job_schedule) | resource |

@@ -4,7 +4,7 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
-| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.5.0 |
+| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.14.0 |
 | <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | = 4.81.0 |
 | <a name="requirement_mssql"></a> [mssql](#requirement\_mssql) | 0.3.1 |
 
@@ -48,7 +48,7 @@ No modules.
 | [random_password.default_function_key](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [random_password.master_function_key](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [time_rotating.function_key_rotation](https://registry.terraform.io/providers/hashicorp/time/latest/docs/resources/rotating) | resource |
-| [azapi_resource.app-service-identity](https://registry.terraform.io/providers/azure/azapi/2.5.0/docs/data-sources/resource) | data source |
+| [azapi_resource.app-service-identity](https://registry.terraform.io/providers/azure/azapi/2.14.0/docs/data-sources/resource) | data source |
 
 ## Inputs
 
