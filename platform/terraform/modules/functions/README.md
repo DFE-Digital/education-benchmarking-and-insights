@@ -94,7 +94,7 @@ module "my-function" {
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
-| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.5.0 |
+| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | = 2.14.0 |
 | <a name="requirement_mssql"></a> [mssql](#requirement\_mssql) | 0.3.1 |
 
 ## Providers
