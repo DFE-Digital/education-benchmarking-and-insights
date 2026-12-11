@@ -148,16 +148,19 @@ public class ExpenditureService(IDatabaseFactory dbFactory, ICacheKeyFactory cac
 
     public async Task<(YearsModel?, IEnumerable<ExpenditureHistoryModel>)> GetNationalAvgHistoryAsync(string overallPhase, string financeType, string dimension, CancellationToken cancellationToken = default)
     {
-        using var conn = await dbFactory.GetConnection();
-        var years = await conn.QueryYearsOverallPhaseAsync(overallPhase, financeType, cancellationToken);
-
-        if (years == null)
+        var range = await dbFactory.GetYearsOverallPhaseRangeAsync(overallPhase, financeType, cancellationToken);
+        if (range == null)
         {
             return (null, []);
         }
 
+        var years = new YearsModel { StartYear = range.Value.StartYear, EndYear = range.Value.EndYear };
         var cacheKey = cacheKeyFactory.CreateExpenditureHistoryNationalAverageCacheKey(years.EndYear, overallPhase, financeType, dimension);
-        var history = await cache.GetSetAsync(cacheKey, () => GetNationalAvgHistoryAsync(conn, years, overallPhase, financeType, dimension, cancellationToken));
+        var history = await cache.GetSetAsync(cacheKey, async () =>
+        {
+            using var conn = await dbFactory.GetConnection();
+            return await GetNationalAvgHistoryAsync(conn, years, overallPhase, financeType, dimension, cancellationToken);
+        });
         return (years, history);
     }
 
