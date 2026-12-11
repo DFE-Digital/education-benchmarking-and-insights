@@ -61,7 +61,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jest-theories": "^1.5.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "sass-embedded": "^1.108.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
