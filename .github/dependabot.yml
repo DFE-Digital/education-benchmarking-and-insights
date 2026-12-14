@@ -344,6 +344,19 @@ updates:
         versions: [">=7.0.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Dec 2026 OpenTelemetry SDK 3.x / API 1.10+ breaking peer boundary - See AB#333918
+      - dependency-name: "@opentelemetry/api"
+        versions: [">=1.10.0"]
+      - dependency-name: "@opentelemetry/auto-instrumentations-node"
+        versions: [">=0.82.0"]
+      - dependency-name: "@opentelemetry/sdk-node"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/winston-transport"
+        versions: [">=0.35.0"]
+      - dependency-name: "@azure/monitor-opentelemetry-exporter"
+        versions: [">=1.0.0-beta.48"]
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       patch-updates:
         update-types:
