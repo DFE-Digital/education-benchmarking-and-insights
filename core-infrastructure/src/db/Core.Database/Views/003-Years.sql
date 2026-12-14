@@ -47,19 +47,15 @@ SELECT s.OverallPhase,
        s.FinanceType,
        y.Value     AS 'EndYear',
        y.Value - 4 AS 'StartYear'
-FROM (SELECT OverallPhase, FinanceType
-      FROM School
-      WHERE FinanceType = 'Academy'
-      GROUP BY OverallPhase, FinanceType) s,
-     (SELECT Value FROM Parameters WHERE Name = 'LatestAARYear') y
+FROM dbo.IVW_SchoolPhaseFinanceType s WITH (NOEXPAND),
+     (SELECT Value FROM dbo.Parameters WHERE Name = N'LatestAARYear') y
+WHERE s.FinanceType = N'Academy'
 UNION ALL
 SELECT s.OverallPhase,
        s.FinanceType,
        y.Value     AS 'EndYear',
        y.Value - 4 AS 'StartYear'
-FROM (SELECT OverallPhase, FinanceType
-      FROM School
-      WHERE FinanceType = 'Maintained'
-      GROUP BY OverallPhase, FinanceType) s,
-     (SELECT Value FROM Parameters WHERE Name = 'LatestCFRYear') y
+FROM dbo.IVW_SchoolPhaseFinanceType s WITH (NOEXPAND),
+     (SELECT Value FROM dbo.Parameters WHERE Name = N'LatestCFRYear') y
+WHERE s.FinanceType = N'Maintained'
 GO
