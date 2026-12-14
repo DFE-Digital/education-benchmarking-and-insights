@@ -310,11 +310,14 @@ updates:
     commit-message:
       prefix: "chore: "
     # Jun 2026 Microsoft.ApplicationInsights.AspNetCore see AB#316989
+    # Dec 2026 Deque.AxeCore.Playwright 4.14.0 enables label-content-name-mismatch; hold until govuk-frontend upgrade see AB#334183
     ignore:
       - dependency-name: "Microsoft.ApplicationInsights.AspNetCore"
         versions: [">=3.0.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "Deque.AxeCore.Playwright"
+        versions: [">=4.14.0"]
     groups:
       patch-updates:
         update-types:
