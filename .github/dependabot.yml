@@ -248,9 +248,12 @@ updates:
     commit-message:
       prefix: "chore: "
     # Mar 2026 govuk-frontend see AB#305693
+    # Dec 2026 @vitest/eslint-plugin 1.6.28+ requires typescript >=6.0.0 peer see AB#333918
     ignore:
       - dependency-name: "govuk-frontend"
         versions: [">=6.0.0"]
+      - dependency-name: "@vitest/eslint-plugin"
+        versions: [">=1.6.28"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:
