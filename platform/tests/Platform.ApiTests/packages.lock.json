@@ -4,9 +4,9 @@
     "net10.0": {
       "AngleSharp": {
         "type": "Direct",
-        "requested": "[1.11.0, )",
-        "resolved": "1.11.0",
-        "contentHash": "1wEWfvt74q9RNAgWYLC9lfS1rT/CNfFw2rvjLJTaZEKRJ3qf35iTbwjH15VTQDwv48CjekHQIcVbxuD/GSiWcQ=="
+        "requested": "[1.11.1, )",
+        "resolved": "1.11.1",
+        "contentHash": "BskcFc5NYE33WUoUQyL3xOimeaWRlkV7pSdEfgVal20l9qoS/L1dwDBxug9nGVzWk7FF68HPtHWD6XgjrK1x3w=="
       },
       "AutoFixture": {
         "type": "Direct",
