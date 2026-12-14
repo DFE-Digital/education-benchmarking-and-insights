@@ -139,10 +139,10 @@ def handle_msg(
         msg_payload["success"] = False
         msg_payload["error"] = str(error)
     finally:
+        complete_queue.send_message(json.dumps(msg_payload))
+
         with suppress(ResourceNotFoundError):
             worker_queue.delete_message(msg)
-
-        complete_queue.send_message(json.dumps(msg_payload), time_to_live=300)
 
     return msg_payload
 
