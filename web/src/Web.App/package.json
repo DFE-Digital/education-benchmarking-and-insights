@@ -13,27 +13,27 @@
     "jszip": "^3.10.1",
     "lodash.debounce": "^4.0.8",
     "pinia": "^3.0.1",
-    "vue": "^3.5.34"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tsconfig/node22": "^22.0.1",
+    "@tsconfig/node22": "^22.0.7",
     "@types/file-saver": "^2.0.7",
     "@types/jsdom": "^28.0.0",
     "@types/lodash.debounce": "^4.0.9",
-    "@types/node": "^25.5.0",
+    "@types/node": "^25.9.12",
     "@typescript-eslint/eslint-plugin": "^8.59.4",
     "@typescript-eslint/parser": "^8.59.4",
     "@vitejs/plugin-vue": "^6.0.7",
-    "@vitejs/plugin-vue-jsx": "^5.1.1",
-    "@vitest/eslint-plugin": "^1.6.17",
+    "@vitejs/plugin-vue-jsx": "^5.1.7",
+    "@vitest/eslint-plugin": "1.6.27",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.7.0",
     "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.3.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-vue": "^10.8.0",
     "gulp": "^5.0.0",
     "gulp-clean-css": "^4.3.0",
@@ -48,13 +48,16 @@
     "typescript-eslint": "^8.59.4",
     "vite": "^8.0.16",
     "vite-plugin-vue-devtools": "^8.1.2",
-    "vitest": "^4.1.9",
+    "vitest": "^4.1.12",
     "vue-eslint-parser": "^10.4.0",
-    "vue-tsc": "^3.3.3"
+    "vue-tsc": "^3.3.14"
   },
   "overrides": {
     "glob-parent": "^6.0.2",
-    "postcss": ">=8.5.10"
+    "postcss": ">=8.5.10",
+    "decode-uri-component": ">=0.5.1",
+    "glob": ">=14.0.6",
+    "minimatch": ">=11.0.8"
   },
   "scripts": {
     "dev": "vite --open /AssetSrc/ts/index.html",
