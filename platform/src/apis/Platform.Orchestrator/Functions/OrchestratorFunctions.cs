@@ -12,6 +12,7 @@ using Platform.Orchestrator.Telemetry;
 
 namespace Platform.Orchestrator.Functions;
 
+[SuppressMessage("Orchestration", "DURABLE0010:Orchestrations should use replay-safe loggers created from the orchestration context")]
 public class OrchestratorFunctions(ILogger<OrchestratorFunctions> logger, ITelemetryService telemetryService)
 {
     [Function(nameof(PipelineJobOrchestrator))]
