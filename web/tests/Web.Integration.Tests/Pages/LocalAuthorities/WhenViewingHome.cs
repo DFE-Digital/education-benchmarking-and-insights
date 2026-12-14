@@ -150,8 +150,8 @@ public class WhenViewingHome(SchoolBenchmarkingWebAppClient client) : PageBase<S
     }
 
     [Theory]
-    [InlineData("?f.filter=show", "?f.filter=show&f.phase=0&f.nursery=0&f.special=0&f.sixth=0&f.as=3", "#financial")]
-    [InlineData("?f.filter=show&w.sort=PupilTeacherRatio~desc&w.as=0", "?f.filter=show&f.phase=0&f.nursery=0&f.special=0&f.sixth=0&f.as=3&w.sort=PupilTeacherRatio~desc&w.as=0", "#financial")]
+    [InlineData("?f.filter=show", "?f.filter=show&f.phase=0&f.nursery=0&f.special=0&f.sixth=0&f.as=0", "#financial")]
+    [InlineData("?f.filter=show&w.sort=PupilTeacherRatio~desc&w.as=0", "?f.filter=show&f.phase=0&f.nursery=0&f.special=0&f.sixth=0&f.as=0&w.sort=PupilTeacherRatio~desc&w.as=0", "#financial")]
     public async Task CanSubmitFinancialFilters(string queryString, string expectedQuery, string? expectedFragment)
     {
         var (page, authority, _, _, _, _, _) = await SetupNavigateInitPage(false, true, false, null, null, queryString, phaseTypes: OverallPhaseTypes.Primary);
