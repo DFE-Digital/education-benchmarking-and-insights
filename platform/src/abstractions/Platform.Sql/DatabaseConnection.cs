@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using Dapper;
 using Dapper.Contrib.Extensions;
@@ -84,6 +84,9 @@ public class DatabaseConnection(SqlConnection connection) : IDatabaseConnection,
     public Task<int> ExecuteAsync(string sql, object? param = null, IDbTransaction? transaction = null, CancellationToken cancellationToken = default)
         => connection.ExecuteAsync(new CommandDefinition(sql, param, transaction, cancellationToken: cancellationToken));
 
+    public Task<int> ExecuteAsync(string sql, object? param, IDbTransaction? transaction, int? commandTimeout, CancellationToken cancellationToken = default)
+        => connection.ExecuteAsync(new CommandDefinition(sql, param, transaction, commandTimeout: commandTimeout, cancellationToken: cancellationToken));
+
     public Task<T> QueryFirstAsync<T>(string sql, object? param = null, CancellationToken cancellationToken = default)
         => connection.QueryFirstAsync<T>(new CommandDefinition(sql, param, cancellationToken: cancellationToken));
 
@@ -139,6 +142,9 @@ public interface IDatabaseConnection : IDbConnection
 
     /// <inheritdoc cref="Dapper.SqlMapper.ExecuteAsync(IDbConnection, CommandDefinition)" />
     Task<int> ExecuteAsync(string sql, object? param = null, IDbTransaction? transaction = null, CancellationToken cancellationToken = default);
+
+    /// <inheritdoc cref="Dapper.SqlMapper.ExecuteAsync(IDbConnection, CommandDefinition)" />
+    Task<int> ExecuteAsync(string sql, object? param, IDbTransaction? transaction, int? commandTimeout, CancellationToken cancellationToken = default);
 
     /// <inheritdoc cref="Dapper.SqlMapper.QueryFirstAsync&lt;T&gt;(IDbConnection, CommandDefinition)" />
     Task<T> QueryFirstAsync<T>(string sql, object? param = null, CancellationToken cancellationToken = default);

@@ -114,50 +114,101 @@ DROP VIEW IF EXISTS VW_ItSpendSchoolDefaultCurrentActual
     GO
 
 CREATE VIEW VW_ItSpendSchoolDefaultCurrentActual AS
-SELECT c.*,
+SELECT f.RunId,
+       f.RunType,
+       f.URN,
+       f.TotalPupils,
+       f.PeriodCoveredByReturn,
+       f.ConnectivityCosts                     AS Connectivity,
+       f.OnsiteServersCosts                    AS OnsiteServers,
+       f.ItLearningResourcesCosts              AS ItLearningResources,
+       f.AdministrationSoftwareAndSystemsCosts AS AdministrationSoftwareAndSystems,
+       f.LaptopsDesktopsAndTabletsCosts        AS LaptopsDesktopsAndTablets,
+       f.OtherHardwareCosts                    AS OtherHardware,
+       f.ItSupportCosts                        AS ItSupport,
        s.SchoolName,
        s.SchoolType,
        s.LAName
-FROM School s
-         LEFT JOIN VW_ItSpendSchoolDefaultActual c ON c.URN = s.URN
-WHERE c.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+FROM dbo.Financial f
+INNER JOIN dbo.School s ON s.URN = f.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+WHERE f.RunType = N'default'
     GO
 
 DROP VIEW IF EXISTS VW_ItSpendSchoolDefaultCurrentPercentExpenditure
     GO
 
 CREATE VIEW VW_ItSpendSchoolDefaultCurrentPercentExpenditure AS
-SELECT c.*,
+SELECT f.RunId,
+       f.RunType,
+       f.URN,
+       f.TotalPupils,
+       f.PeriodCoveredByReturn,
+       (f.ConnectivityCosts / d.Exp) * 100                     AS Connectivity,
+       (f.OnsiteServersCosts / d.Exp) * 100                    AS OnsiteServers,
+       (f.ItLearningResourcesCosts / d.Exp) * 100              AS ItLearningResources,
+       (f.AdministrationSoftwareAndSystemsCosts / d.Exp) * 100 AS AdministrationSoftwareAndSystems,
+       (f.LaptopsDesktopsAndTabletsCosts / d.Exp) * 100        AS LaptopsDesktopsAndTablets,
+       (f.OtherHardwareCosts / d.Exp) * 100                    AS OtherHardware,
+       (f.ItSupportCosts / d.Exp) * 100                        AS ItSupport,
        s.SchoolName,
        s.SchoolType,
        s.LAName
-FROM School s
-         LEFT JOIN VW_ItSpendSchoolDefaultPercentExpenditure c ON c.URN = s.URN
-WHERE c.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+FROM dbo.Financial f
+INNER JOIN dbo.School s ON s.URN = f.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.TotalExpenditure > 0.0 THEN f.TotalExpenditure END AS Exp) d
+WHERE f.RunType = N'default'
     GO
 
 DROP VIEW IF EXISTS VW_ItSpendSchoolDefaultCurrentPercentIncome
     GO
 
 CREATE VIEW VW_ItSpendSchoolDefaultCurrentPercentIncome AS
-SELECT c.*,
+SELECT f.RunId,
+       f.RunType,
+       f.URN,
+       f.TotalPupils,
+       f.PeriodCoveredByReturn,
+       (f.ConnectivityCosts / d.Inc) * 100                     AS Connectivity,
+       (f.OnsiteServersCosts / d.Inc) * 100                    AS OnsiteServers,
+       (f.ItLearningResourcesCosts / d.Inc) * 100              AS ItLearningResources,
+       (f.AdministrationSoftwareAndSystemsCosts / d.Inc) * 100 AS AdministrationSoftwareAndSystems,
+       (f.LaptopsDesktopsAndTabletsCosts / d.Inc) * 100        AS LaptopsDesktopsAndTablets,
+       (f.OtherHardwareCosts / d.Inc) * 100                    AS OtherHardware,
+       (f.ItSupportCosts / d.Inc) * 100                        AS ItSupport,
        s.SchoolName,
        s.SchoolType,
        s.LAName
-FROM School s
-         LEFT JOIN VW_ItSpendSchoolDefaultPercentIncome c ON c.URN = s.URN
-WHERE c.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+FROM dbo.Financial f
+INNER JOIN dbo.School s ON s.URN = f.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.TotalIncome > 0.0 THEN f.TotalIncome END AS Inc) d
+WHERE f.RunType = N'default'
     GO
 
 DROP VIEW IF EXISTS VW_ItSpendSchoolDefaultCurrentPerUnit
     GO
 
 CREATE VIEW VW_ItSpendSchoolDefaultCurrentPerUnit AS
-SELECT c.*,
+SELECT f.RunId,
+       f.RunType,
+       f.URN,
+       f.TotalPupils,
+       f.PeriodCoveredByReturn,
+       f.ConnectivityCosts / d.Pupils                     AS Connectivity,
+       f.OnsiteServersCosts / d.Pupils                    AS OnsiteServers,
+       f.ItLearningResourcesCosts / d.Pupils              AS ItLearningResources,
+       f.AdministrationSoftwareAndSystemsCosts / d.Pupils AS AdministrationSoftwareAndSystems,
+       f.LaptopsDesktopsAndTabletsCosts / d.Pupils        AS LaptopsDesktopsAndTablets,
+       f.OtherHardwareCosts / d.Pupils                    AS OtherHardware,
+       f.ItSupportCosts / d.Pupils                        AS ItSupport,
        s.SchoolName,
        s.SchoolType,
        s.LAName
-FROM School s
-         LEFT JOIN VW_ItSpendSchoolDefaultPerUnit c ON c.URN = s.URN
-WHERE c.RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+FROM dbo.Financial f
+INNER JOIN dbo.School s ON s.URN = f.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.TotalPupils > 0.0 THEN f.TotalPupils END AS Pupils) d
+WHERE f.RunType = N'default'
     GO

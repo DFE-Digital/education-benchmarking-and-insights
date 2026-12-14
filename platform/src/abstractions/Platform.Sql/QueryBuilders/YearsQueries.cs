@@ -1,4 +1,4 @@
-﻿namespace Platform.Sql.QueryBuilders;
+namespace Platform.Sql.QueryBuilders;
 
 public class YearsSchoolQuery : PlatformQuery
 {
@@ -23,6 +23,10 @@ public class YearsTrustQuery : PlatformQuery
 public class YearsOverallPhaseQuery : PlatformQuery
 {
     private const string Sql = "SELECT * FROM VW_YearsOverallPhase /**where**/";
+
+    public YearsOverallPhaseQuery() : base(Sql)
+    {
+    }
 
     public YearsOverallPhaseQuery(string overallPhase, string financeType) : base(Sql)
     {

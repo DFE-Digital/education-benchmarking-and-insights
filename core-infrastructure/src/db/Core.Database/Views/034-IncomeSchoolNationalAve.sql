@@ -1,123 +1,35 @@
 DROP VIEW IF EXISTS VW_IncomeSchoolDefaultNationalAveActual
-    GO
+GO
 
 CREATE VIEW VW_IncomeSchoolDefaultNationalAveActual AS
-SELECT RunId
-     , OverallPhase
-     , FinanceType
-     , Avg (TotalIncome)                          AS 'TotalIncome'
-     , Avg (TotalGrantFunding)                    AS 'TotalGrantFunding'
-     , Avg (TotalSelfGeneratedFunding)            AS 'TotalSelfGeneratedFunding'
-     , Avg (DirectRevenueFinancing)               AS 'DirectRevenueFinancing'
-     , Avg (DirectGrants)                         AS 'DirectGrants'
-     , Avg (PrePost16Funding)                     AS 'PrePost16Funding'
-     , Avg (OtherDfeGrants)                       AS 'OtherDfeGrants'
-     , Avg (OtherIncomeGrants)                    AS 'OtherIncomeGrants'
-     , Avg (GovernmentSource)                     AS 'GovernmentSource'
-     , Avg (CommunityGrants)                      AS 'CommunityGrants'
-     , Avg (Academies)                            AS 'Academies'
-     , Avg (IncomeFacilitiesServices)             AS 'IncomeFacilitiesServices'
-     , Avg (IncomeCateringServices)               AS 'IncomeCateringServices'
-     , Avg (DonationsVoluntaryFunds)              AS 'DonationsVoluntaryFunds'
-     , Avg (ReceiptsSupplyTeacherInsuranceClaims) AS 'ReceiptsSupplyTeacherInsuranceClaims'
-     , Avg (InvestmentIncome)                     AS 'InvestmentIncome'
-     , Avg (OtherSelfGeneratedIncome)             AS 'OtherSelfGeneratedIncome'
-FROM VW_IncomeSchoolDefaultNormalisedActual
-GROUP
-    BY RunId
-     , FinanceType
-     , OverallPhase
+SELECT RunId, OverallPhase, FinanceType, TotalIncome, TotalGrantFunding, TotalSelfGeneratedFunding, DirectRevenueFinancing, DirectGrants, PrePost16Funding, OtherDfeGrants, OtherIncomeGrants, GovernmentSource, CommunityGrants, Academies, IncomeFacilitiesServices, IncomeCateringServices, DonationsVoluntaryFunds, ReceiptsSupplyTeacherInsuranceClaims, InvestmentIncome, OtherSelfGeneratedIncome
+FROM dbo.SchoolIncomeNationalAve
+WHERE Dimension = N'Actual'
 GO
 
 DROP VIEW IF EXISTS VW_IncomeSchoolDefaultNationalAvePercentExpenditure
-    GO
+GO
 
 CREATE VIEW VW_IncomeSchoolDefaultNationalAvePercentExpenditure AS
-SELECT RunId
-     , OverallPhase
-     , FinanceType
-     , Avg (TotalIncome)                          AS 'TotalIncome'
-     , Avg (TotalGrantFunding)                    AS 'TotalGrantFunding'
-     , Avg (TotalSelfGeneratedFunding)            AS 'TotalSelfGeneratedFunding'
-     , Avg (DirectRevenueFinancing)               AS 'DirectRevenueFinancing'
-     , Avg (DirectGrants)                         AS 'DirectGrants'
-     , Avg (PrePost16Funding)                     AS 'PrePost16Funding'
-     , Avg (OtherDfeGrants)                       AS 'OtherDfeGrants'
-     , Avg (OtherIncomeGrants)                    AS 'OtherIncomeGrants'
-     , Avg (GovernmentSource)                     AS 'GovernmentSource'
-     , Avg (CommunityGrants)                      AS 'CommunityGrants'
-     , Avg (Academies)                            AS 'Academies'
-     , Avg (IncomeFacilitiesServices)             AS 'IncomeFacilitiesServices'
-     , Avg (IncomeCateringServices)               AS 'IncomeCateringServices'
-     , Avg (DonationsVoluntaryFunds)              AS 'DonationsVoluntaryFunds'
-     , Avg (ReceiptsSupplyTeacherInsuranceClaims) AS 'ReceiptsSupplyTeacherInsuranceClaims'
-     , Avg (InvestmentIncome)                     AS 'InvestmentIncome'
-     , Avg (OtherSelfGeneratedIncome)             AS 'OtherSelfGeneratedIncome'
-FROM VW_IncomeSchoolDefaultNormalisedPercentExpenditure
-GROUP
-    BY RunId
-     , FinanceType
-     , OverallPhase
+SELECT RunId, OverallPhase, FinanceType, TotalIncome, TotalGrantFunding, TotalSelfGeneratedFunding, DirectRevenueFinancing, DirectGrants, PrePost16Funding, OtherDfeGrants, OtherIncomeGrants, GovernmentSource, CommunityGrants, Academies, IncomeFacilitiesServices, IncomeCateringServices, DonationsVoluntaryFunds, ReceiptsSupplyTeacherInsuranceClaims, InvestmentIncome, OtherSelfGeneratedIncome
+FROM dbo.SchoolIncomeNationalAve
+WHERE Dimension = N'PercentExpenditure'
 GO
 
 DROP VIEW IF EXISTS VW_IncomeSchoolDefaultNationalAvePercentIncome
-    GO
+GO
 
 CREATE VIEW VW_IncomeSchoolDefaultNationalAvePercentIncome AS
-SELECT RunId
-     , OverallPhase
-     , FinanceType
-     , Avg (TotalIncome)                          AS 'TotalIncome'
-     , Avg (TotalGrantFunding)                    AS 'TotalGrantFunding'
-     , Avg (TotalSelfGeneratedFunding)            AS 'TotalSelfGeneratedFunding'
-     , Avg (DirectRevenueFinancing)               AS 'DirectRevenueFinancing'
-     , Avg (DirectGrants)                         AS 'DirectGrants'
-     , Avg (PrePost16Funding)                     AS 'PrePost16Funding'
-     , Avg (OtherDfeGrants)                       AS 'OtherDfeGrants'
-     , Avg (OtherIncomeGrants)                    AS 'OtherIncomeGrants'
-     , Avg (GovernmentSource)                     AS 'GovernmentSource'
-     , Avg (CommunityGrants)                      AS 'CommunityGrants'
-     , Avg (Academies)                            AS 'Academies'
-     , Avg (IncomeFacilitiesServices)             AS 'IncomeFacilitiesServices'
-     , Avg (IncomeCateringServices)               AS 'IncomeCateringServices'
-     , Avg (DonationsVoluntaryFunds)              AS 'DonationsVoluntaryFunds'
-     , Avg (ReceiptsSupplyTeacherInsuranceClaims) AS 'ReceiptsSupplyTeacherInsuranceClaims'
-     , Avg (InvestmentIncome)                     AS 'InvestmentIncome'
-     , Avg (OtherSelfGeneratedIncome)             AS 'OtherSelfGeneratedIncome'
-FROM VW_IncomeSchoolDefaultNormalisedPercentIncome
-GROUP
-    BY RunId
-     , FinanceType
-     , OverallPhase
+SELECT RunId, OverallPhase, FinanceType, TotalIncome, TotalGrantFunding, TotalSelfGeneratedFunding, DirectRevenueFinancing, DirectGrants, PrePost16Funding, OtherDfeGrants, OtherIncomeGrants, GovernmentSource, CommunityGrants, Academies, IncomeFacilitiesServices, IncomeCateringServices, DonationsVoluntaryFunds, ReceiptsSupplyTeacherInsuranceClaims, InvestmentIncome, OtherSelfGeneratedIncome
+FROM dbo.SchoolIncomeNationalAve
+WHERE Dimension = N'PercentIncome'
 GO
 
 DROP VIEW IF EXISTS VW_IncomeSchoolDefaultNationalAvePerUnit
-    GO
+GO
 
 CREATE VIEW VW_IncomeSchoolDefaultNationalAvePerUnit AS
-SELECT RunId
-     , OverallPhase
-     , FinanceType
-     , Avg (TotalIncome)                          AS 'TotalIncome'
-     , Avg (TotalGrantFunding)                    AS 'TotalGrantFunding'
-     , Avg (TotalSelfGeneratedFunding)            AS 'TotalSelfGeneratedFunding'
-     , Avg (DirectRevenueFinancing)               AS 'DirectRevenueFinancing'
-     , Avg (DirectGrants)                         AS 'DirectGrants'
-     , Avg (PrePost16Funding)                     AS 'PrePost16Funding'
-     , Avg (OtherDfeGrants)                       AS 'OtherDfeGrants'
-     , Avg (OtherIncomeGrants)                    AS 'OtherIncomeGrants'
-     , Avg (GovernmentSource)                     AS 'GovernmentSource'
-     , Avg (CommunityGrants)                      AS 'CommunityGrants'
-     , Avg (Academies)                            AS 'Academies'
-     , Avg (IncomeFacilitiesServices)             AS 'IncomeFacilitiesServices'
-     , Avg (IncomeCateringServices)               AS 'IncomeCateringServices'
-     , Avg (DonationsVoluntaryFunds)              AS 'DonationsVoluntaryFunds'
-     , Avg (ReceiptsSupplyTeacherInsuranceClaims) AS 'ReceiptsSupplyTeacherInsuranceClaims'
-     , Avg (InvestmentIncome)                     AS 'InvestmentIncome'
-     , Avg (OtherSelfGeneratedIncome)             AS 'OtherSelfGeneratedIncome'
-FROM VW_IncomeSchoolDefaultNormalisedPerUnit
-GROUP
-    BY RunId
-     , FinanceType
-     , OverallPhase
+SELECT RunId, OverallPhase, FinanceType, TotalIncome, TotalGrantFunding, TotalSelfGeneratedFunding, DirectRevenueFinancing, DirectGrants, PrePost16Funding, OtherDfeGrants, OtherIncomeGrants, GovernmentSource, CommunityGrants, Academies, IncomeFacilitiesServices, IncomeCateringServices, DonationsVoluntaryFunds, ReceiptsSupplyTeacherInsuranceClaims, InvestmentIncome, OtherSelfGeneratedIncome
+FROM dbo.SchoolIncomeNationalAve
+WHERE Dimension = N'PerUnit'
 GO

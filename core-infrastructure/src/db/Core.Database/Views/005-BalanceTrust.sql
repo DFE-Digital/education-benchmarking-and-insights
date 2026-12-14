@@ -5,11 +5,15 @@ CREATE VIEW VW_BalanceTrustDefaultCurrentActual AS
 SELECT t.CompanyNumber,
        t.TrustName,
        f.InYearBalance,
-       f.InYearBalanceCS,
-       f.InYearBalanceSchool,
+       CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END AS 'InYearBalanceCS',
+       f.InYearBalance - ISNULL(f.InYearBalanceCS, 0) AS 'InYearBalanceSchool',
        f.RevenueReserve
-FROM Trust t
-         LEFT JOIN VW_TrustFinancialDefaultCurrent f on f.CompanyNumber = t.CompanyNumber
+FROM dbo.Trust t
+LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
+LEFT JOIN dbo.TrustFinancial f
+    ON f.RunType = N'default'
+   AND f.RunId = p.Value
+   AND f.CompanyNumber = t.CompanyNumber
 GO
 
 
@@ -19,12 +23,17 @@ GO
 CREATE VIEW VW_BalanceTrustDefaultCurrentPercentExpenditure AS
 SELECT t.CompanyNumber,
        t.TrustName,
-       IIF(f.TotalExpenditure != 0, (f.InYearBalance / f.TotalExpenditure) * 100, NULL) AS 'InYearBalance',
-       IIF(f.TotalExpenditure != 0, (f.InYearBalanceCS / f.TotalExpenditure) * 100, NULL) AS 'InYearBalanceCS',
-       IIF(f.TotalExpenditure != 0, (f.InYearBalanceSchool / f.TotalExpenditure) * 100, NULL) AS 'InYearBalanceSchool',
-       IIF(f.TotalExpenditure != 0, (f.RevenueReserve / f.TotalExpenditure) * 100, NULL) AS 'RevenueReserve'
-FROM Trust t
-         LEFT JOIN VW_TrustFinancialDefaultCurrent f on f.CompanyNumber = t.CompanyNumber
+       (f.InYearBalance / d.Exp) * 100                                                                AS 'InYearBalance',
+       (CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END / d.Exp) * 100 AS 'InYearBalanceCS',
+       ((f.InYearBalance - ISNULL(f.InYearBalanceCS, 0)) / d.Exp) * 100                             AS 'InYearBalanceSchool',
+       (f.RevenueReserve / d.Exp) * 100                                                               AS 'RevenueReserve'
+FROM dbo.Trust t
+LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
+LEFT JOIN dbo.TrustFinancial f
+    ON f.RunType = N'default'
+   AND f.RunId = p.Value
+   AND f.CompanyNumber = t.CompanyNumber
+CROSS APPLY (SELECT NULLIF(f.TotalExpenditure, 0.0) AS Exp) d
 GO
 
 DROP VIEW IF EXISTS VW_BalanceTrustDefaultCurrentPercentIncome
@@ -33,12 +42,17 @@ GO
 CREATE VIEW VW_BalanceTrustDefaultCurrentPercentIncome AS
 SELECT t.CompanyNumber,
        t.TrustName,
-       IIF(f.TotalIncome != 0, (f.InYearBalance / f.TotalIncome) * 100, NULL) AS 'InYearBalance',
-       IIF(f.TotalIncome != 0, (f.InYearBalanceCS / f.TotalIncome) * 100, NULL) AS 'InYearBalanceCS',
-       IIF(f.TotalIncome != 0, (f.InYearBalanceSchool / f.TotalIncome) * 100, NULL) AS 'InYearBalanceSchool',
-       IIF(f.TotalIncome != 0, (f.RevenueReserve / f.TotalIncome) * 100, NULL) AS 'RevenueReserve'
-FROM Trust t
-         LEFT JOIN VW_TrustFinancialDefaultCurrent f on f.CompanyNumber = t.CompanyNumber
+       (f.InYearBalance / d.Inc) * 100                                                                AS 'InYearBalance',
+       (CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END / d.Inc) * 100 AS 'InYearBalanceCS',
+       ((f.InYearBalance - ISNULL(f.InYearBalanceCS, 0)) / d.Inc) * 100                             AS 'InYearBalanceSchool',
+       (f.RevenueReserve / d.Inc) * 100                                                               AS 'RevenueReserve'
+FROM dbo.Trust t
+LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
+LEFT JOIN dbo.TrustFinancial f
+    ON f.RunType = N'default'
+   AND f.RunId = p.Value
+   AND f.CompanyNumber = t.CompanyNumber
+CROSS APPLY (SELECT NULLIF(f.TotalIncome, 0.0) AS Inc) d
 GO
 
 DROP VIEW IF EXISTS VW_BalanceTrustDefaultCurrentPerUnit
@@ -47,54 +61,66 @@ GO
 CREATE VIEW VW_BalanceTrustDefaultCurrentPerUnit AS
 SELECT t.CompanyNumber,
        t.TrustName,
-       IIF(f.TotalPupils != 0, f.InYearBalance / f.TotalPupils, NULL) AS 'InYearBalance',
-       IIF(f.TotalPupils != 0, f.InYearBalanceCS / f.TotalPupils, NULL) AS 'InYearBalanceCS',
-       IIF(f.TotalPupils != 0, f.InYearBalanceSchool / f.TotalPupils, NULL) AS 'InYearBalanceSchool',
-       IIF(f.TotalPupils != 0, f.RevenueReserve / f.TotalPupils, NULL) AS 'RevenueReserve'
-FROM Trust t
-         LEFT JOIN VW_TrustFinancialDefaultCurrent f on f.CompanyNumber = t.CompanyNumber
+       f.InYearBalance / d.Pupils                                                                AS 'InYearBalance',
+       CASE WHEN f.CompanyNumber IS NOT NULL THEN ISNULL(f.InYearBalanceCS, 0) END / d.Pupils AS 'InYearBalanceCS',
+       (f.InYearBalance - ISNULL(f.InYearBalanceCS, 0)) / d.Pupils                             AS 'InYearBalanceSchool',
+       f.RevenueReserve / d.Pupils                                                               AS 'RevenueReserve'
+FROM dbo.Trust t
+LEFT JOIN dbo.Parameters p ON p.Name = N'CurrentYear'
+LEFT JOIN dbo.TrustFinancial f
+    ON f.RunType = N'default'
+   AND f.RunId = p.Value
+   AND f.CompanyNumber = t.CompanyNumber
+CROSS APPLY (SELECT NULLIF(f.TotalPupils, 0.0) AS Pupils) d
 GO
 
 DROP VIEW IF EXISTS VW_BalanceTrustDefaultActual
 GO
 
 CREATE VIEW VW_BalanceTrustDefaultActual AS
-SELECT CompanyNumber,
-       RunId,
-       InYearBalance,
-       RevenueReserve
-FROM VW_TrustFinancialDefault
+SELECT f.CompanyNumber,
+       f.RunId,
+       f.InYearBalance,
+       f.RevenueReserve
+FROM dbo.TrustFinancial f
+WHERE f.RunType = N'default'
 GO
 
 DROP VIEW IF EXISTS VW_BalanceTrustDefaultPercentExpenditure
 GO
 
 CREATE VIEW VW_BalanceTrustDefaultPercentExpenditure AS
-SELECT CompanyNumber,
-       RunId,
-       IIF(TotalExpenditure != 0, (InYearBalance / TotalExpenditure) * 100, NULL) AS 'InYearBalance',
-       IIF(TotalExpenditure != 0, (RevenueReserve / TotalExpenditure) * 100, NULL) AS 'RevenueReserve'
-FROM VW_TrustFinancialDefault
+SELECT f.CompanyNumber,
+       f.RunId,
+       (f.InYearBalance / d.Exp) * 100  AS 'InYearBalance',
+       (f.RevenueReserve / d.Exp) * 100 AS 'RevenueReserve'
+FROM dbo.TrustFinancial f
+CROSS APPLY (SELECT NULLIF(f.TotalExpenditure, 0.0) AS Exp) d
+WHERE f.RunType = N'default'
 GO
 
 DROP VIEW IF EXISTS VW_BalanceTrustDefaultPercentIncome
 GO
 
 CREATE VIEW VW_BalanceTrustDefaultPercentIncome AS
-SELECT CompanyNumber,
-       RunId,
-       IIF(TotalIncome != 0, (InYearBalance / TotalIncome) * 100, NULL) AS 'InYearBalance',
-       IIF(TotalIncome != 0, (RevenueReserve / TotalIncome) * 100, NULL) AS 'RevenueReserve'
-FROM VW_TrustFinancialDefault
+SELECT f.CompanyNumber,
+       f.RunId,
+       (f.InYearBalance / d.Inc) * 100  AS 'InYearBalance',
+       (f.RevenueReserve / d.Inc) * 100 AS 'RevenueReserve'
+FROM dbo.TrustFinancial f
+CROSS APPLY (SELECT NULLIF(f.TotalIncome, 0.0) AS Inc) d
+WHERE f.RunType = N'default'
 GO
 
 DROP VIEW IF EXISTS VW_BalanceTrustDefaultPerUnit
 GO
 
 CREATE VIEW VW_BalanceTrustDefaultPerUnit AS
-SELECT CompanyNumber,
-       RunId,
-       IIF(TotalPupils != 0, InYearBalance / TotalPupils, NULL) AS 'InYearBalance',
-       IIF(TotalPupils != 0, RevenueReserve / TotalPupils, NULL) AS 'RevenueReserve'
-FROM VW_TrustFinancialDefault
+SELECT f.CompanyNumber,
+       f.RunId,
+       f.InYearBalance / d.Pupils  AS 'InYearBalance',
+       f.RevenueReserve / d.Pupils AS 'RevenueReserve'
+FROM dbo.TrustFinancial f
+CROSS APPLY (SELECT NULLIF(f.TotalPupils, 0.0) AS Pupils) d
+WHERE f.RunType = N'default'
 GO

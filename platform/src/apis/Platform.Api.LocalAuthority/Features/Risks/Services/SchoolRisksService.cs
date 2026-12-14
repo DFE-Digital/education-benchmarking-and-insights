@@ -46,24 +46,34 @@ public class SchoolRisksService(IDatabaseFactory dbFactory) : ISchoolRisksServic
             itemsBuilder = itemsBuilder.WhereOverallPhaseEqual(phase);
         }
 
-        var items = (await conn.QueryAsync<SchoolRiskResponse>(itemsBuilder, cancellationToken)).ToList();
+        var items = (await conn.QueryAsync<SchoolRiskPagedRow>(itemsBuilder, cancellationToken)).ToList();
 
-        var countBuilder = new LocalAuthoritySchoolRisksCountQuery()
-            .WhereLaCodesIn(codes);
-
-        if (phase != null)
+        var totalCount = items.FirstOrDefault()?.TotalCount ?? 0;
+        if (items.Count == 0 && page > 1)
         {
-            countBuilder = countBuilder.WhereOverallPhaseEqual(phase);
-        }
+            var countBuilder = new LocalAuthoritySchoolRisksCountQuery()
+                .WhereLaCodesIn(codes);
 
-        var totalCount = (await conn.QueryAsync<int>(countBuilder, cancellationToken)).FirstOrDefault();
+            if (phase != null)
+            {
+                countBuilder = countBuilder.WhereOverallPhaseEqual(phase);
+            }
+
+            totalCount = (await conn.QueryAsync<int>(countBuilder, cancellationToken)).FirstOrDefault();
+        }
 
         return new PagedResult<SchoolRiskResponse>
         {
-            Results = items,
+            Results = items.Cast<SchoolRiskResponse>().ToList(),
             Page = page,
             PageSize = pageSize,
             TotalResults = totalCount
         };
+    }
+
+    // ReSharper disable once ClassNeverInstantiated.Local
+    private sealed record SchoolRiskPagedRow : SchoolRiskResponse
+    {
+        public int TotalCount { get; init; }
     }
 }

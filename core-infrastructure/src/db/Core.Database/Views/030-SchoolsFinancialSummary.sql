@@ -195,86 +195,101 @@ DROP VIEW IF EXISTS VW_SchoolsFinancialSummaryDefaultCurrentActual
     GO
 
 CREATE VIEW VW_SchoolsFinancialSummaryDefaultCurrentActual AS
-SELECT URN,
-       TotalPupils,
-       TotalExpenditure,
-       TotalTeachingSupportStaffCosts,
-       RevenueReserve,
-       PeriodCoveredByReturn,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsFinancialSummaryDefaultActual
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT f.URN,
+       f.TotalPupils,
+       f.TotalExpenditure,
+       f.TotalTeachingSupportStaffCosts,
+       f.RevenueReserve,
+       f.PeriodCoveredByReturn,
+       f.FinanceType,
+       f.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM dbo.Financial f
+LEFT JOIN dbo.School s ON f.URN = s.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+WHERE f.RunType = N'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
     GO
 
 DROP VIEW IF EXISTS VW_SchoolsFinancialSummaryDefaultCurrentPerUnit
     GO
 
 CREATE VIEW VW_SchoolsFinancialSummaryDefaultCurrentPerUnit AS
-SELECT URN,
-       TotalPupils,
-       TotalExpenditure,
-       TotalTeachingSupportStaffCosts,
-       RevenueReserve,
-       PeriodCoveredByReturn,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsFinancialSummaryDefaultPerUnit
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT f.URN,
+       f.TotalPupils,
+       f.TotalExpenditure / d.Pupils               AS TotalExpenditure,
+       f.TotalTeachingSupportStaffCosts / d.Pupils AS TotalTeachingSupportStaffCosts,
+       f.RevenueReserve / d.Pupils                 AS RevenueReserve,
+       f.PeriodCoveredByReturn,
+       f.FinanceType,
+       f.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM dbo.Financial f
+LEFT JOIN dbo.School s ON f.URN = s.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.TotalPupils > 0.0 THEN f.TotalPupils END AS Pupils) d
+WHERE f.RunType = N'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
     GO
 
 DROP VIEW IF EXISTS VW_SchoolsFinancialSummaryDefaultCurrentPercentExpenditure
     GO
 
 CREATE VIEW VW_SchoolsFinancialSummaryDefaultCurrentPercentExpenditure AS
-SELECT URN,
-       TotalPupils,
-       TotalExpenditure,
-       TotalTeachingSupportStaffCosts,
-       RevenueReserve,
-       PeriodCoveredByReturn,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsFinancialSummaryDefaultPercentExpenditure
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT f.URN,
+       f.TotalPupils,
+       (f.TotalExpenditure / d.Exp) * 100               AS TotalExpenditure,
+       (f.TotalTeachingSupportStaffCosts / d.Exp) * 100 AS TotalTeachingSupportStaffCosts,
+       (f.RevenueReserve / d.Exp) * 100                 AS RevenueReserve,
+       f.PeriodCoveredByReturn,
+       f.FinanceType,
+       f.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM dbo.Financial f
+LEFT JOIN dbo.School s ON f.URN = s.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.TotalExpenditure > 0.0 THEN f.TotalExpenditure END AS Exp) d
+WHERE f.RunType = N'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
     GO
 
 DROP VIEW IF EXISTS VW_SchoolsFinancialSummaryDefaultCurrentPercentIncome
     GO
 
 CREATE VIEW VW_SchoolsFinancialSummaryDefaultCurrentPercentIncome AS
-SELECT URN,
-       TotalPupils,
-       TotalExpenditure,
-       TotalTeachingSupportStaffCosts,
-       RevenueReserve,
-       PeriodCoveredByReturn,
-       FinanceType,
-       OverallPhase,
-       SchoolName,
-       LACode,
-       TrustCompanyNumber,
-       NurseryProvision,
-       SpecialClassProvision,
-       SixthFormProvision
-FROM VW_SchoolsFinancialSummaryDefaultPercentIncome
-WHERE RunId = (SELECT Value FROM Parameters WHERE Name = 'CurrentYear')
+SELECT f.URN,
+       f.TotalPupils,
+       (f.TotalExpenditure / d.Inc) * 100               AS TotalExpenditure,
+       (f.TotalTeachingSupportStaffCosts / d.Inc) * 100 AS TotalTeachingSupportStaffCosts,
+       (f.RevenueReserve / d.Inc) * 100                 AS RevenueReserve,
+       f.PeriodCoveredByReturn,
+       f.FinanceType,
+       f.OverallPhase,
+       s.SchoolName,
+       s.LACode,
+       s.TrustCompanyNumber,
+       s.NurseryProvision,
+       s.SpecialClassProvision,
+       s.SixthFormProvision
+FROM dbo.Financial f
+LEFT JOIN dbo.School s ON f.URN = s.URN
+INNER JOIN dbo.Parameters p ON p.Name = N'CurrentYear' AND f.RunId = p.Value
+CROSS APPLY (SELECT CASE WHEN f.TotalIncome > 0.0 THEN f.TotalIncome END AS Inc) d
+WHERE f.RunType = N'default'
+  AND (s.FederationLeadURN = s.URN OR s.FederationLeadURN IS NULL)
     GO
