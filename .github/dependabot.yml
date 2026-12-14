@@ -248,9 +248,12 @@ updates:
     commit-message:
       prefix: "chore: "
     # Mar 2026 govuk-frontend see AB#305693
+    # Dec 2026 @vitest/eslint-plugin 1.6.28+ requires typescript >=6.0.0 peer see AB#333918
     ignore:
       - dependency-name: "govuk-frontend"
         versions: [">=6.0.0"]
+      - dependency-name: "@vitest/eslint-plugin"
+        versions: [">=1.6.28"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:
@@ -307,11 +310,14 @@ updates:
     commit-message:
       prefix: "chore: "
     # Jun 2026 Microsoft.ApplicationInsights.AspNetCore see AB#316989
+    # Dec 2026 Deque.AxeCore.Playwright 4.14.0 enables label-content-name-mismatch; hold until govuk-frontend upgrade see AB#334183
     ignore:
       - dependency-name: "Microsoft.ApplicationInsights.AspNetCore"
         versions: [">=3.0.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "Deque.AxeCore.Playwright"
+        versions: [">=4.14.0"]
     groups:
       patch-updates:
         update-types:
@@ -344,6 +350,17 @@ updates:
         versions: [">=7.0.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Dec 2026 OpenTelemetry SDK 3.x / API 1.10+ breaking peer boundary - See AB#333918
+      - dependency-name: "@opentelemetry/api"
+        versions: [">=1.10.0"]
+      - dependency-name: "@opentelemetry/auto-instrumentations-node"
+        versions: [">=0.82.0"]
+      - dependency-name: "@opentelemetry/sdk-node"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/winston-transport"
+        versions: [">=0.35.0"]
+      - dependency-name: "@azure/monitor-opentelemetry-exporter"
+        versions: [">=1.0.0-beta.48"]
     groups:
       patch-updates:
         update-types:
