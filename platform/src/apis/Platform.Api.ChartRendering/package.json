@@ -55,7 +55,12 @@
   },
   "overrides": {
     "protobufjs": "^7.5.5",
-    "js-yaml": "^4.1.2"
+    "js-yaml": "^4.1.2",
+    "jest": {
+      "minimatch": ">=11.0.8",
+      "glob": ">=14.0.6"
+    },
+    "@opentelemetry/instrumentation-http": ">=0.222.0"
   },
   "main": "dist/src/{index.js,functions/**/route.js}",
   "type": "module",
