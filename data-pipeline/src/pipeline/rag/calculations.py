@@ -233,8 +233,7 @@ def process_single_urn(
                 )
     except Exception as e:
         logger.exception(f"Unexpected error processing school {school_urn}: {e}")
-        # An empty generator is implicitly returned on exception
-        return
+        raise
 
 
 def calculate_rag(
@@ -308,4 +307,4 @@ def run_user_defined_rag_pipeline(
                 logger.exception(
                     f"Error in user-defined RAG for {target_urn}, category {category_name}: {e}"
                 )
-                continue
+                raise

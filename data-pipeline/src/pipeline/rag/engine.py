@@ -46,7 +46,7 @@ def run_rag_for_urn_worker(school_urn: str) -> list:
 
     except Exception as e:
         logger.error(f"Error processing URN {school_urn} in worker {os.getpid()}: {e}")
-        return []
+        raise
 
 
 def _run_rag_computation_engine(
@@ -78,7 +78,7 @@ def _run_rag_computation_engine(
             all_results = list(rag_generator)
         except Exception as e:
             logger.error(f"Failed to calculate RAG for target URN {target_urn}: {e}")
-            return empty_rag_df
+            raise
     else:
         # --- Parallelised ---
         logger.info("Processing all schools in parallel.")
@@ -104,7 +104,7 @@ def _run_rag_computation_engine(
 
             all_results = list(itertools.chain.from_iterable(results_list_of_lists))
         except Exception as e:
-            logger.error("Parallel RAG calculation failed: {e}", exc_info=True)
-            return empty_rag_df
+            logger.error(f"Parallel RAG calculation failed: {e}", exc_info=True)
+            raise
 
     return pd.DataFrame(all_results).set_index("URN") if all_results else empty_rag_df
