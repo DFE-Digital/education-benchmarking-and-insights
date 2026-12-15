@@ -16,6 +16,8 @@ This archive contains test execution records, checklists, and sign-offs for hist
 
 | Release | Date / Version | Test Plan Link |
 |---|---|---|
+| Release 00040 | 2026.12.0 | [View Plan](/reference/quality-and-assurance/release-test-plans/00040-release-test-plan/) |
+| Release 00039 | 2026.11.1 | [View Plan](/reference/quality-and-assurance/release-test-plans/00039-release-test-plan/) |
 | Release 00038 | 2026.10.1 | [View Plan](/reference/quality-and-assurance/release-test-plans/00038-release-test-plan/) |
 | Release 00037 | 2026.09.3 | [View Plan](/reference/quality-and-assurance/release-test-plans/00037-release-test-plan/) |
 | Release 00036 | 2026.09.1 | [View Plan](/reference/quality-and-assurance/release-test-plans/00036-release-test-plan/) |
