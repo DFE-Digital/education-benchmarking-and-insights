@@ -133,7 +133,6 @@ public class SchoolCensusController(
         var routeValues = new RouteValueDictionary
         {
             { nameof(urn), urn },
-            { nameof(viewAs), viewAs }
         };
 
         if (displayAttainment8)
@@ -145,6 +144,8 @@ public class SchoolCensusController(
         {
             routeValues.Add(nameof(bandingsAs), bandingsAs);
         }
+
+        routeValues.Add(nameof(viewAs), viewAs);
 
         AddResultsAsRouteValues(routeValues, resultsAs);
 

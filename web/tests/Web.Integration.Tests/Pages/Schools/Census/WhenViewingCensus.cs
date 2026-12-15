@@ -253,12 +253,12 @@ public class WhenViewingCensus(SchoolBenchmarkingWebAppClient client)
     }
 
     [Theory]
-    [InlineData(EstablishmentTypes.Academies, 0, true, true, "?viewAs=0&bandingsAs=0")]
-    [InlineData(EstablishmentTypes.Maintained, 0, true, true, "?viewAs=0&bandingsAs=0")]
-    [InlineData(EstablishmentTypes.Academies, 1, true, true, "?viewAs=0&bandingsAs=1")]
-    [InlineData(EstablishmentTypes.Maintained, 1, true, true, "?viewAs=0&bandingsAs=1")]
-    [InlineData(EstablishmentTypes.Maintained, 0, true, false, "?viewAs=0&bandingsAs=0")]
-    [InlineData(EstablishmentTypes.Maintained, 1, false, true, "?viewAs=0&bandingsAs=1")]
+    [InlineData(EstablishmentTypes.Academies, 0, true, true, "?bandingsAs=0&viewAs=0")]
+    [InlineData(EstablishmentTypes.Maintained, 0, true, true, "?bandingsAs=0&viewAs=0")]
+    [InlineData(EstablishmentTypes.Academies, 1, true, true, "?bandingsAs=1&viewAs=0")]
+    [InlineData(EstablishmentTypes.Maintained, 1, true, true, "?bandingsAs=1&viewAs=0")]
+    [InlineData(EstablishmentTypes.Maintained, 0, true, false, "?bandingsAs=0&viewAs=0")]
+    [InlineData(EstablishmentTypes.Maintained, 1, false, true, "?bandingsAs=1&viewAs=0")]
     [InlineData(EstablishmentTypes.Maintained, null, true, true, "?viewAs=0")]
     public async Task CanSubmitOptionsForBandingsAs(
         string financeType,
@@ -297,10 +297,10 @@ public class WhenViewingCensus(SchoolBenchmarkingWebAppClient client)
     }
 
     [Theory]
-    [InlineData(1, 0, true, true, "?viewAs=1&bandingsAs=0")]
-    [InlineData(1, 0, true, false, "?viewAs=1&bandingsAs=0")]
-    [InlineData(1, 1, true, true, "?viewAs=1&bandingsAs=1")]
-    [InlineData(1, 1, false, true, "?viewAs=1&bandingsAs=1")]
+    [InlineData(1, 0, true, true, "?bandingsAs=0&viewAs=1")]
+    [InlineData(1, 0, true, false, "?bandingsAs=0&viewAs=1")]
+    [InlineData(1, 1, true, true, "?bandingsAs=1&viewAs=1")]
+    [InlineData(1, 1, false, true, "?bandingsAs=1&viewAs=1")]
     public async Task CanDisplayProgressBandingsInTable(
         int viewAs,
         int bandingsAs,
@@ -367,7 +367,7 @@ public class WhenViewingCensus(SchoolBenchmarkingWebAppClient client)
 
         DocumentAssert.AssertPageUrl(
             page,
-            $"{Paths.SchoolCensus(school.URN)}?viewAs=0&displayAttainment8=True".ToAbsolute());
+            $"{Paths.SchoolCensus(school.URN)}?displayAttainment8=True&viewAs=0".ToAbsolute());
 
         AssertAttainment8CheckboxForm(page, isChecked: true);
     }
