@@ -213,27 +213,23 @@ def process_single_urn(
     if target_school.get("Partial Years Present", False):
         return
 
-    try:
-        pupil_urns = comparators.get("Pupil", [])
-        building_urns = comparators.get("Building", [])
+    pupil_urns = comparators.get("Pupil", [])
+    building_urns = comparators.get("Building", [])
 
-        for category_name, rag_settings in rag_category_settings.items():
-            set_urns = pupil_urns if rag_settings["type"] == "Pupil" else building_urns
+    for category_name, rag_settings in rag_category_settings.items():
+        set_urns = pupil_urns if rag_settings["type"] == "Pupil" else building_urns
 
-            if set_urns is not None and len(set_urns) > 0:
-                comparator_set = processed_data[processed_data.index.isin(set_urns)]
-                # Yield from the generator to pass results up
-                yield from compute_category_rag_statistics(
-                    school_urn,
-                    category_name,
-                    rag_settings,
-                    target_school,
-                    comparator_set,
-                    column_cache,
-                )
-    except Exception as e:
-        logger.exception(f"Unexpected error processing school {school_urn}: {e}")
-        raise
+        if set_urns is not None and len(set_urns) > 0:
+            comparator_set = processed_data[processed_data.index.isin(set_urns)]
+            # Yield from the generator to pass results up
+            yield from compute_category_rag_statistics(
+                school_urn,
+                category_name,
+                rag_settings,
+                target_school,
+                comparator_set,
+                column_cache,
+            )
 
 
 def calculate_rag(
@@ -294,17 +290,11 @@ def run_user_defined_rag_pipeline(
     with warnings.catch_warnings(), np.errstate(invalid="ignore"):
         warnings.simplefilter("ignore", category=RuntimeWarning)
         for category_name, rag_settings in rag_category_settings.items():
-            try:
-                yield from compute_category_rag_statistics(
-                    target_urn,
-                    category_name,
-                    rag_settings,
-                    target_school,
-                    comparator_set,
-                    column_cache,
-                )
-            except Exception as e:
-                logger.exception(
-                    f"Error in user-defined RAG for {target_urn}, category {category_name}: {e}"
-                )
-                raise
+            yield from compute_category_rag_statistics(
+                target_urn,
+                category_name,
+                rag_settings,
+                target_school,
+                comparator_set,
+                column_cache,
+            )

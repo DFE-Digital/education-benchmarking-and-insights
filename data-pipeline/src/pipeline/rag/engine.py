@@ -30,23 +30,18 @@ def run_rag_for_urn_worker(school_urn: str) -> list:
     """
     The task for a single worker: wraps the core single-URN processing logic.
     """
-    try:
-        processed_data = _WORKER_GLOBALS["processed_data"]
-        column_cache = _WORKER_GLOBALS["column_cache"]
-        comparator_map = _WORKER_GLOBALS["comparator_map"]
+    processed_data = _WORKER_GLOBALS["processed_data"]
+    column_cache = _WORKER_GLOBALS["column_cache"]
+    comparator_map = _WORKER_GLOBALS["comparator_map"]
 
-        target_school = processed_data.loc[school_urn]
-        # Get comparators specific to this URN from the map
-        comparators = comparator_map.get(school_urn, {})
+    target_school = processed_data.loc[school_urn]
+    # Get comparators specific to this URN from the map
+    comparators = comparator_map.get(school_urn, {})
 
-        results_generator = process_single_urn(
-            school_urn, target_school, processed_data, comparators, column_cache
-        )
-        return list(results_generator)
-
-    except Exception as e:
-        logger.error(f"Error processing URN {school_urn} in worker {os.getpid()}: {e}")
-        raise
+    results_generator = process_single_urn(
+        school_urn, target_school, processed_data, comparators, column_cache
+    )
+    return list(results_generator)
 
 
 def _run_rag_computation_engine(
@@ -69,16 +64,12 @@ def _run_rag_computation_engine(
             return empty_rag_df
 
         logger.info(f"Processing single target URN {target_urn} serially.")
-        try:
-            target_school = processed_data.loc[target_urn]
-            comparators = comparator_map.get(target_urn, {})
-            rag_generator = process_single_urn(
-                target_urn, target_school, processed_data, comparators, column_cache
-            )
-            all_results = list(rag_generator)
-        except Exception as e:
-            logger.error(f"Failed to calculate RAG for target URN {target_urn}: {e}")
-            raise
+        target_school = processed_data.loc[target_urn]
+        comparators = comparator_map.get(target_urn, {})
+        rag_generator = process_single_urn(
+            target_urn, target_school, processed_data, comparators, column_cache
+        )
+        all_results = list(rag_generator)
     else:
         # --- Parallelised ---
         logger.info("Processing all schools in parallel.")
@@ -88,23 +79,17 @@ def _run_rag_computation_engine(
             logger.warning("No schools to process.")
             return empty_rag_df
 
-        try:
-            num_processes = os.cpu_count() or 2
-            logger.info(f"Utilizing {num_processes} worker processes.")
-            pool_init_args = (processed_data, comparator_map)
+        num_processes = os.cpu_count() or 2
+        logger.info(f"Utilizing {num_processes} worker processes.")
+        pool_init_args = (processed_data, comparator_map)
 
-            with Pool(
-                processes=num_processes,
-                initializer=init_worker,
-                initargs=pool_init_args,
-            ) as pool:
-                results_list_of_lists = pool.map(
-                    run_rag_for_urn_worker, schools_to_process
-                )
+        with Pool(
+            processes=num_processes,
+            initializer=init_worker,
+            initargs=pool_init_args,
+        ) as pool:
+            results_list_of_lists = pool.map(run_rag_for_urn_worker, schools_to_process)
 
-            all_results = list(itertools.chain.from_iterable(results_list_of_lists))
-        except Exception as e:
-            logger.error(f"Parallel RAG calculation failed: {e}", exc_info=True)
-            raise
+        all_results = list(itertools.chain.from_iterable(results_list_of_lists))
 
     return pd.DataFrame(all_results).set_index("URN") if all_results else empty_rag_df
