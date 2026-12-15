@@ -168,7 +168,7 @@ public class SchoolFinancialBenchmarkingInsightsSummarySteps(PageDriver driver)
     public async Task ThenIAmDirectedToSchoolCensusPageForTheSchoolWithUrn(string urn)
     {
         Assert.NotNull(_censusPage);
-        await _censusPage.IsDisplayed();
+        await _censusPage.VerifyPageLoadedByHeading();
     }
 
     [Then("the '(.*)' warning message should be displayed")]

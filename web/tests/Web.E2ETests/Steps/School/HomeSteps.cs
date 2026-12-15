@@ -111,7 +111,7 @@ public class HomeSteps(PageDriver driver)
     public async Task ThenTheBenchmarkCensusPageIsDisplayed()
     {
         Assert.NotNull(_benchmarkCensusPage);
-        await _benchmarkCensusPage.IsDisplayed();
+        await _benchmarkCensusPage.VerifyPageLoadedByHeading();
     }
 
     [When("I click on Financial Benchmarking Insights Summary")]
