@@ -23,14 +23,14 @@ variable "configuration" {
       TrustItSpendBreakdown             = optional(bool, true)
       FbisForTrust                      = optional(bool, true)
       LocalAuthorityHomepageV2          = optional(bool, true)
-      KS4ProgressBanding                = optional(bool, true)
-      KS4ProgressBandingSchoolHome      = optional(bool, true)
+      KS4ProgressBanding                = optional(bool, false)
+      KS4ProgressBandingSchoolHome      = optional(bool, false)
       SeniorLeadership                  = optional(bool, true)
       HighNeedsBenchmarking             = optional(bool, true)
       SchoolComparisonFilter            = optional(bool, true)
       LocalAuthorityRiskIndicators      = optional(bool, true)
-      Attainment8                       = optional(bool, false)
-      SchoolCensusSsrCharts             = optional(bool, false)
+      Attainment8                       = optional(bool, true)
+      SchoolCensusSsrCharts             = optional(bool, true)
     })
     CacheOptions = object({
       ReturnYears = object({
@@ -60,11 +60,7 @@ variable "configuration" {
       front_door_waf_policy_sku_name = "Standard_AzureFrontDoor"
       waf_mode                       = "Detection"
       features = {
-        News                         = true,
-        KS4ProgressBanding           = false,
-        KS4ProgressBandingSchoolHome = false,
-        Attainment8                  = true,
-        SchoolCensusSsrCharts        = true
+        News = true
       },
       CacheOptions = {
         ReturnYears = {
@@ -93,11 +89,7 @@ variable "configuration" {
       front_door_waf_policy_sku_name = "Standard_AzureFrontDoor"
       waf_mode                       = "Detection"
       features = {
-        News                         = true,
-        KS4ProgressBanding           = false,
-        KS4ProgressBandingSchoolHome = false,
-        Attainment8                  = true,
-        SchoolCensusSsrCharts        = true
+        News = true
       },
       CacheOptions = {
         ReturnYears = {
@@ -123,11 +115,7 @@ variable "configuration" {
       front_door_waf_policy_sku_name = "Standard_AzureFrontDoor"
       waf_mode                       = "Prevention"
       features = {
-        News                         = true,
-        KS4ProgressBanding           = false,
-        KS4ProgressBandingSchoolHome = false,
-        Attainment8                  = true,
-        SchoolCensusSsrCharts        = true
+        News = true
       },
       CacheOptions = {
         ReturnYears = {
@@ -156,11 +144,7 @@ variable "configuration" {
       front_door_waf_policy_sku_name = "Standard_AzureFrontDoor"
       waf_mode                       = "Detection"
       features = {
-        News                         = true,
-        KS4ProgressBanding           = false,
-        KS4ProgressBandingSchoolHome = false,
-        Attainment8                  = true,
-        SchoolCensusSsrCharts        = true
+        News = true
       },
       CacheOptions = {
         ReturnYears = {
