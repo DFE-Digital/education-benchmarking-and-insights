@@ -77,7 +77,7 @@ public class BenchmarkItSpendSteps(PageDriver driver)
     public async Task ThenIAmNavigatedToSelectedSchoolHomePage()
     {
         Assert.NotNull(_schoolHomePage);
-        await _schoolHomePage.IsDisplayedBasicCheck();
+        await _schoolHomePage.VerifyPageLoadedByHeading();
     }
 
     [Then("the tooltip for '(.*)' is correctly displayed")]

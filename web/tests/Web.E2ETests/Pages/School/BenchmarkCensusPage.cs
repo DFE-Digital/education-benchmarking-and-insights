@@ -127,6 +127,11 @@ public class BenchmarkCensusPage(IPage page)
             "There is not enough information available to create a set of similar schools.");
     }
 
+    public async Task VerifyPageLoadedByHeading()
+    {
+        await PageH1Heading.ShouldBeVisible();
+    }
+
     public async Task ClickSaveAsImage(CensusChartNames chartName)
     {
         var chartToDownload = chartName switch

@@ -124,7 +124,7 @@ public class HomePage(IPage page)
         }
     }
 
-    public async Task IsDisplayedBasicCheck()
+    public async Task VerifyPageLoadedByHeading()
     {
         await PageH1Heading.ShouldBeVisible();
     }
