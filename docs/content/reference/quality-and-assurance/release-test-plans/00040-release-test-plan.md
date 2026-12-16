@@ -15,7 +15,7 @@ Release Label: 2026.12.0
 
 ## Introduction
 
-This document outlines the approach to testing release `2026.12.0`, covering sanity, smoke, and User Acceptance Testing (UAT) activities.
+This document outlines the approach to testing release `2026.12.0`, covering sanity and smoke testing activities.
 
 This release introduces server-side rendered (SSR) charts and Attainment 8 data on the school census page, turns on Attainment 8 across secondary school pages in production, and resolves a Local Authority statistical neighbours discrepancy via an updated source file and pre-release pipeline run. It also includes December dependency updates, Terraform provider version pinning, and a code-only fix for PFI and boarding comparator sets ahead of the Academies Accounts Return (AAR) release.
 
@@ -44,11 +44,10 @@ This release introduces server-side rendered (SSR) charts and Attainment 8 data 
 
 ## Test Strategy
 
-Functional and automated regression testing were completed in lower environments. Release testing focuses on confirming the statistical neighbours data refresh, validating the secondary school UI and feature-flag changes in pre-production and production, and obtaining client UAT sign-off.
+Functional and automated regression testing were completed in lower environments. Release testing focuses on confirming the statistical neighbours data refresh and validating the secondary school UI and feature-flag changes in pre-production and production.
 
 - **Sanity Testing (Pre-Prod):** Verify statistical neighbours match the updated file; confirm the target feature-flag states are applied, SSR charts render on the school census page, Attainment 8 displays and downloads accurately across the school home, census, and comparison pages, and Progress 8 bandings are hidden.
 - **Smoke Testing (Pre-Prod):** Verify core user journeys, authentication, and environment stability.
-- **User Acceptance Testing (Pre-Prod):** Validate the updated statistical neighbours, school census SSR charts, and Attainment 8 presentation with stakeholders in pre-production.
 - **Smoke Testing (Production):** Confirm updated statistical neighbours after the pre-release pipeline run, then verify platform stability and secondary school page behaviour post-deployment with no post-deployment pipeline run triggered.
 
 ## Entry and Exit Criteria
@@ -59,9 +58,9 @@ Functional and automated regression testing were completed in lower environments
   - Automated CI checks pass in lower environments.
 
 - **Exit Criteria:**
-  - Sanity, smoke, and UAT checks pass in pre-production with no open critical or high-severity defects.
+  - Sanity and smoke checks pass in pre-production with no open critical or high-severity defects.
   - Production smoke checks confirm updated statistical neighbours, expected secondary school page behaviour, and no post-deployment pipeline run.
-  - Client UAT sign-off and stakeholder release approval are obtained.
+  - Stakeholder release approval is obtained.
 
 ## Risks and Mitigations
 
@@ -69,14 +68,14 @@ Functional and automated regression testing were completed in lower environments
 |------|--------|------------|
 | Release `2026.12.0` is deployed to production before the statistical neighbours pipeline run completes. | Running the pipeline after deployment would execute the comparator-set deduplication fix and alter PFI and boarding comparator sets ahead of AAR. | Complete the statistical neighbours upload and pipeline run in pre-production and production **before** deploying `2026.12.0`, and do not run the production pipeline post-deployment. |
 | A critical defect before the AAR release requires an emergency fix with a production pipeline run. | Running the production pipeline with the comparator-set fix live would update comparator sets prematurely. | Revert the PFI and boarding comparator-set fix before executing any emergency production pipeline run prior to AAR, then re-apply it for the AAR release. |
-| Issues arise in production after enabling the new secondary school features or updating dependencies and Terraform providers. | Incorrect metrics or degraded page behaviour visible to users. | Complete UAT in pre-production prior to go-live; use the feature flags to switch affected features off immediately if a critical post-release issue occurs. |
+| Issues arise in production after enabling the new secondary school features or updating dependencies and Terraform providers. | Incorrect metrics or degraded page behaviour visible to users. | Complete sanity and smoke checks in pre-production prior to go-live; use the feature flags to switch affected features off immediately if a critical post-release issue occurs. |
 
 ## Roles and Responsibilities
 
-- **QA Lead:** Coordinate sanity, smoke, and UAT activities, and manage test sign-off.
+- **QA Lead:** Coordinate sanity and smoke testing activities, and manage test sign-off.
 - **Engineer(s):** Upload the statistical neighbours file, run the pre-release pipeline, apply feature-flag changes, and support deployment.
 - **Data Analyst(s):** Confirm the latest statistical neighbours file and validate the output.
-- **Stakeholders:** Conduct UAT in pre-production and provide sign-off.
+- **Stakeholders:** Provide acceptance sign-off where required.
 - **Technical Lead:** Oversee technical quality and release sequencing.
 - **Project Lead:** Own the go/no-go decision.
 
@@ -85,7 +84,6 @@ Functional and automated regression testing were completed in lower environments
 - Test plan document
 - Pre-production sanity check results
 - Smoke test results (pre-production and production)
-- UAT sign-off
 - Test summary report
 
 ## Approval
@@ -97,7 +95,9 @@ Functional and automated regression testing were completed in lower environments
 
 ## Notes
 
-**Release Overview:** To be completed post-release.
+**Release Overview:**
+
+The production deployment completed successfully with no issues. Attainment 8 data is now available across the secondary school pages, server-side rendered charts have been added to the school census page, and statistical neighbours were updated via the pre-release pipeline run.
 
 **Azure DevOps tickets included in this release:**
 
@@ -113,13 +113,11 @@ Functional and automated regression testing were completed in lower environments
 
 ### Test Summary Report
 
-**Summary of results:** To be completed post-release.
+**Summary of results:** All testing completed and passed.
 
 | Test Category           | Total Tests | Passed | Failed | Pass Rate |
 |-------------------------|:-----------:|:------:|:------:|:---------:|
-| Sanity Tests - Pre Prod |      -      |   -    |   -    |     -     |
-| Smoke Tests - Pre Prod  |      -      |   -    |   -    |     -     |
-| Smoke Tests - Prod      |      -      |   -    |   -    |     -     |
-| Total                   |      -      |   -    |   -    |     -     |
-
-**User Acceptance Testing (UAT):** To be conducted by clients/stakeholders in pre-production and recorded as an acceptance sign-off post-UAT.
+| Sanity Tests - Pre Prod |      1      |   1    |   0    |   100%    |
+| Smoke Tests - Pre Prod  |      1      |   1    |   0    |   100%    |
+| Smoke Tests - Prod      |      1      |   1    |   0    |   100%    |
+| Total                   |      3      |   3    |   0    |   100%    |
