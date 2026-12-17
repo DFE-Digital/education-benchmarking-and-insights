@@ -94,7 +94,7 @@ def run_comparator_sets_pipeline(
 
         except Exception as e:
             logger.error(f"Failed to process {school_type}. Error: {e}", exc_info=True)
-            continue
+            raise
 
     # 5. Combine results and insert into the database
     if all_comparator_results:
