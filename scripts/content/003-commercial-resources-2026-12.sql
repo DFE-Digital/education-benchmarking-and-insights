@@ -1,12 +1,6 @@
 /*
- * December 2026 Commercial Resources refresh - Option 4
- * Source: Review of frameworks - 13.11.26.xlsx (column H); query_data.csv for alert failures.
- * ValidFrom/ValidTo are not explicitly changed.
- *
- * Option 4: Option 1 plus update all 86 redirects not covered by the review.
- * Adds 8, updates 4 reviewed URLs and 86 additional redirect URLs, removes 6 expired frameworks.
- * Options 2 (delete 404) and 3 (replace 404) are included below as commented alternatives.
- * Awaiting: SME approval of redirect destinations and decision on Student transport DPS 404.
+ * December 2026 Commercial Resources refresh
+ * See AB#331344
  */
 
 BEGIN TRANSACTION;
@@ -54,8 +48,7 @@ WHERE [Title] IN (
     N'Temporary and semi-permanent buildings'
 );
 
--- Additional redirects not addressed in Resource 2 (86).
--- Guarded by both Title and the originally observed URL.
+-- Additional redirects not addressed Review of frameworks - 13.11.26 (86).
 UPDATE [dbo].[CommercialResources]
 SET [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/hr-people-professional-services/apprenticeships-and-associated-training'
 WHERE [Title] = N'Apprenticeships and associated training'
@@ -486,16 +479,10 @@ SET [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/bu
 WHERE [Title] = N'Wheelie bin containers and kerbside recycling containers'
   AND [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/facilities-management-estates/wheelie-bin-containers-and-kerbside-recycling-containers';
 
--- Alternative A: delete the outstanding 404 (Option 2). Disabled.
--- DELETE FROM [dbo].[CommercialResources]
--- WHERE [Title] = N'Student transport DPS'
---   AND [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/transport/transport';
-
--- Alternative B: replace the outstanding 404 (Option 3). Disabled.
--- TODO (SME): Confirm the replacement URL for Student transport DPS.
--- UPDATE [dbo].[CommercialResources]
--- SET [Url] = N'<TODO_APPROVED_REPLACEMENT_URL>'
--- WHERE [Title] = N'Student transport DPS'
---   AND [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/transport/transport';
+-- replace the outstanding 404 not addressed Review of frameworks - 13.11.26
+UPDATE [dbo].[CommercialResources]
+SET [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/transport/transport-dynamic-purchasing-system'
+WHERE [Title] = N'Student transport DPS'
+  AND [Url] = N'https://get-help-buying-for-schools.education.gov.uk/categories/transport/transport';
 
 COMMIT TRANSACTION;
