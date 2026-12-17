@@ -1,0 +1,15 @@
+.govuk-input-autocomplete {
+  width: 100%;
+  box-sizing: border-box;
+
+  @include govuk-media-query($from: tablet) {
+    width: 586px;
+  }
+}
+
+.suggester-wrapper {
+  > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}

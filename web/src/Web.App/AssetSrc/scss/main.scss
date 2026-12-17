@@ -5,6 +5,7 @@
 @import "headlines";
 @import "link-list";
 @import "filter";
+@import "suggester";
 
 .app-signin {
   float: right;
@@ -869,14 +870,6 @@ table#current-comparators-la {
       padding-bottom: govuk-spacing(1);
       border-top: 1px solid $govuk-border-colour;
     }
-  }
-}
-
-.govuk-input-autocomplete {
-  width: 411px;
-
-  @include govuk-media-query($from: tablet) {
-    width: 586px;
   }
 }
 

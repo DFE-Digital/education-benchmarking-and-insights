@@ -25,7 +25,7 @@
                     @ViewData.ModelState[nameof(ISearchTermViewModel.Term)]?.Errors.Select(e => e.ErrorMessage).FirstOrDefault()
                 </p>
             }
-            <div class="govuk-input__wrapper">
+            <div class="govuk-input__wrapper suggester-wrapper">
                 <input class="govuk-input" id="@nameof(ISearchTermViewModel.Term)"
                        name="@nameof(ISearchTermViewModel.Term)"
                        type="text" spellcheck="false"
