@@ -1,0 +1,34 @@
+[tool.poetry]
+name = "fbit-data-regression"
+version = "0.1.0"
+description = "Lightweight, ad hoc data regression testing for the FBIT data pipeline. Compares a baseline database against a modified database and reports unexpected differences."
+authors = ["Department for Education (DfE)"]
+license = "MIT"
+readme = "README.md"
+packages = [{ include = "regression", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pandas = "^2.2.2"
+pyodbc = "^5.1.0"
+sqlalchemy = "^2.0.30"
+python-dotenv = "^1.0.1"
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.4.2"
+isort = "^5.13.2"
+
+[tool.poetry.scripts]
+regression = "regression.cli:main"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.isort]
+line_length = 88
+profile = "black"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry-core"

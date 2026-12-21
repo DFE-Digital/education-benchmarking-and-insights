@@ -1,0 +1,9 @@
+# Never commit real credentials or generated reports
+.env
+reports/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+dist/

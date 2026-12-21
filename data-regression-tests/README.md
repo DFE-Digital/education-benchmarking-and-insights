@@ -1,0 +1,120 @@
+# Data Regression Testing Suite
+
+A lightweight, ad hoc tool for a Data QA Engineer to check that a data pipeline change has not altered the data at the database level. It compares a baseline database (data from the existing pipeline) against a modified database (data from the improved pipeline) and reports any unexpected differences, while letting you exclude changes that are expected.
+
+It is run locally, on demand. You pick two named environments (for example test and pre-prod), run one command, and read the result. Reports are written locally and are not committed. The suite lives in the repository so that anyone on the team can run it.
+
+## How it works
+
+- Comparison is order independent: rows are matched by key, so row order never matters.
+- The key is taken from the table's primary key automatically, or from a `--key` override, or, when there is no key, whole rows are compared as a set.
+- Only the tables you choose are compared, and any columns you exclude are dropped before comparison, so expected differences do not cause failures.
+- A `RunId` filter lets you compare only the rows for a given run (for example 2026), for tables that have a `RunId` column.
+
+## Prerequisites
+
+- Python 3.11 or later.
+- Poetry.
+- Microsoft ODBC Driver 17 or 18 for SQL Server, installed locally.
+
+## Install
+
+```bash
+cd data-regression-tests
+poetry install
+```
+
+## Configure the database connections
+
+Connections are read from a local `.env` file, which is gitignored and must never be committed. Copy the example and fill it in:
+
+```bash
+cp .env.example .env
+```
+
+Define one entry per environment, named `CONN_<NAME>`. The `<NAME>` part, lower cased, is what you pass to `--baseline` and `--modified`:
+
+```
+CONN_TEST=DRIVER={ODBC Driver 18 for SQL Server};Server=tcp:<host>,1433;Database=<db>;UID=<user>;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes
+CONN_PREPROD=DRIVER={ODBC Driver 18 for SQL Server};Server=tcp:<host>,1433;Database=<db>;UID=<user>;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes
+```
+
+## Run
+
+There is no configuration file. Everything is a command line flag.
+
+```bash
+# all tables, auto detected keys, prompts you to pick two environments
+poetry run regression
+
+# all tables: test vs pre-prod
+poetry run regression --baseline test --modified preprod
+
+# only the rows for RunId 2026 (for tables that have a RunId column)
+poetry run regression --baseline test --modified preprod --runid 2026
+
+# only specific tables
+poetry run regression --baseline test --modified preprod --tables Financial,NonFinancial
+
+# all tables except some
+poetry run regression --baseline test --modified preprod --exclude-tables sysdiagrams,__RefactorLog
+
+# all tables, ignore audit columns everywhere, and one column on one table only
+poetry run regression --baseline test --modified preprod \
+  --ignore-columns LoadTimestamp,BatchId \
+  --ignore-columns Financial.ProviderName
+```
+
+## Options
+
+- `--baseline <env>` and `--modified <env>`: the two named environments to compare. If omitted, you are shown the available environments and prompted to choose.
+- Table selection (choose at most one; the default is all tables):
+  - no option: compare all base tables.
+  - `--tables A,B,C`: compare only these tables.
+  - `--exclude-tables X,Y`: compare all tables except these.
+- `--runid 2026` (or `--runid 2026,2025`): compare only rows with these `RunId` values, for tables that have a `RunId` column. Tables without a `RunId` column are compared in full.
+- Column exclusion, repeatable:
+  - `--ignore-columns colA,colB`: exclude these columns from every table.
+  - `--ignore-columns Table.colA`: exclude that column from that table only.
+- `--key Table:col1,col2`: override a table's key (rarely needed; the primary key is used automatically).
+- `--filter Table:"<predicate>"`: an extra row filter applied identically to both databases.
+- `--tolerance <n>`: absolute numeric tolerance (default 0).
+- `--report-dir <dir>`: where diff CSVs are written (default `reports`).
+
+## Interpreting the results
+
+The console prints one row per table: `base` and `mod` row counts, `missing` (rows in baseline but not modified), `extra` (rows in modified but not baseline), `mism` (mismatched cells on matched rows), and a note.
+
+- PASS: no unexpected differences.
+- FAIL: at least one of missing rows, extra rows, mismatched cells, or a column present on only one side.
+- ERROR: the table could not be compared (for example it is missing from one database, or the primary key differs between the two databases). The reason is shown in the note.
+
+For every table that is not PASS, a CSV is written under `reports/run-<timestamp>/<table>.csv` with columns `diff_type, key, column, baseline, modified`. Diff types are `MISSING_ROW`, `EXTRA_ROW`, `VALUE`, `SCHEMA_COLUMN`, and `ERROR`. The process exits with a non zero code if any table is not PASS, so it can gate a script if needed.
+
+## Worked example
+
+Validate that a pipeline change left the 2026 data unchanged, except for an audit column and one intentionally changed column:
+
+```bash
+poetry run regression \
+  --baseline test --modified preprod \
+  --runid 2026 \
+  --ignore-columns LoadTimestamp,BatchId \
+  --ignore-columns Financial.ProviderName
+```
+
+Read the summary: every table should be PASS. Any FAIL points to a CSV under `reports/` listing the exact rows and columns that differ, so you can decide whether the difference is expected (and should be excluded with `--ignore-columns`) or a real regression.
+
+## Repeating a comparison
+
+Because every option is a flag, save a recurring comparison as a shell alias or add a target to the `Makefile`. This is easier to share and review than a configuration file.
+
+## Troubleshooting
+
+- "Data source name not found": the `DRIVER={...}` name does not match an installed ODBC driver. List installed drivers with `python -c "import pyodbc; print(pyodbc.drivers())"` and use the exact name (17 or 18).
+- Azure SQL: ensure your client IP is allowed through the server firewall, and keep `Encrypt=yes`.
+- Slow runs on large tables: narrow the scope with `--runid`, `--tables`, or `--filter`.
+
+## Notes
+
+This suite is a testing tool and intentionally has no automated tests of its own. Connection strings come only from `.env` and are never printed. There is no continuous integration: it is run ad hoc on a local machine.
