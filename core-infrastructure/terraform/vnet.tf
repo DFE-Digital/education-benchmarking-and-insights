@@ -103,10 +103,14 @@ resource "azurerm_mssql_virtual_network_rule" "platform-subnet-sql-access" {
   name      = "platform-subnet-sql-access-rule"
   server_id = azurerm_mssql_server.sql-server.id
   subnet_id = azurerm_subnet.platform-subnet.id
+
+  depends_on = [azurerm_subnet_network_security_group_association.platform-subnet-nsg-association]
 }
 
 resource "azurerm_mssql_virtual_network_rule" "orchestrator-subnet-sql-access" {
   name      = "orchestrator-subnet-sql-access-rule"
   server_id = azurerm_mssql_server.sql-server.id
   subnet_id = azurerm_subnet.orchestrator-subnet.id
+
+  depends_on = [azurerm_subnet_network_security_group_association.orchestrator-subnet-nsg-association]
 }
