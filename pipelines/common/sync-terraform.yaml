@@ -45,11 +45,11 @@ steps:
         exit 1
       fi
       echo "##vso[task.setvariable variable=agent-ip]$AGENT_IP"
-    condition: and(succeeded(), eq('${{ parameters.module }}', 'core'), ne(variables['SkipSync'], 'true'))
+    condition: and(succeeded(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')), ne(variables['SkipSync'], 'true'))
     displayName: 'Get pipeline runner IP'
 
   - task: AzureCLI@2
-    condition: and(succeeded(), eq('${{ parameters.module }}', 'core'), ne(variables['SkipSync'], 'true'))
+    condition: and(succeeded(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')), ne(variables['SkipSync'], 'true'))
     displayName: 'Set firewall rule for SQL server network access'
     inputs:
       azureSubscription: ${{ parameters.subscription }}
@@ -128,7 +128,7 @@ steps:
       backendAzureRmResourceGroupLocation: ${{ parameters.location }}
 
   - task: AzureCLI@2
-    condition: and(always(), eq('${{ parameters.module }}', 'core'), eq(variables['SqlFirewallRuleCreated'], 'true'))
+    condition: and(always(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')), eq(variables['SqlFirewallRuleCreated'], 'true'))
     displayName: 'Remove firewall rule for SQL server network access'
     inputs:
       azureSubscription: ${{ parameters.subscription }}
