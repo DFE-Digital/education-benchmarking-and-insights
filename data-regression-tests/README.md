@@ -2,7 +2,7 @@
 
 A lightweight, ad hoc tool for a Data QA Engineer to check that a data pipeline change has not altered the data at the database level. It compares a baseline database (data from the existing pipeline) against a modified database (data from the improved pipeline) and reports any unexpected differences, while letting you exclude changes that are expected.
 
-It is run locally, on demand. You pick two named environments (for example test and pre-prod), run one command, and read the result. Reports are written locally and are not committed. The suite lives in the repository so that anyone on the team can run it.
+It is run locally, on demand. In the examples below, `preprod` is the baseline and `test` is the modified environment. Reports are written locally and are not committed. The suite lives in the repository so that anyone on the team can run it.
 
 ## How it works
 
@@ -34,10 +34,12 @@ cp .env.example .env
 
 Define one entry per environment, named `CONN_<NAME>`. The `<NAME>` part, lower cased, is what you pass to `--baseline` and `--modified`:
 
+```dotenv
+CONN_TEST=DRIVER={ODBC Driver 17 for SQL Server};Server=tcp:<test-host>.database.windows.net,1433;Database=<db>;UID=<user>;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes;Connection Timeout=60;
+CONN_PREPROD=DRIVER={ODBC Driver 17 for SQL Server};Server=tcp:<preprod-host>.database.windows.net,1433;Database=<db>;UID=<user>;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes;Connection Timeout=60;
 ```
-CONN_TEST=DRIVER={ODBC Driver 18 for SQL Server};Server=tcp:<host>,1433;Database=<db>;UID=<user>;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes
-CONN_PREPROD=DRIVER={ODBC Driver 18 for SQL Server};Server=tcp:<host>,1433;Database=<db>;UID=<user>;PWD=<password>;Encrypt=yes;TrustServerCertificate=yes
-```
+
+Use the exact driver name reported by `pyodbc.drivers()`. Each value must start with a `DRIVER={...}` field, followed by a separate `Server=...` field. Do not put the server address inside `DRIVER`, and do not wrap the entire value in quotes. Replace every placeholder with the correct value for your environment. Keep real credentials only in the gitignored `.env` file.
 
 ## Run
 
@@ -47,20 +49,20 @@ There is no configuration file. Everything is a command line flag.
 # all tables, auto detected keys, prompts you to pick two environments
 poetry run regression
 
-# all tables: test vs pre-prod
-poetry run regression --baseline test --modified preprod
+# all tables: preprod baseline vs test modified
+poetry run regression --baseline preprod --modified test
 
 # only the rows for RunId 2026 (for tables that have a RunId column)
-poetry run regression --baseline test --modified preprod --runid 2026
+poetry run regression --baseline preprod --modified test --runid 2026
 
 # only specific tables
-poetry run regression --baseline test --modified preprod --tables Financial,NonFinancial
+poetry run regression --baseline preprod --modified test --tables Financial,NonFinancial
 
 # all tables except some
-poetry run regression --baseline test --modified preprod --exclude-tables sysdiagrams,__RefactorLog
+poetry run regression --baseline preprod --modified test --exclude-tables sysdiagrams,__RefactorLog
 
 # all tables, ignore audit columns everywhere, and one column on one table only
-poetry run regression --baseline test --modified preprod \
+poetry run regression --baseline preprod --modified test \
   --ignore-columns LoadTimestamp,BatchId \
   --ignore-columns Financial.ProviderName
 ```
@@ -93,11 +95,11 @@ For every table that is not PASS, a CSV is written under `reports/run-<timestamp
 
 ## Worked example
 
-Validate that a pipeline change left the 2026 data unchanged, except for an audit column and one intentionally changed column:
+Compare the 2026 data in the test environment against the preprod baseline, excluding an audit column and one intentionally changed column:
 
 ```bash
 poetry run regression \
-  --baseline test --modified preprod \
+  --baseline preprod --modified test \
   --runid 2026 \
   --ignore-columns LoadTimestamp,BatchId \
   --ignore-columns Financial.ProviderName
@@ -114,7 +116,3 @@ Because every option is a flag, save a recurring comparison as a shell alias or 
 - "Data source name not found": the `DRIVER={...}` name does not match an installed ODBC driver. List installed drivers with `python -c "import pyodbc; print(pyodbc.drivers())"` and use the exact name (17 or 18).
 - Azure SQL: ensure your client IP is allowed through the server firewall, and keep `Encrypt=yes`.
 - Slow runs on large tables: narrow the scope with `--runid`, `--tables`, or `--filter`.
-
-## Notes
-
-This suite is a testing tool and intentionally has no automated tests of its own. Connection strings come only from `.env` and are never printed. There is no continuous integration: it is run ad hoc on a local machine.

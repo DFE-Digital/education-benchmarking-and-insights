@@ -60,7 +60,9 @@ def _where_clause(opts: Options, columns_lower: set[str], table: TableName) -> s
     return (" WHERE " + " AND ".join(parts)) if parts else ""
 
 
-def _fetch(engine: Engine, table: TableName, select_cols: list[str], where: str) -> pd.DataFrame:
+def _fetch(
+    engine: Engine, table: TableName, select_cols: list[str], where: str
+) -> pd.DataFrame:
     col_sql = ", ".join(f"[{c}]" for c in select_cols)
     sql = f"SELECT {col_sql} FROM {table.qualified}{where}"
     with engine.connect() as conn:
@@ -74,7 +76,11 @@ def _normalise(df: pd.DataFrame, tolerance: float) -> pd.DataFrame:
         series = out[col]
         if pd.api.types.is_float_dtype(series) or pd.api.types.is_integer_dtype(series):
             if tolerance and tolerance > 0:
-                decimals = max(0, -int(math.floor(math.log10(tolerance)))) if tolerance < 1 else 0
+                decimals = (
+                    max(0, -int(math.floor(math.log10(tolerance))))
+                    if tolerance < 1
+                    else 0
+                )
                 out[col] = series.round(decimals)
         elif series.dtype == object:
             out[col] = series.map(lambda v: v.strip() if isinstance(v, str) else v)
@@ -92,7 +98,9 @@ def _tuple_repr(cols: list[str], values) -> str:
 
 def _cell_diff_mask(baseline, modified, tolerance: float):
     both_null = baseline.isna() & modified.isna()
-    if pd.api.types.is_numeric_dtype(baseline) and pd.api.types.is_numeric_dtype(modified):
+    if pd.api.types.is_numeric_dtype(baseline) and pd.api.types.is_numeric_dtype(
+        modified
+    ):
         numeric_diff = (baseline - modified).abs() > (tolerance or 0)
         one_null = baseline.isna() ^ modified.isna()
         return (numeric_diff | one_null) & ~both_null
@@ -101,7 +109,9 @@ def _cell_diff_mask(baseline, modified, tolerance: float):
     return base.ne(mod) & ~both_null
 
 
-def _compare_keyed(base_df, mod_df, key_cols, value_cols, opts, res: TableResult) -> None:
+def _compare_keyed(
+    base_df, mod_df, key_cols, value_cols, opts, res: TableResult
+) -> None:
     merged = base_df.merge(
         mod_df, on=key_cols, how="outer", suffixes=("__base", "__mod"), indicator=True
     )
@@ -113,17 +123,29 @@ def _compare_keyed(base_df, mod_df, key_cols, value_cols, opts, res: TableResult
 
     for _, row in missing.head(opts.max_sample_diffs).iterrows():
         res.samples.append(
-            {"diff_type": "MISSING_ROW", "key": _key_repr(row, key_cols),
-             "column": "", "baseline": "present", "modified": "absent"}
+            {
+                "diff_type": "MISSING_ROW",
+                "key": _key_repr(row, key_cols),
+                "column": "",
+                "baseline": "present",
+                "modified": "absent",
+            }
         )
     for _, row in extra.head(opts.max_sample_diffs).iterrows():
         res.samples.append(
-            {"diff_type": "EXTRA_ROW", "key": _key_repr(row, key_cols),
-             "column": "", "baseline": "absent", "modified": "present"}
+            {
+                "diff_type": "EXTRA_ROW",
+                "key": _key_repr(row, key_cols),
+                "column": "",
+                "baseline": "absent",
+                "modified": "present",
+            }
         )
 
     for col in value_cols:
-        mask = _cell_diff_mask(both[col + "__base"], both[col + "__mod"], opts.tolerance)
+        mask = _cell_diff_mask(
+            both[col + "__base"], both[col + "__mod"], opts.tolerance
+        )
         count = int(mask.sum())
         if not count:
             continue
@@ -131,15 +153,24 @@ def _compare_keyed(base_df, mod_df, key_cols, value_cols, opts, res: TableResult
         room = max(0, opts.max_sample_diffs - len(res.samples))
         for _, row in both[mask].head(room).iterrows():
             res.samples.append(
-                {"diff_type": "VALUE", "key": _key_repr(row, key_cols), "column": col,
-                 "baseline": row[col + "__base"], "modified": row[col + "__mod"]}
+                {
+                    "diff_type": "VALUE",
+                    "key": _key_repr(row, key_cols),
+                    "column": col,
+                    "baseline": row[col + "__base"],
+                    "modified": row[col + "__mod"],
+                }
             )
 
 
 def _compare_keyless(base_df, mod_df, opts, res: TableResult) -> None:
     cols = list(base_df.columns)
-    base_counts = Counter(_normalise(base_df, opts.tolerance).itertuples(index=False, name=None))
-    mod_counts = Counter(_normalise(mod_df, opts.tolerance).itertuples(index=False, name=None))
+    base_counts = Counter(
+        _normalise(base_df, opts.tolerance).itertuples(index=False, name=None)
+    )
+    mod_counts = Counter(
+        _normalise(mod_df, opts.tolerance).itertuples(index=False, name=None)
+    )
     missing = base_counts - mod_counts
     extra = mod_counts - base_counts
     res.missing_rows = sum(missing.values())
@@ -147,17 +178,29 @@ def _compare_keyless(base_df, mod_df, opts, res: TableResult) -> None:
 
     for values in list(missing)[: opts.max_sample_diffs]:
         res.samples.append(
-            {"diff_type": "MISSING_ROW", "key": _tuple_repr(cols, values),
-             "column": "", "baseline": "present", "modified": "absent"}
+            {
+                "diff_type": "MISSING_ROW",
+                "key": _tuple_repr(cols, values),
+                "column": "",
+                "baseline": "present",
+                "modified": "absent",
+            }
         )
     for values in list(extra)[: opts.max_sample_diffs]:
         res.samples.append(
-            {"diff_type": "EXTRA_ROW", "key": _tuple_repr(cols, values),
-             "column": "", "baseline": "absent", "modified": "present"}
+            {
+                "diff_type": "EXTRA_ROW",
+                "key": _tuple_repr(cols, values),
+                "column": "",
+                "baseline": "absent",
+                "modified": "present",
+            }
         )
 
 
-def compare_table(base_engine: Engine, mod_engine: Engine, raw_table: str, opts: Options) -> TableResult:
+def compare_table(
+    base_engine: Engine, mod_engine: Engine, raw_table: str, opts: Options
+) -> TableResult:
     table = TableName.parse(raw_table)
     res = TableResult(table=str(table))
     notes: list[str] = []
@@ -166,7 +209,10 @@ def compare_table(base_engine: Engine, mod_engine: Engine, raw_table: str, opts:
         base_cols = get_columns(base_engine, table)
         mod_cols = get_columns(mod_engine, table)
     except Exception as exc:  # noqa: BLE001 - surfaced as an ERROR result
-        res.status, res.error = "ERROR", f"column introspection failed: {exc}"
+        res.status, res.error = (
+            "ERROR",
+            f"column introspection failed ({type(exc).__name__})",
+        )
         return res
     if not base_cols:
         res.status, res.error = "ERROR", "table not found in baseline"
@@ -214,21 +260,24 @@ def compare_table(base_engine: Engine, mod_engine: Engine, raw_table: str, opts:
         base_df = _fetch(base_engine, table, select_cols, where)
         mod_df = _fetch(mod_engine, table, select_cols, where)
     except Exception as exc:  # noqa: BLE001
-        res.status, res.error = "ERROR", f"query failed: {exc}"
+        res.status, res.error = "ERROR", f"query failed ({type(exc).__name__})"
         return res
 
     res.baseline_rows, res.modified_rows = len(base_df), len(mod_df)
 
     # duplicate keys would make an outer join over count, so fall back to keyless
     if key_cols and (
-        base_df.duplicated(subset=key_cols).any() or mod_df.duplicated(subset=key_cols).any()
+        base_df.duplicated(subset=key_cols).any()
+        or mod_df.duplicated(subset=key_cols).any()
     ):
         notes.append("duplicate keys, used keyless comparison")
         key_cols = []
 
     res.key = key_cols
     if key_cols:
-        value_cols = [base_map[c] for c in compare_lower if c not in {k.lower() for k in key_cols}]
+        value_cols = [
+            base_map[c] for c in compare_lower if c not in {k.lower() for k in key_cols}
+        ]
         _compare_keyed(base_df, mod_df, key_cols, value_cols, opts, res)
     else:
         notes.append("keyless comparison (no key)")
@@ -238,6 +287,11 @@ def compare_table(base_engine: Engine, mod_engine: Engine, raw_table: str, opts:
         notes.append("columns on one side only: " + ", ".join(res.schema_only_columns))
 
     res.note = "; ".join(notes)
-    if res.missing_rows or res.extra_rows or res.mismatched_cells or res.schema_only_columns:
+    if (
+        res.missing_rows
+        or res.extra_rows
+        or res.mismatched_cells
+        or res.schema_only_columns
+    ):
         res.status = "FAIL"
     return res
