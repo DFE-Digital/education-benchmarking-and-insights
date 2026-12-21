@@ -6,59 +6,20 @@ parameters:
   cipEnvironment: ''
   buildNumber: ''
   supportAlertEmail: ''
-  dependsOn: []
 
 jobs:
-  - template: ../core-infrastructure/sync.yaml
-    parameters:
-      dependsOn: ${{ parameters.dependsOn }}
-      subscription: ${{ parameters.subscription }}
-      environmentPrefix: ${{ parameters.environmentPrefix }}
-      environment: ${{ parameters.environment }}
-      pipelineEnvironment: ${{ parameters.pipelineEnvironment }}
-      cipEnvironment: ${{ parameters.cipEnvironment }}
-      disablePurgeProtection: 'false'
-      supportAlertEmail: ${{ parameters.supportAlertEmail }}
-
-  - template: ../data-pipeline/sync.yaml
-    parameters:
-      dependsOn: [ CoreSync ]
-      subscription: ${{ parameters.subscription }}
-      environmentPrefix: ${{ parameters.environmentPrefix }}
-      environment: ${{ parameters.environment }}
-      pipelineEnvironment: ${{ parameters.pipelineEnvironment }}
-      cipEnvironment: ${{ parameters.cipEnvironment }}
-
-  - template: ../platform/sync.yaml
-    parameters:
-      dependsOn: [ DataPipelineSync ]
-      subscription: ${{ parameters.subscription }}
-      environmentPrefix: ${{ parameters.environmentPrefix }}
-      environment: ${{ parameters.environment }}
-      pipelineEnvironment: ${{ parameters.pipelineEnvironment }}
-      cipEnvironment: ${{ parameters.cipEnvironment }}
-
-  - template: ../web/sync.yaml
-    parameters:
-      dependsOn: [ PlatformSync ]
-      subscription: ${{ parameters.subscription }}
-      environmentPrefix: ${{ parameters.environmentPrefix }}
-      environment: ${{ parameters.environment }}
-      pipelineEnvironment: ${{ parameters.pipelineEnvironment }}
-      cipEnvironment: ${{ parameters.cipEnvironment }}
-
-  - template: ../support-analytics/sync.yaml
-    parameters:
-      dependsOn: [ WebSync ]
-      subscription: ${{ parameters.subscription }}
-      environmentPrefix: ${{ parameters.environmentPrefix }}
-      environment: ${{ parameters.environment }}
-      pipelineEnvironment: ${{ parameters.pipelineEnvironment }}
-      cipEnvironment: ${{ parameters.cipEnvironment }}
+  - job: DestroyManualValidation
+    displayName: 'Validate destruction of all resources'
+    pool: server
+    steps:
+      - task: ManualValidation@0
+        displayName: 'Validation'
+        inputs:
+          instructions: 'Approve this step to destroy all resources in ${{ parameters.environmentPrefix }}'
 
   - template: ../support-analytics/destroy.yaml
     parameters:
-      dependsOn: [ SupportAnalyticsSync ]
+      dependsOn: [ DestroyManualValidation ]
       subscription: ${{ parameters.subscription }}
       environmentPrefix: ${{ parameters.environmentPrefix }}
       environment: ${{ parameters.environment }}
