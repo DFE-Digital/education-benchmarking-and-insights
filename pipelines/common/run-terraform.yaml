@@ -47,7 +47,8 @@ steps:
         deleted_server_count=$(az sql server deleted-server list \
           --location "$location" \
           --query "[?name=='$server'] | length(@)" \
-          --output tsv)
+          --output tsv \
+          --only-show-errors)
         if [[ "$deleted_server_count" != "0" && "$deleted_server_count" != "1" ]]; then
           echo "Unexpected soft-deleted SQL server count for $server: $deleted_server_count" >&2
           exit 1
@@ -61,7 +62,7 @@ steps:
             --name "$resource_group" \
             --query "tags.$cleanup_tag" \
             --output tsv)
-          if [[ "$cleanup_marker" == "None" ]]; then
+          if [[ -z "$cleanup_marker" || "$cleanup_marker" == "None" ]]; then
             cleanup_marker=''
           elif [[ "$cleanup_marker" != "created" && "$cleanup_marker" != "existing" ]]; then
             echo "Unexpected cleanup marker on SQL resource group: $cleanup_marker" >&2
