@@ -98,9 +98,15 @@ def _tuple_repr(cols: list[str], values) -> str:
 
 def _cell_diff_mask(baseline, modified, tolerance: float):
     both_null = baseline.isna() & modified.isna()
-    if pd.api.types.is_numeric_dtype(baseline) and pd.api.types.is_numeric_dtype(
-        modified
-    ):
+    # bool counts as numeric in pandas, but subtracting booleans raises in numpy,
+    # so treat boolean (SQL bit) columns as exact-match, not numeric-with-tolerance.
+    numeric = (
+        pd.api.types.is_numeric_dtype(baseline)
+        and pd.api.types.is_numeric_dtype(modified)
+        and not pd.api.types.is_bool_dtype(baseline)
+        and not pd.api.types.is_bool_dtype(modified)
+    )
+    if numeric:
         numeric_diff = (baseline - modified).abs() > (tolerance or 0)
         one_null = baseline.isna() ^ modified.isna()
         return (numeric_diff | one_null) & ~both_null
