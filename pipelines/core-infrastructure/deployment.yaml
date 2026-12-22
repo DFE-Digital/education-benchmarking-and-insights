@@ -66,13 +66,28 @@ jobs:
                 scriptType: 'bash'
                 scriptLocation: 'inlineScript'
                 inlineScript: |
+                  set -e
+                  echo "##vso[task.setvariable variable=CoreDeploymentSqlFirewallRuleCreated]false"
+                  resource_group="$(core-sql-server-resource-group)"
+                  server="$(core-sql-server-name)"
+
+                  group_exists=$(az group exists --name "$resource_group")
+                  if [[ "$group_exists" == "false" ]]; then
+                    echo "SQL resource group does not exist; skipping firewall setup"
+                    exit 0
+                  elif [[ "$group_exists" != "true" ]]; then
+                    echo "Unexpected response checking SQL resource group: $group_exists" >&2
+                    exit 1
+                  fi
+
                   echo "Adding firewall rule for pipeline runner IP"
                   az sql server firewall-rule create \
-                    --resource-group $(core-sql-server-resource-group) \
-                    --server $(core-sql-server-name) \
+                    --resource-group "$resource_group" \
+                    --server "$server" \
                     --name pipeline-runner-ip \
-                    --start-ip-address $(agent-ip) \
-                    --end-ip-address $(agent-ip)
+                    --start-ip-address "$(agent-ip)" \
+                    --end-ip-address "$(agent-ip)"
+                  echo "##vso[task.setvariable variable=CoreDeploymentSqlFirewallRuleCreated]true"
 
             - task: AzureCLI@1
               displayName: 'Run core database migrations'
@@ -90,7 +105,7 @@ jobs:
 
             - task: AzureCLI@2
               displayName: 'Remove firewall rule for SQL server network access'
-              condition: always()
+              condition: and(always(), eq(variables['CoreDeploymentSqlFirewallRuleCreated'], 'true'))
               inputs:
                 azureSubscription: ${{ parameters.subscription }}
                 scriptType: 'bash'
