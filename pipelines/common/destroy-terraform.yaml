@@ -25,16 +25,6 @@ steps:
         echo "##vso[task.setvariable variable=supportAlertEmail]${{ parameters.supportAlertEmail }}"
         echo "##vso[task.setvariable variable=imageName]${{ parameters.imageName }}"
 
-  - bash: |
-      AGENT_IP=$(curl --fail --silent https://ifconfig.me)
-      if [[ ! "$AGENT_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-        echo "Failed to determine the pipeline runner public IP" >&2
-        exit 1
-      fi
-      echo "##vso[task.setvariable variable=agent-ip]$AGENT_IP"
-    condition: and(succeeded(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')))
-    displayName: 'Get pipeline runner IP'
-
   - task: AzureCLI@2
     condition: and(succeeded(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')))
     displayName: 'Set firewall rule for SQL server network access'
@@ -44,13 +34,55 @@ steps:
       scriptLocation: 'inlineScript'
       inlineScript: |
         set -e
+        resource_group=${{ parameters.environmentPrefix }}-ebis-core
+        server=${{ parameters.environmentPrefix }}-sql
+        database=data
+
+        group_exists=$(az group exists --name "$resource_group")
+        if [[ "$group_exists" == "false" ]]; then
+          echo "SQL resource group does not exist; skipping firewall setup"
+          exit 0
+        elif [[ "$group_exists" != "true" ]]; then
+          echo "Unexpected response checking SQL resource group: $group_exists" >&2
+          exit 1
+        fi
+
+        server_count=$(az sql server list \
+          --resource-group "$resource_group" \
+          --query "[?name=='$server'] | length(@)" \
+          --output tsv)
+        if [[ "$server_count" == "0" ]]; then
+          echo "SQL server does not exist; skipping firewall setup"
+          exit 0
+        elif [[ "$server_count" != "1" ]]; then
+          echo "Unexpected SQL server count: $server_count" >&2
+          exit 1
+        fi
+
+        database_count=$(az sql db list \
+          --resource-group "$resource_group" \
+          --server "$server" \
+          --query "[?name=='$database'] | length(@)" \
+          --output tsv)
+        if [[ "$database_count" == "0" ]]; then
+          echo "SQL database does not exist; skipping firewall setup"
+          exit 0
+        elif [[ "$database_count" != "1" ]]; then
+          echo "Unexpected SQL database count: $database_count" >&2
+          exit 1
+        fi
+
+        AGENT_IP=$(curl --fail --silent https://ifconfig.me)
+        if [[ ! "$AGENT_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "Failed to determine the pipeline runner public IP" >&2
+          exit 1
+        fi
         az sql server firewall-rule create \
-          --resource-group ${{ parameters.environmentPrefix }}-ebis-core \
-          --server ${{ parameters.environmentPrefix }}-sql \
+          --resource-group "$resource_group" \
+          --server "$server" \
           --name pipeline-runner-ip \
-          --start-ip-address "$(agent-ip)" \
-          --end-ip-address "$(agent-ip)"
-        echo "##vso[task.setvariable variable=SqlFirewallRuleCreated]true"
+          --start-ip-address "$AGENT_IP" \
+          --end-ip-address "$AGENT_IP"
 
   - task: qetza.replacetokens.replacetokens-task.replacetokens@6
     displayName: 'Replace tokens in terraform file'
@@ -99,7 +131,7 @@ steps:
       backendAzureRmResourceGroupLocation: ${{ parameters.location }}
 
   - task: AzureCLI@2
-    condition: and(always(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')), eq(variables['SqlFirewallRuleCreated'], 'true'))
+    condition: and(always(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')))
     displayName: 'Remove firewall rule for SQL server network access'
     inputs:
       azureSubscription: ${{ parameters.subscription }}
@@ -109,9 +141,14 @@ steps:
         set -e
         resource_group=${{ parameters.environmentPrefix }}-ebis-core
         server=${{ parameters.environmentPrefix }}-sql
-        if [[ "$(az group exists --name "$resource_group")" != "true" ]]; then
-          echo "SQL resource group no longer exists; firewall rule was removed with it"
+
+        group_exists=$(az group exists --name "$resource_group")
+        if [[ "$group_exists" == "false" ]]; then
+          echo "SQL resource group no longer exists; skipping firewall cleanup"
           exit 0
+        elif [[ "$group_exists" != "true" ]]; then
+          echo "Unexpected response checking SQL resource group: $group_exists" >&2
+          exit 1
         fi
 
         server_count=$(az sql server list \
@@ -119,8 +156,24 @@ steps:
           --query "[?name=='$server'] | length(@)" \
           --output tsv)
         if [[ "$server_count" == "0" ]]; then
-          echo "SQL server no longer exists; firewall rule was removed with it"
+          echo "SQL server no longer exists; skipping firewall cleanup"
           exit 0
+        elif [[ "$server_count" != "1" ]]; then
+          echo "Unexpected SQL server count: $server_count" >&2
+          exit 1
+        fi
+
+        rule_count=$(az sql server firewall-rule list \
+          --resource-group "$resource_group" \
+          --server "$server" \
+          --query "[?name=='pipeline-runner-ip'] | length(@)" \
+          --output tsv)
+        if [[ "$rule_count" == "0" ]]; then
+          echo "Pipeline runner firewall rule does not exist; skipping cleanup"
+          exit 0
+        elif [[ "$rule_count" != "1" ]]; then
+          echo "Unexpected pipeline runner firewall rule count: $rule_count" >&2
+          exit 1
         fi
 
         az sql server firewall-rule delete \
