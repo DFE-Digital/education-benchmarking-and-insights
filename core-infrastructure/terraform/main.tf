@@ -20,4 +20,8 @@ resource "azurerm_resource_group" "resource-group" {
   name     = "${var.environment-prefix}-ebis-core"
   location = var.location
   tags     = local.common-tags
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
