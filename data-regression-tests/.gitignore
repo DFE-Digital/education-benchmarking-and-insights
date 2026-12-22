@@ -1,6 +1,7 @@
-# Never commit real credentials or generated reports
+# Never commit real credentials, generated reports, or local snapshots
 .env
 reports/
+.snapshots/
 
 # Python
 __pycache__/

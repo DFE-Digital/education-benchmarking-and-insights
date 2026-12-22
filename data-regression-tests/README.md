@@ -107,6 +107,27 @@ poetry run regression \
 
 Read the summary: every table should be PASS. Any FAIL points to a CSV under `reports/` listing the exact rows and columns that differ, so you can decide whether the difference is expected (and should be excluded with `--ignore-columns`) or a real regression.
 
+## Before and after a single pipeline run (snapshot mode)
+
+Use this to confirm that a pipeline run changed only what you expect, on one environment. Before the run you capture a snapshot of the tables in scope; after the run you compare the current data against that snapshot.
+
+```bash
+# before the pipeline run: snapshot the RunId 2026 rows of specific tables on test
+poetry run regression capture --env test --tables Financial,NonFinancial --runid 2026 \
+  --ignore-columns LoadTimestamp,BatchId
+
+# ... run the pipeline ...
+
+# after the pipeline run: compare the current data against that snapshot
+poetry run regression compare --env test
+```
+
+- `capture` saves one typed copy per table, plus a `meta.json` recording the scope, under `.snapshots/<env>__<label>/` (gitignored). It records exactly which tables, RunId, columns, and key were captured, so `compare` re-reads the identical scope.
+- `compare` reads the current data and diffs it against the snapshot: `base` is the pre-run snapshot and `mod` is the current post-run data. So `missing` means rows the pipeline removed, `extra` means rows it added, and `mism` means changed values.
+- Scope flags on `capture` are the same as the two-env compare: `--tables` / `--exclude-tables`, `--runid`, `--ignore-columns` (global or `Table.col`), `--key`, `--filter`. Comparison sensitivity (`--tolerance`) is set on `compare`.
+- Run independent before/after sessions side by side with `--label <name>` (default `default`).
+- Snapshots are local working files and are never committed.
+
 ## Repeating a comparison
 
 Because every option is a flag, save a recurring comparison as a shell alias or add a target to the `Makefile`. This is easier to share and review than a configuration file.
