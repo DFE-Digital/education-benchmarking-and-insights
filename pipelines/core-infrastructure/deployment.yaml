@@ -4,7 +4,6 @@ parameters:
   environment: 'feature'
   cipEnvironment: ''
   disablePurgeProtection: ''
-  permanentlyRemoveSoftDeletedSqlServer: false
   supportAlertEmail: ''
   dependsOn: []
   workspaceDir: '$(Pipeline.Workspace)'
@@ -37,7 +36,6 @@ jobs:
                 environment: ${{ parameters.environment }}
                 cipEnvironment: ${{ parameters.cipEnvironment }}
                 disablePurgeProtection: ${{ parameters.disablePurgeProtection }}
-                permanentlyRemoveSoftDeletedSqlServer: ${{ parameters.permanentlyRemoveSoftDeletedSqlServer }}
                 supportAlertEmail: ${{ parameters.supportAlertEmail }}
                 module: 'core'
 

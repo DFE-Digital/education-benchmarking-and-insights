@@ -15,7 +15,6 @@ parameters:
   redirectWebProvision: ''
   shutterWebProvision: ''
   shutterWebEnabled: ''
-  permanentlyRemoveSoftDeletedSqlServer: false
 
 steps:
   - task: ExtractFiles@1
@@ -25,8 +24,8 @@ steps:
       destinationFolder: '${{ parameters.workspaceDir }}/tf'
 
   - task: AzureCLI@2
-    displayName: 'Permanently remove opted-in soft-deleted SQL server'
-    condition: and(succeeded(), eq('${{ parameters.module }}', 'core'), eq(${{ parameters.permanentlyRemoveSoftDeletedSqlServer }}, true))
+    displayName: 'Report soft-deleted SQL server age'
+    condition: and(succeeded(), eq('${{ parameters.module }}', 'core'))
     inputs:
       azureSubscription: ${{ parameters.subscription }}
       scriptType: 'bash'
@@ -34,118 +33,58 @@ steps:
       inlineScript: |
         set -euo pipefail
         server=${{ parameters.environmentPrefix }}-sql
-        resource_group=${{ parameters.environmentPrefix }}-ebis-core
         location=${{ parameters.location }}
-        cleanup_tag=TerraformSoftDeletedSqlCleanup
 
-        azure_cli_version=$(az version --query '"azure-cli"' --output tsv)
-        if [[ "$(printf '%s\n' '2.84.0' "$azure_cli_version" | sort -V | head -n 1)" != "2.84.0" ]]; then
-          echo "Azure CLI 2.84.0 or later is required to recover and permanently remove a deleted SQL server" >&2
-          exit 1
-        fi
-
-        deleted_server_count=$(az sql server deleted-server list \
+        if ! deleted_server=$(az sql server deleted-server list \
           --location "$location" \
-          --query "[?name=='$server'] | length(@)" \
-          --output tsv \
-          --only-show-errors)
-        if [[ "$deleted_server_count" != "0" && "$deleted_server_count" != "1" ]]; then
-          echo "Unexpected soft-deleted SQL server count for $server: $deleted_server_count" >&2
-          exit 1
+          --query "[?name=='$server'] | [0]" \
+          --output json \
+          --only-show-errors); then
+          echo "##vso[task.logissue type=warning]Unable to check whether SQL server $server is soft-deleted; continuing without its age"
+          exit 0
         fi
-
-        resource_group_exists=$(az group exists --name "$resource_group")
-        active_server_count=0
-        cleanup_marker=''
-        if [[ "$resource_group_exists" == "true" ]]; then
-          cleanup_marker=$(az group show \
-            --name "$resource_group" \
-            --query "tags.$cleanup_tag" \
-            --output tsv)
-          if [[ -z "$cleanup_marker" || "$cleanup_marker" == "None" ]]; then
-            cleanup_marker=''
-          elif [[ "$cleanup_marker" != "created" && "$cleanup_marker" != "existing" ]]; then
-            echo "Unexpected cleanup marker on SQL resource group: $cleanup_marker" >&2
-            exit 1
-          fi
-          active_server_count=$(az sql server list \
-            --resource-group "$resource_group" \
-            --query "[?name=='$server'] | length(@)" \
-            --output tsv)
-        elif [[ "$resource_group_exists" != "false" ]]; then
-          echo "Unexpected response checking SQL resource group: $resource_group_exists" >&2
-          exit 1
-        fi
-
-        if [[ "$deleted_server_count" == "0" && "$active_server_count" == "0" ]]; then
-          if [[ "$cleanup_marker" == "created" ]]; then
-            resource_count=$(az resource list --resource-group "$resource_group" --query "length(@)" --output tsv)
-            if [[ "$resource_count" != "0" ]]; then
-              echo "SQL resource group created for cleanup contains unexpected resources; refusing to delete it" >&2
-              exit 1
-            fi
-            az group delete --name "$resource_group" --yes
-          elif [[ "$cleanup_marker" == "existing" ]]; then
-            az group update --name "$resource_group" --remove "tags.$cleanup_tag" --output none
-          fi
-          echo "No soft-deleted SQL server named $server found in $location; nothing to remove"
+        if [[ "$deleted_server" == "null" ]]; then
+          echo "No soft-deleted SQL server named $server found in $location"
           exit 0
         fi
 
-        if [[ "$deleted_server_count" == "1" && "$active_server_count" == "0" ]]; then
-          if [[ -z "$cleanup_marker" ]]; then
-            if [[ "$resource_group_exists" == "false" ]]; then
-              cleanup_marker=created
-              az group create \
-                --name "$resource_group" \
-                --location "$location" \
-                --tags "$cleanup_tag=$cleanup_marker" \
-                --output none
-            else
-              cleanup_marker=existing
-              az group update \
-                --name "$resource_group" \
-                --set "tags.$cleanup_tag=$cleanup_marker" \
-                --output none
-            fi
-          fi
-          az sql server restore \
-            --name "$server" \
-            --resource-group "$resource_group" \
-            --location "$location" \
-            --output none
-        elif [[ "$deleted_server_count" == "0" && "$active_server_count" == "1" && -n "$cleanup_marker" ]]; then
-          echo "Resuming cleanup of the previously restored SQL server $server"
-        else
-          echo "SQL server state is inconsistent; refusing to continue cleanup" >&2
-          exit 1
+        if ! deleted_at=$(python3 -c '
+        import json
+        import sys
+
+        server = json.load(sys.stdin)
+        properties = server.get("properties") or {}
+        print(
+            properties.get("deletionDate")
+            or properties.get("deletedDate")
+            or server.get("deletionDate")
+            or server.get("deletedDate")
+            or ""
+        )
+        ' <<< "$deleted_server"); then
+          echo "##vso[task.logissue type=warning]Unable to parse deletion details for SQL server $server; continuing without its age"
+          exit 0
+        fi
+        if [[ -z "$deleted_at" || "$deleted_at" == "null" ]]; then
+          echo "Found soft-deleted SQL server $server, but Azure did not return a deletion timestamp; unable to calculate its age"
+          exit 0
         fi
 
-        echo "Permanently removing soft-deleted SQL server $server and its recoverable data"
-        az sql server update \
-          --name "$server" \
-          --resource-group "$resource_group" \
-          --soft-delete-retention-days 0 \
-          --output none
-        az sql server delete \
-          --name "$server" \
-          --resource-group "$resource_group" \
-          --yes \
-          --output none
-
-        if [[ "$cleanup_marker" == "created" ]]; then
-          resource_count=$(az resource list \
-            --resource-group "$resource_group" \
-            --query "length(@)" \
-            --output tsv)
-          if [[ "$resource_count" != "0" ]]; then
-            echo "SQL resource group created for cleanup contains unexpected resources; refusing to delete it" >&2
-            exit 1
-          fi
-          az group delete --name "$resource_group" --yes
-        else
-          az group update --name "$resource_group" --remove "tags.$cleanup_tag" --output none
+        if ! deleted_epoch=$(date -u -d "$deleted_at" +%s); then
+          echo "Azure returned an unrecognised deletion timestamp for $server: $deleted_at" >&2
+          exit 0
         fi
+        current_epoch=$(date -u +%s)
+        age_seconds=$((current_epoch - deleted_epoch))
+        if [[ "$age_seconds" -lt 0 ]]; then
+          echo "Azure returned a future deletion timestamp for $server: $deleted_at" >&2
+          exit 0
+        fi
+
+        age_days=$((age_seconds / 86400))
+        age_hours=$(((age_seconds % 86400) / 3600))
+        echo "Soft-deleted SQL server $server was deleted at $deleted_at UTC and is approximately ${age_days} day(s), ${age_hours} hour(s) old."
+        echo "This age is informational; Azure may take additional time to release the server name after its retention period."
 
   - bash: |
       AGENT_IP=$(curl -s https://ifconfig.me)

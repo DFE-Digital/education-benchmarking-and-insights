@@ -27,11 +27,6 @@ parameters:
       - 17
       - 18
       - 19
-  - name: permanentlyRemoveSoftDeletedSqlServer
-    displayName: 'Permanently remove soft-deleted SQL server and recoverable data'
-    type: boolean
-    default: false
-
 variables:
   - group: 'support'
   - name: Environment.Name
@@ -124,7 +119,6 @@ stages:
           cipEnvironment: 'Dev'
           dependsOn: [ZipStaticCoreArtifacts, BuildCore]
           disablePurgeProtection: 'false'
-          permanentlyRemoveSoftDeletedSqlServer: ${{ parameters.permanentlyRemoveSoftDeletedSqlServer }}
           supportAlertEmail: $(support-alert-email)
 
   - stage: BuildDataPipeline
