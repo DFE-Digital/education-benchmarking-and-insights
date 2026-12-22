@@ -295,3 +295,106 @@ def compare_table(
     ):
         res.status = "FAIL"
     return res
+
+
+# ---------------------------------------------------------------------------
+# Single environment helpers, used by the snapshot (capture / compare) flow.
+# ---------------------------------------------------------------------------
+
+
+def resolve_single(engine: Engine, table: TableName, opts: Options) -> dict:
+    """Resolve the select columns, key, and WHERE clause for ONE environment.
+
+    Mirrors the scope resolution in compare_table but for a single database, so
+    the snapshot capture selects exactly the same rows and columns a two-env
+    comparison would. Raises LookupError if the table does not exist."""
+    cols = get_columns(engine, table)
+    if not cols:
+        raise LookupError("table not found")
+    col_map = {c.lower(): c for c in cols}
+    columns_lower = set(col_map)
+    ignored = _ignored_columns(opts, table)
+    compare_lower = [c for c in col_map if c not in ignored]
+
+    override = _lookup(opts.keys, table)
+    if override:
+        key_cols = [k for k in override if k.lower() in columns_lower]
+    else:
+        try:
+            pk = get_primary_key(engine, table)
+        except Exception:  # noqa: BLE001
+            pk = []
+        key_cols = [k for k in pk if k.lower() in columns_lower]
+
+    note = ""
+    if opts.runids and "runid" not in columns_lower:
+        note = "no RunId column, captured in full"
+
+    select_lower = list(dict.fromkeys([k.lower() for k in key_cols] + compare_lower))
+    return {
+        "select_cols": [col_map[c] for c in select_lower],
+        "key_cols": key_cols,
+        "where": _where_clause(opts, columns_lower, table),
+        "note": note,
+    }
+
+
+def fetch_table_frame(
+    engine: Engine, table: TableName, select_cols: list[str], where: str
+) -> pd.DataFrame:
+    """Fetch a table into a DataFrame using an already resolved scope."""
+    return _fetch(engine, table, select_cols, where)
+
+
+def compare_frames(
+    table_str: str,
+    base_df: pd.DataFrame,
+    mod_df: pd.DataFrame,
+    key_cols: list[str],
+    opts: Options,
+) -> TableResult:
+    """Compare two already fetched frames (for example a pre-run snapshot as the
+    baseline and the current post-run data as the modified side)."""
+    res = TableResult(table=table_str)
+    res.baseline_rows, res.modified_rows = len(base_df), len(mod_df)
+    notes: list[str] = []
+
+    base_map = {c.lower(): c for c in base_df.columns}
+    mod_map = {c.lower(): c for c in mod_df.columns}
+    common = [base_map[c] for c in base_map if c in mod_map]
+    res.schema_only_columns = sorted(
+        [base_map[c] for c in base_map if c not in mod_map]
+        + [mod_map[c] for c in mod_map if c not in base_map]
+    )
+
+    base_df = base_df[common]
+    mod_df = mod_df[[base_map[c.lower()] if c.lower() in base_map else c for c in common]]
+    mod_df.columns = common  # align casing to the baseline
+
+    kcols = [k for k in key_cols if k.lower() in {c.lower() for c in common}]
+    if kcols and (
+        base_df.duplicated(subset=kcols).any() or mod_df.duplicated(subset=kcols).any()
+    ):
+        notes.append("duplicate keys, used keyless comparison")
+        kcols = []
+
+    res.key = kcols
+    if kcols:
+        value_cols = [c for c in common if c.lower() not in {k.lower() for k in kcols}]
+        _compare_keyed(base_df, mod_df, kcols, value_cols, opts, res)
+    else:
+        notes.append("keyless comparison (no key)")
+        _compare_keyless(base_df, mod_df, opts, res)
+
+    if res.schema_only_columns:
+        notes.append("columns changed since snapshot: " + ", ".join(res.schema_only_columns))
+
+    res.note = "; ".join(notes)
+    if (
+        res.missing_rows
+        or res.extra_rows
+        or res.mismatched_cells
+        or res.schema_only_columns
+    ):
+        res.status = "FAIL"
+    return res
