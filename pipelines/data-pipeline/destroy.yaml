@@ -9,19 +9,9 @@ parameters:
   dependsOn: []
 
 jobs:
-  - job: DataPipelineDestroyManualValidation
-    displayName: 'Validate destruction of Data Pipeline resources'
-    dependsOn: ${{ parameters.dependsOn }}
-    pool: server
-    steps:
-    - task: ManualValidation@0
-      displayName: 'Validation'
-      inputs:
-        instructions: 'Approve this step to destroy all Data Pipeline resources in ${{ parameters.environmentPrefix }}'
-
   - deployment: DataPipelineDestroy
     displayName: 'Data Pipeline : Destroy'
-    dependsOn: [ DataPipelineDestroyManualValidation ]
+    dependsOn: ${{ parameters.dependsOn }}
     pool:
       vmImage: ubuntu-latest
     environment: ${{ parameters.pipelineEnvironment }}

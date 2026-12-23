@@ -49,6 +49,7 @@ Automated CI/CD pipelines managed via Azure DevOps to provide a robust, repeatab
 - **Surgical Triggers:** Utilize specific `paths` filters in `trigger` and `pr` configurations so pipelines only execute when relevant component code changes.
 - **Shift-Left Security & Testing:** Static analysis (Checkov), linting, and unit tests must be the earliest jobs in the Build stage to fail fast.
 - **Idempotency:** All Terraform steps and pipeline scripts must be completely safe to re-run against an existing environment without causing failures or unintended drift.
+- **Soft-deleted SQL servers:** Platform policy requires SQL server soft-delete retention. After a feature environment is destroyed, its SQL server name can remain reserved until the configured retention period expires, preventing redeployment in the meantime. This also happens for Keyvault
 
 ### Anti-Patterns
 

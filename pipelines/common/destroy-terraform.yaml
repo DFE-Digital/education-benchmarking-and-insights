@@ -25,6 +25,14 @@ steps:
         echo "##vso[task.setvariable variable=supportAlertEmail]${{ parameters.supportAlertEmail }}"
         echo "##vso[task.setvariable variable=imageName]${{ parameters.imageName }}"
 
+  - template: open-sql-firewall.yaml
+    parameters:
+      subscription: ${{ parameters.subscription }}
+      resourceGroup: '${{ parameters.environmentPrefix }}-ebis-core'
+      server: '${{ parameters.environmentPrefix }}-sql'
+      createdVarName: 'SqlFirewallRuleCreated'
+      condition: "and(succeeded(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')))"
+
   - task: qetza.replacetokens.replacetokens-task.replacetokens@6
     displayName: 'Replace tokens in terraform file'
     inputs:
@@ -70,6 +78,14 @@ steps:
       backendAzureRmContainerName: 'tfstate'
       backendAzureRmKey: education-benchmarking-${{ parameters.module }}.tfstate
       backendAzureRmResourceGroupLocation: ${{ parameters.location }}
+
+  - template: close-sql-firewall.yaml
+    parameters:
+      subscription: ${{ parameters.subscription }}
+      resourceGroup: '${{ parameters.environmentPrefix }}-ebis-core'
+      server: '${{ parameters.environmentPrefix }}-sql'
+      createdVarName: 'SqlFirewallRuleCreated'
+      condition: "or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform'))"
 
   - task: AzureCLI@1
     displayName: 'Delete terraform storage account'

@@ -27,7 +27,6 @@ parameters:
       - 17
       - 18
       - 19
-
 variables:
   - group: 'support'
   - name: Environment.Name

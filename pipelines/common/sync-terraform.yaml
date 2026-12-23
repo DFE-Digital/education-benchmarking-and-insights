@@ -38,6 +38,14 @@ steps:
         fi
         echo "##vso[task.setvariable variable=SkipSync]$skipSync"
 
+  - template: open-sql-firewall.yaml
+    parameters:
+      subscription: ${{ parameters.subscription }}
+      resourceGroup: '${{ parameters.environmentPrefix }}-ebis-core'
+      server: '${{ parameters.environmentPrefix }}-sql'
+      createdVarName: 'SqlFirewallRuleCreated'
+      condition: "and(succeeded(), or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform')), ne(variables['SkipSync'], 'true'))"
+
   - task: qetza.replacetokens.replacetokens-task.replacetokens@6
     condition: and(succeeded(), ne(variables['SkipSync'], 'true'))
     displayName: 'Replace tokens in terraform file'
@@ -99,3 +107,11 @@ steps:
       backendAzureRmContainerName: 'tfstate'
       backendAzureRmKey: education-benchmarking-${{ parameters.module }}.tfstate
       backendAzureRmResourceGroupLocation: ${{ parameters.location }}
+
+  - template: close-sql-firewall.yaml
+    parameters:
+      subscription: ${{ parameters.subscription }}
+      resourceGroup: '${{ parameters.environmentPrefix }}-ebis-core'
+      server: '${{ parameters.environmentPrefix }}-sql'
+      createdVarName: 'SqlFirewallRuleCreated'
+      condition: "or(eq('${{ parameters.module }}', 'core'), eq('${{ parameters.module }}', 'platform'))"
