@@ -1,0 +1,11 @@
+# Never commit real credentials, generated reports, or local snapshots
+.env
+reports/
+.snapshots/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+dist/
+.github
