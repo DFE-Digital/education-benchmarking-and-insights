@@ -71,6 +71,7 @@ def _setup_single_engine(opts: Options, role: str):
 
 # --- default command: compare two environments -----------------------------
 
+
 def _compare_envs(argv: list[str]) -> int:
     opts = parse_args(argv)
 
@@ -139,7 +140,7 @@ def _compare_envs(argv: list[str]) -> int:
 
     try:
         out_dir = write_reports(results, opts.report_dir)
-        print_summary(results, out_dir)
+        print_summary(results, out_dir, baseline, modified)
     finally:
         base_engine.dispose()
         mod_engine.dispose()
@@ -147,6 +148,7 @@ def _compare_envs(argv: list[str]) -> int:
 
 
 # --- capture: snapshot one environment before a pipeline run ---------------
+
 
 def _capture(argv: list[str]) -> int:
     opts = parse_capture_args(argv)
@@ -163,7 +165,9 @@ def _capture(argv: list[str]) -> int:
     finally:
         engine.dispose()
 
-    print(f"\nSnapshot saved to {snapshot.snapshot_path(opts)} ({len(meta['tables'])} tables).")
+    print(
+        f"\nSnapshot saved to {snapshot.snapshot_path(opts)} ({len(meta['tables'])} tables)."
+    )
     hint = f"regression compare --env {env}"
     if opts.label != "default":
         hint += f" --label {opts.label}"
@@ -172,6 +176,7 @@ def _capture(argv: list[str]) -> int:
 
 
 # --- compare: diff current data against the snapshot (after the run) --------
+
 
 def _compare(argv: list[str]) -> int:
     opts = parse_compare_args(argv)
@@ -186,7 +191,7 @@ def _compare(argv: list[str]) -> int:
             f"'base' = pre-run snapshot, 'mod' = current post-run data."
         )
         out_dir = write_reports(results, opts.report_dir)
-        print_summary(results, out_dir)
+        print_summary(results, out_dir, f"{env} pre-run", f"{env} post-run")
     finally:
         engine.dispose()
     return 0 if all(r.status == "PASS" for r in results) else 1

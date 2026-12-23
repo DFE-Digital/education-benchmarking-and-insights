@@ -85,11 +85,11 @@ poetry run regression --baseline preprod --modified test \
 
 ## Interpreting the results
 
-The console prints one row per table: `base` and `mod` row counts, `missing` (rows in baseline but not modified), `extra` (rows in modified but not baseline), `mism` (mismatched cells on matched rows), and a note.
+The console prints one row per table: `base` and `mod` row counts, `missing` (rows in baseline but not modified), `extra` (rows in modified but not baseline), and `mism` (mismatched cells on matched rows). The outcome details are split into separate columns: `reason` lists only the applicable causes (`missing rows`, `extra rows`, `mismatched values`, `schema differences`, or `error`); `key/URN` identifies the sampled difference; `example value <modified environment>` shows the modified-side value; and `example value <baseline environment>` shows the baseline-side value. Values are shown for the first sampled difference when one is available. In snapshot mode, the columns are labelled with the environment and `pre-run` or `post-run` to distinguish the two snapshots.
 
 - PASS: no unexpected differences.
 - FAIL: at least one of missing rows, extra rows, mismatched cells, or a column present on only one side.
-- ERROR: the table could not be compared (for example it is missing from one database, or the primary key differs between the two databases). The reason is shown in the note.
+- ERROR: the table could not be compared (for example it is missing from one database, or the primary key differs between the two databases). The reason is shown in the `reason` column.
 
 For every table that is not PASS, a CSV is written under `reports/run-<timestamp>/<table>.csv` with columns `diff_type, key, column, baseline, modified`. Diff types are `MISSING_ROW`, `EXTRA_ROW`, `VALUE`, `SCHEMA_COLUMN`, and `ERROR`. The process exits with a non zero code if any table is not PASS, so it can gate a script if needed.
 
