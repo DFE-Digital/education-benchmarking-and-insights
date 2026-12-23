@@ -19,6 +19,8 @@ This process is designed to ensure that dependency updates are handled systemati
 
 ## Initial Triage
 
+For failed PRs or unresolved security alerts, follow [How to use the dependency and security remediation agent](/how-to/development-and-workflow/maintenance-agents/). The agent requires manual selection and does not change the review or merge process.
+
 Team should review Dependabot PRs daily. Prioritise addressing critical and high severity alerts first. This ensures that the most significant vulnerabilities are handled promptly, reducing potential security risks.
 
 - Critical Alerts: 10 days to resolve
