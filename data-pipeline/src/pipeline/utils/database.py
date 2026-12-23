@@ -3,7 +3,9 @@ import logging
 import os
 import textwrap
 import time
+import uuid
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -16,6 +18,7 @@ from pipeline.utils.log import setup_logger
 logger = setup_logger(__name__)
 
 
+@lru_cache(maxsize=1)
 def get_engine() -> sqlalchemy.engine.Engine:
     """
     Creates a SQLAlchemy Engine.
@@ -81,6 +84,7 @@ def _get_table_columns(
     SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS
      WHERE TABLE_NAME = :table
+       AND TABLE_SCHEMA = SCHEMA_NAME()
     ;
     """).strip()
 
@@ -114,7 +118,15 @@ def _get_temp_table_name(table: str, run_id: str) -> str:
     :param run_id: the current RunId
     :return: unique temp. table name
     """
-    return f"_{table}_{run_id}_{int(time.time())}_temp".replace("-", "_")
+    return f"_{table}_{run_id}_{int(time.time())}_{uuid.uuid4().hex[:8]}_temp".replace(
+        "-", "_"
+    )
+
+
+def _drop_temp_table(temp_table_name: str, engine: sqlalchemy.engine.Engine) -> None:
+    """Drop a temporary staging table if it exists."""
+    with engine.begin() as cnx:
+        cnx.execute(sqlalchemy.text(f"DROP TABLE IF EXISTS [{temp_table_name}];"))
 
 
 def _get_temp_table(
@@ -141,8 +153,8 @@ def _get_temp_table(
     logger.debug(f"Creating temp. table: {temp_table_name}.")
     sql = textwrap.dedent(f"""
     SELECT *
-      INTO {temp_table_name}
-      FROM {table}
+      INTO [{temp_table_name}]
+      FROM [{table}]
      WHERE 1=0
     ;
     """).strip()
@@ -190,46 +202,45 @@ def _write_data(
         engine=engine,
     )
 
-    logger.debug(f"Writing to temp. table: {temp_table}.")
-    start = time.time()
-    df.to_sql(
-        name=temp_table.name,
-        con=engine,
-        if_exists="append",
-        index=df.index.name is not None,
-        chunksize=int(os.getenv("SQL_CHUNKSIZE", 10_000)),
-    )
-    logger.debug(
-        f"Wrote {len(df.index):,} rows to {temp_table} in {int(time.time() - start):,} seconds."
-    )
+    try:
+        logger.debug(f"Writing to temp. table: {temp_table}.")
+        start = time.time()
+        df.to_sql(
+            name=temp_table.name,
+            con=engine,
+            if_exists="append",
+            index=df.index.name is not None,
+            chunksize=int(os.getenv("SQL_CHUNKSIZE", 10_000)),
+        )
+        logger.debug(
+            f"Wrote {len(df.index):,} rows to {temp_table} in {int(time.time() - start):,} seconds."
+        )
 
-    sql = textwrap.dedent(f"""
-    BEGIN TRANSACTION;
+        quoted_cols = [f"[{col}]" for col in temp_table.columns]
+        sql = textwrap.dedent(f"""
+        DELETE
+          FROM [{table}]
+         WHERE RunId = :run_id
+        ;
 
-    DELETE
-      FROM {table}
-     WHERE RunId = :run_id
-    ;
+        INSERT INTO [{table}] (
+            {'\n      , '.join(quoted_cols)}
+        )
+        SELECT {'\n         , '.join(quoted_cols)}
+          FROM [{temp_table}]
+        ;
+        """).strip()
 
-    INSERT INTO {table} (
-        {'\n      , '.join(temp_table.columns)}
-    )
-    SELECT {'\n         , '.join(temp_table.columns)}
-      FROM {temp_table}
-    ;
+        logger.debug(f"Writing to {table} ({run_id}).")
+        start = time.time()
+        with engine.begin() as cnx:
+            cnx.execute(sqlalchemy.text(sql), parameters={"run_id": run_id})
 
-    COMMIT;
-    """).strip()
-
-    logger.debug(f"Writing to {table} ({run_id}).")
-    start = time.time()
-    with engine.begin() as cnx:
-        cnx.execute(sqlalchemy.text(sql), parameters={"run_id": run_id})
-        cnx.execute(sqlalchemy.text(f"DROP TABLE {temp_table};"))
-
-    logger.info(
-        f"Wrote {len(df):,} rows to {table}:{run_id} in {int(time.time() - start):,} seconds."
-    )
+        logger.info(
+            f"Wrote {len(df):,} rows to {table}:{run_id} in {int(time.time() - start):,} seconds."
+        )
+    finally:
+        _drop_temp_table(temp_table.name, engine)
 
 
 def upsert(
@@ -243,34 +254,47 @@ def upsert(
     if engine is None:
         engine = get_engine()
 
-    logger.debug(f"Connecting to database {engine.url}")
-
-    # Drop duplicates, including the index if specifically set.
+    # Drop duplicates without mutating the caller's DataFrame.
     if _index := df.index.name:
-        df.reset_index(inplace=True)
-    df.drop_duplicates(inplace=True)
-    if _index:
-        df.set_index(_index, inplace=True)
+        df = df.reset_index().drop_duplicates().set_index(_index)
+    else:
+        df = df.drop_duplicates()
 
     update_cols = []
-    insert_cols = [*keys]
-    insert_vals = [f"src.{key_name}" for key_name in keys]
-    match_keys = [f"dest.{key_name}=src.{key_name}" for key_name in keys]
+    insert_cols = [f"[{key_name}]" for key_name in keys]
+    insert_vals = [f"src.[{key_name}]" for key_name in keys]
+    match_keys = [f"dest.[{key_name}]=src.[{key_name}]" for key_name in keys]
 
     for col in df.columns:
         if col in keys:
             continue
-        update_cols.append("{col}=src.{col}".format(col=col))
-        insert_cols.append(col)
-        insert_vals.append("src.{col}".format(col=col))
+        update_cols.append(f"[{col}]=src.[{col}]")
+        insert_cols.append(f"[{col}]")
+        insert_vals.append(f"src.[{col}]")
 
     temp_table = _get_temp_table_name(table_name, run_id)
-    df.to_sql(temp_table, engine, if_exists="fail", index=True, dtype=dtype)
+    try:
+        df.to_sql(
+            temp_table,
+            engine,
+            if_exists="fail",
+            index=df.index.name is not None,
+            dtype=dtype,
+            chunksize=int(os.getenv("SQL_CHUNKSIZE", 10_000)),
+        )
 
-    update_stmt = f'MERGE {table_name} as dest USING {temp_table} as src ON {" AND ".join(match_keys)}  WHEN MATCHED THEN UPDATE SET {", ".join(update_cols)} WHEN NOT MATCHED BY TARGET THEN INSERT ({", ".join(insert_cols)}) VALUES ({", ".join(insert_vals)});'
-    with engine.begin() as cnx:
-        cnx.execute(sqlalchemy.text(update_stmt))
-        cnx.execute(sqlalchemy.text(f"DROP TABLE {temp_table};"))
+        update_stmt = (
+            f"MERGE [{table_name}] WITH (HOLDLOCK) AS dest "
+            f"USING [{temp_table}] AS src "
+            f"ON {' AND '.join(match_keys)} "
+            f"WHEN MATCHED THEN UPDATE SET {', '.join(update_cols)} "
+            f"WHEN NOT MATCHED BY TARGET THEN INSERT ({', '.join(insert_cols)}) "
+            f"VALUES ({', '.join(insert_vals)});"
+        )
+        with engine.begin() as cnx:
+            cnx.execute(sqlalchemy.text(update_stmt))
+    finally:
+        _drop_temp_table(temp_table, engine)
 
 
 def insert_schools_and_local_authorities(
