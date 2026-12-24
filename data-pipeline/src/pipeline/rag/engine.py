@@ -5,7 +5,7 @@ from typing import Dict, Optional
 
 import pandas as pd
 
-from pipeline.utils.log import setup_logger
+from pipeline.utils.log import get_log_context, set_log_context, setup_logger
 
 from .calculations import RAG_RESULT_COLUMNS, CategoryColumnCache, process_single_urn
 
@@ -15,11 +15,17 @@ logger = setup_logger(__name__)
 _WORKER_GLOBALS = {}
 
 
-def init_worker(processed_data: pd.DataFrame, comparator_map: Dict[str, dict]):
+def init_worker(
+    processed_data: pd.DataFrame,
+    comparator_map: Dict[str, dict],
+    log_ctx: Optional[dict[str, str]] = None,
+):
     """
     Initializer for each worker process. Caches data once per process.
     """
     global _WORKER_GLOBALS
+    if log_ctx:
+        set_log_context(log_ctx)
     logger.debug(f"Initializing worker process: {os.getpid()}")
     _WORKER_GLOBALS["processed_data"] = processed_data
     _WORKER_GLOBALS["column_cache"] = CategoryColumnCache(processed_data.columns)
@@ -95,7 +101,7 @@ def _run_rag_computation_engine(
         try:
             num_processes = os.cpu_count() or 2
             logger.info(f"Utilizing {num_processes} worker processes.")
-            pool_init_args = (processed_data, comparator_map)
+            pool_init_args = (processed_data, comparator_map, get_log_context())
 
             with Pool(
                 processes=num_processes,

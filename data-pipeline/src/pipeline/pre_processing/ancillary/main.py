@@ -30,7 +30,7 @@ from .pru import prepare_pru_data
 from .sen import prepare_sen_data
 from .sen2 import prepare_sen2_data
 
-logger = setup_logger("preprocessing-ancillary")
+logger = setup_logger(__name__)
 
 
 def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:

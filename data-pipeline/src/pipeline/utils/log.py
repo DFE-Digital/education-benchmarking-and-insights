@@ -8,6 +8,16 @@ from pythonjsonlogger.json import JsonFormatter
 _log_context: ContextVar[dict[str, str]] = ContextVar("log_context", default={})
 
 
+def get_log_context() -> dict[str, str]:
+    """Return a copy of the active log correlation context."""
+    return dict(_log_context.get())
+
+
+def set_log_context(fields: dict[str, str]) -> None:
+    """Replace the active log correlation context (useful in worker processes)."""
+    _log_context.set({k: str(v) for k, v in fields.items() if v is not None})
+
+
 @contextmanager
 def log_context(**fields):
     """Bind key-value correlation fields (e.g. run_id, message_id) to logs in scope."""
@@ -59,17 +69,21 @@ def _configure_logger(target_name: str, level: str | int) -> logging.Logger:
     target = logging.getLogger(target_name)
     target.setLevel(level)
 
+    formatter = (
+        PrettyFormatter()
+        if _use_pretty_formatter()
+        else JsonFormatter(fmt="%(asctime)s %(levelname)s %(name)s %(message)s")
+    )
+
     if not target.handlers:
         handler = logging.StreamHandler()
         handler.addFilter(RunContextFilter())
-        if _use_pretty_formatter():
-            formatter = PrettyFormatter()
-        else:
-            formatter = JsonFormatter(
-                fmt="%(asctime)s %(levelname)s %(name)s %(message)s"
-            )
         handler.setFormatter(formatter)
         target.addHandler(handler)
+    else:
+        for handler in target.handlers:
+            if type(handler.formatter) is not type(formatter):
+                handler.setFormatter(formatter)
 
     return target
 
@@ -81,10 +95,6 @@ def setup_logger(name: str) -> logging.Logger:
     # Configure the shared "pipeline" parent so all pipeline.* modules inherit
     # a single handler without duplicating records or silently dropping INFO logs.
     _configure_logger("pipeline", level)
-
-    if name == "pipeline" or name.startswith("pipeline."):
-        logger = logging.getLogger(name)
-        logger.setLevel(level)
-        return logger
-
-    return _configure_logger(name, level)
+    logger = logging.getLogger(name)
+    logger.setLevel(level)
+    return logger
