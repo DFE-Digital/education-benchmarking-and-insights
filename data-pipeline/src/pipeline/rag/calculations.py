@@ -232,8 +232,8 @@ def process_single_urn(
                     comparator_set,
                     column_cache,
                 )
-    except Exception as e:
-        logger.exception(f"Unexpected error processing school {school_urn}: {e}")
+    except Exception:
+        logger.exception("Unexpected error processing school %s", school_urn)
         # An empty generator is implicitly returned on exception
         return
 
@@ -305,8 +305,10 @@ def run_user_defined_rag_pipeline(
                     comparator_set,
                     column_cache,
                 )
-            except Exception as e:
+            except Exception:
                 logger.exception(
-                    f"Error in user-defined RAG for {target_urn}, category {category_name}: {e}"
+                    "Error in user-defined RAG for %s, category %s",
+                    target_urn,
+                    category_name,
                 )
                 continue

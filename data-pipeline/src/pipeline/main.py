@@ -15,7 +15,6 @@ from pipeline.laa_risk_scores import run_laa_risk_scores_pipeline
 from pipeline.pre_processing import pre_process_custom_data, pre_process_data
 from pipeline.rag import run_rag_pipeline, run_user_defined_rag_pipeline
 from pipeline.utils.log import log_context, setup_logger
-from pipeline.utils.stats import stats_collector
 from pipeline.utils.message import (
     DefaultMessage,
     MessageType,
@@ -60,7 +59,6 @@ def handle_msg(
     with log_context(
         run_id=msg_payload.get("runId"),
         run_type=run_type,
-        message_id=getattr(msg, "id", None),
     ):
         try:
             match get_message_type(message=msg_payload):
@@ -213,28 +211,25 @@ def process_single_message(
     if not message:
         return None
 
-    with log_context(message_id=getattr(message, "id", None)):
-        logger.info(f"Received message: {message.id}")
-        logger.debug(f"Message {message.id} content: {message.content}")
+    logger.info(f"Received message: {message.id}")
+    logger.debug(f"Message {message.id} content: {message.content}")
 
-        try:
-            _check_msg_dequeue(
-                message=message,
-                dead_letter_queue=dead_letter_queue_client,
-                origin_queue=worker_queue_client,
-                dequeue_limit=dead_letter_dequeue_max,
-            )
+    try:
+        _check_msg_dequeue(
+            message=message,
+            dead_letter_queue=dead_letter_queue_client,
+            origin_queue=worker_queue_client,
+            dequeue_limit=dead_letter_dequeue_max,
+        )
 
-            result = handle_msg(message, worker_queue_client, complete_queue_client)
-            logger.info(
-                f"Processed message {message.id} (success={result.get('success')})"
-            )
-            logger.debug(f"Message {message.id} result: {result}")
-            return result
+        result = handle_msg(message, worker_queue_client, complete_queue_client)
+        logger.info(f"Processed message {message.id} (success={result.get('success')})")
+        logger.debug(f"Message {message.id} result: {result}")
+        return result
 
-        except Exception as e:
-            logger.exception(f"Failed to process message {message.id}", exc_info=e)
-            return {"success": False, "error": str(e)}
+    except Exception as e:
+        logger.exception(f"Failed to process message {message.id}", exc_info=e)
+        return {"success": False, "error": str(e)}
 
 
 def main():

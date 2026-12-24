@@ -50,9 +50,9 @@ def run_rag_for_urn_worker(school_urn: str) -> list:
         )
         return list(results_generator)
 
-    except Exception as e:
+    except Exception:
         logger.exception(
-            f"Error processing URN {school_urn} in worker {os.getpid()}: {e}"
+            "Error processing URN %s in worker %s", school_urn, os.getpid()
         )
         return []
 
@@ -84,10 +84,8 @@ def _run_rag_computation_engine(
                 target_urn, target_school, processed_data, comparators, column_cache
             )
             all_results = list(rag_generator)
-        except Exception as e:
-            logger.exception(
-                f"Failed to calculate RAG for target URN {target_urn}: {e}"
-            )
+        except Exception:
+            logger.exception("Failed to calculate RAG for target URN %s", target_urn)
             return empty_rag_df
     else:
         # --- Parallelised ---
@@ -100,7 +98,7 @@ def _run_rag_computation_engine(
 
         try:
             num_processes = os.cpu_count() or 2
-            logger.info(f"Utilizing {num_processes} worker processes.")
+            logger.debug(f"Utilizing {num_processes} worker processes.")
             pool_init_args = (processed_data, comparator_map, get_log_context())
 
             with Pool(

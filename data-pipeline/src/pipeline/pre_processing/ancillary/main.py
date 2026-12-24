@@ -34,7 +34,7 @@ logger = setup_logger(__name__)
 
 
 def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing CDC Data: {run_type}/{year}/cdc.csv")
+    logger.debug(f"Processing CDC Data: {run_type}/{year}/cdc.csv")
 
     cdc_data = get_blob(raw_container, f"{run_type}/{year}/cdc.csv", encoding="utf-8")
 
@@ -47,7 +47,7 @@ def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing Census Data: {run_type}/{year}/census_workforce.xlsx")
+    logger.debug(f"Processing Census Data: {run_type}/{year}/census_workforce.xlsx")
     head_teacher_breakdowns_filename = head_teacher_breakdowns_filenames.get(year)
 
     workforce_census_data = get_blob(
@@ -79,7 +79,7 @@ def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_sen(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing SEN Data: {run_type}/{year}/sen.csv")
+    logger.debug(f"Processing SEN Data: {run_type}/{year}/sen.csv")
 
     sen_data = get_blob(raw_container, f"{run_type}/{year}/sen.csv", encoding="cp1252")
 
@@ -92,7 +92,7 @@ def pre_process_sen(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_ks2(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing KS2 Data: {run_type}/{year}/ks2.xlsx")
+    logger.debug(f"Processing KS2 Data: {run_type}/{year}/ks2.xlsx")
 
     ks2_data = try_get_blob(raw_container, f"{run_type}/{year}/ks2.xlsx")
 
@@ -105,7 +105,7 @@ def pre_process_ks2(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_ks4(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing KS4 Data: {run_type}/{year}/ks4.xlsx")
+    logger.debug(f"Processing KS4 Data: {run_type}/{year}/ks4.xlsx")
 
     ks4_data = try_get_blob(raw_container, f"{run_type}/{year}/ks4.xlsx")
 
@@ -118,7 +118,7 @@ def pre_process_ks4(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_la_ks4(s251_year: int) -> tuple[pd.DataFrame, float] | None:
-    logger.info(f"Processing LA KS4 Data: default/{s251_year}/ks4.xlsx")
+    logger.debug(f"Processing LA KS4 Data: default/{s251_year}/ks4.xlsx")
 
     if ks4_data := try_get_blob(raw_container, f"default/{s251_year}/ks4.xlsx"):
         la_ks4 = prepare_la_ks4_data(ks4_data, year=s251_year)

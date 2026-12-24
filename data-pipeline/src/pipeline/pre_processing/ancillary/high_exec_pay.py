@@ -28,7 +28,7 @@ def build_high_exec_pay_data(
         usecols=relevant_high_exec_pay_dtypes.keys(),
         dtype=relevant_high_exec_pay_dtypes,
     )
-    logger.info(f"High exec pay raw {year=} shape: {high_exec_pay_data_raw.shape}")
+    logger.debug(f"High exec pay raw {year=} shape: {high_exec_pay_data_raw.shape}")
 
     high_exec_pay_data = high_exec_pay_data_raw.rename(
         columns=relevant_high_exec_pay_column_mappings
