@@ -61,7 +61,7 @@ def test_setup_logger_uses_pretty_formatter_in_dev(monkeypatch):
 
     assert isinstance(_find_handler(logger).formatter, PrettyFormatter)
     output = _emit_exception_and_capture(logger)
-    assert "ERROR [pipeline.test.log.dev] something failed" in output
+    assert output.startswith("ERROR [test.log.dev] something failed")
     assert "Traceback (most recent call last):" in output
     assert "ValueError: boom" in output
 
@@ -114,12 +114,12 @@ def test_log_context_formats_pretty_prefix(monkeypatch):
     logging.getLogger("pipeline").handlers.clear()
     logger = setup_logger("pipeline.test.log.context_pretty")
 
-    with log_context(run_id="2025", message_id="msg-1"):
+    with log_context(run_id="2025", run_type="default"):
         output = _emit_exception_and_capture(logger)
 
     first_line = output.splitlines()[0]
-    assert "ERROR [pipeline.test.log.context_pretty] something failed" in first_line
-    assert "(run_id=2025 message_id=msg-1)" in first_line
+    assert first_line.startswith("ERROR [test.log.context_pretty] something failed")
+    assert "[default:2025]" in first_line
     assert "Traceback (most recent call last):" in output
 
 

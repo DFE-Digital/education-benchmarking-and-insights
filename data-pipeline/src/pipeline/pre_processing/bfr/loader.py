@@ -14,7 +14,7 @@ def load_bfr_sofa(bfr_sofa_data_path, current_year) -> pd.DataFrame:
         dtype=bfr_schema,
         usecols=bfr_schema.keys(),
     ).rename(columns={"TrustUPIN": "Trust UPIN", "Title": "Category"})
-    logger.info(f"BFR sofa raw shape: {bfr_sofa.shape}")
+    logger.debug(f"BFR sofa raw shape: {bfr_sofa.shape}")
 
     return bfr_sofa
 
@@ -26,5 +26,5 @@ def load_bfr_3y(bfr_3y_data_path) -> pd.DataFrame:
         dtype=bfr_3y_cols,
         usecols=bfr_3y_cols.keys(),
     ).rename(columns={"TrustUPIN": "Trust UPIN"})
-    logger.info(f"BFR 3y raw shape: {bfr_3y.shape}")
+    logger.debug(f"BFR 3y raw shape: {bfr_3y.shape}")
     return bfr_3y

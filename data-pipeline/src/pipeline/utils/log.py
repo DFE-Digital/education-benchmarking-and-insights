@@ -41,19 +41,38 @@ class RunContextFilter(logging.Filter):
 
 
 class PrettyFormatter(logging.Formatter):
-    """Human-readable formatter that appends active correlation context."""
+    """Human-readable formatter that omits timestamps and appends active context."""
 
     def __init__(self):
-        super().__init__("%(asctime)s %(levelname)s [%(name)s] %(message)s")
+        super().__init__("%(levelname)s [%(name)s] %(message)s")
 
     def format(self, record: logging.LogRecord) -> str:
         formatted = super().format(record)
+        first_line, sep, rest = formatted.partition("\n")
+        short_name = record.name.removeprefix("pipeline.")
+        if short_name != record.name:
+            first_line = first_line.replace(f"[{record.name}]", f"[{short_name}]", 1)
+
         ctx = _log_context.get()
         if not ctx:
-            return formatted
-        ctx_str = " ".join(f"{k}={v}" for k, v in ctx.items())
-        first_line, sep, rest = formatted.partition("\n")
-        return f"{first_line} ({ctx_str}){sep}{rest}"
+            return f"{first_line}{sep}{rest}"
+
+        parts = []
+        run_type = ctx.get("run_type")
+        run_id = ctx.get("run_id")
+        if run_type and run_id:
+            parts.append(f"[{run_type}:{run_id}]")
+        elif run_id:
+            parts.append(f"[{run_id}]")
+        elif run_type:
+            parts.append(f"[{run_type}]")
+
+        for key, value in ctx.items():
+            if key not in ("run_type", "run_id"):
+                parts.append(f"{key}={value}")
+
+        ctx_str = " ".join(parts)
+        return f"{first_line} {ctx_str}{sep}{rest}"
 
 
 def _use_pretty_formatter() -> bool:

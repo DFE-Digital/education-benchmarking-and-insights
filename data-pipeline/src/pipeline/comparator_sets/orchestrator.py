@@ -37,7 +37,7 @@ def run_comparator_sets_pipeline(
             # 1. Load preprocessed data
             blob_path = f"{run_type}/{run_id}/{school_type}.parquet"
             preprocessed_data = pd.read_parquet(get_blob("pre-processed", blob_path))
-            logger.info(f"Loaded {school_type} data. Shape: {preprocessed_data.shape}")
+            logger.debug(f"Loaded {school_type} data. Shape: {preprocessed_data.shape}")
 
             # 2. Do more preprocessing, mostly filling NaNs. Persist this again.
             # TODO Move this to preprocessing

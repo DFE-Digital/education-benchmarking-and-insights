@@ -15,7 +15,7 @@ def prepare_sen_data(sen_path):
         dtype=sen_schema,
         usecols=list(sen_schema.keys()),
     )
-    logger.info(f"SEN data raw shape: {sen.shape}")
+    logger.debug(f"SEN data raw shape: {sen.shape}")
 
     sen["Percentage SEN"] = (
         ((sen["EHC plan"] + sen["SEN support"]) / sen["Total pupils"]) * 100.0

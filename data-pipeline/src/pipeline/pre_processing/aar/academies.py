@@ -57,7 +57,7 @@ def prepare_aar_data(aar_path, year: int):
             year, input_schemas.aar_academies_column_mappings["default"]
         ),
     )
-    logger.info(f"AAR Data raw {year=} shape: {aar.shape}")
+    logger.debug(f"AAR Data raw {year=} shape: {aar.shape}")
     aar = aar.dropna(subset=[input_schemas.aar_academies_index_col])
 
     for column, eval_ in input_schemas.aar_academies_column_eval.get(

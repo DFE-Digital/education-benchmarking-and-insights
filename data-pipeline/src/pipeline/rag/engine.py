@@ -86,7 +86,7 @@ def _run_rag_computation_engine(
             return empty_rag_df
 
         num_processes = os.cpu_count() or 2
-        logger.info(f"Utilizing {num_processes} worker processes.")
+        logger.debug(f"Utilizing {num_processes} worker processes.")
         pool_init_args = (processed_data, comparator_map, get_log_context())
 
         with Pool(
