@@ -1,11 +1,10 @@
-import logging
-
 import pandas as pd
 
 import pipeline.config as config
 from pipeline.input_schemas import sen_index_col, sen_schema
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def prepare_sen_data(sen_path):

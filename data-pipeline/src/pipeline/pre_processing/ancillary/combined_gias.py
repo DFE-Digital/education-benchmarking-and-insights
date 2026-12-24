@@ -1,5 +1,3 @@
-import logging
-
 import pandas as pd
 
 import pipeline.pre_processing.common.mappings as mappings
@@ -9,8 +7,9 @@ from pipeline.input_schemas import (
     gias_links_schema,
     gias_schema,
 )
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def prepare_combined_gias_data(base_data_path, links_data_path, year: int):

@@ -20,7 +20,7 @@ def init_worker(processed_data: pd.DataFrame, comparator_map: Dict[str, dict]):
     Initializer for each worker process. Caches data once per process.
     """
     global _WORKER_GLOBALS
-    logger.info(f"Initializing worker process: {os.getpid()}")
+    logger.debug(f"Initializing worker process: {os.getpid()}")
     _WORKER_GLOBALS["processed_data"] = processed_data
     _WORKER_GLOBALS["column_cache"] = CategoryColumnCache(processed_data.columns)
     _WORKER_GLOBALS["comparator_map"] = comparator_map

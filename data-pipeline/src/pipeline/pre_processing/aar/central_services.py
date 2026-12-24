@@ -1,12 +1,11 @@
-import logging
-
 import pandas as pd
 
 import pipeline.config as config
 import pipeline.input_schemas as input_schemas
 import pipeline.pre_processing.common.mappings as mappings
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def prepare_central_services_data(cs_path, year: int):

@@ -1,10 +1,9 @@
-import logging
-
 import pandas as pd
 
 from pipeline import input_schemas
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def build_cfo_data(cfo_data_path, year: int) -> pd.DataFrame:

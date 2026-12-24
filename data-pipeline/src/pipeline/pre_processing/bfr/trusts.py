@@ -1,7 +1,8 @@
-import logging
 from warnings import simplefilter
 
 import pandas as pd
+
+from pipeline.utils.log import setup_logger
 
 from .config import (
     BFR_3Y_TO_SOFA_MAPPINGS,
@@ -26,7 +27,7 @@ from .loader import load_bfr_3y, load_bfr_sofa
 simplefilter(action="ignore", category=pd.errors.PerformanceWarning)
 simplefilter(action="ignore", category=FutureWarning)
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def build_bfr_historical_data(

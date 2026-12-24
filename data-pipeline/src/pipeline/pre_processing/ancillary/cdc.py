@@ -1,12 +1,11 @@
-import logging
-
 import pandas as pd
 
 import pipeline.config as config
 import pipeline.pre_processing.common.mappings as mappings
 from pipeline.input_schemas import cdc_index_col, cdc_schema
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def prepare_cdc_data(cdc_file_path, current_year):

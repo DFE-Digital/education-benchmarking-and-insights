@@ -12,8 +12,10 @@ from azure.core.exceptions import (
 from azure.storage.blob import BlobServiceClient
 from azure.storage.queue import QueueClient, QueueServiceClient
 
+from pipeline.utils.log import setup_logger
+
 azure_logger = logging.getLogger("azure")
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 azure_logger.setLevel(logging.WARNING)
 
 
@@ -90,7 +92,7 @@ def try_get_blob(
         io_blob_content = get_blob(container_name, blob_name, encoding)
         return io_blob_content
     except ResourceNotFoundError:
-        logger.debug(f"'{blob_name=}' does not exist, skipping download")
+        logger.info(f"Optional blob '{container_name}/{blob_name}' not found, skipping")
         return None
 
 
