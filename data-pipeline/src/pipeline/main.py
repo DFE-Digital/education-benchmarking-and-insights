@@ -59,6 +59,7 @@ def handle_msg(
     with log_context(
         run_id=msg_payload.get("runId"),
         run_type=run_type,
+        message_id=msg.id,
     ):
         try:
             match get_message_type(message=msg_payload):
