@@ -9,11 +9,13 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.FeatureManagement;
 using Serilog;
 using SmartBreadcrumbs.Extensions;
+using Web.App;
 using Web.App.Cache;
 using Web.App.Clarity;
 using Web.App.Extensions;
 using Web.App.Handlers;
 using Web.App.HealthChecks;
+using Web.App.Identity.Models;
 using Web.App.Middleware;
 using Web.App.Services;
 using Web.App.Telemetry;
@@ -85,27 +87,37 @@ builder.Services.AddMarkdown(builder.Configuration);
 
 if (!builder.Environment.IsIntegration())
 {
-    builder.Services.AddDfeSignIn(options =>
+    var dfeSignInSettings = new DfeSignInSettings();
+    builder.Configuration.GetSection("DFESignInSettings").Bind(dfeSignInSettings);
+
+    if (builder.Configuration.GetValue<bool>(EnvironmentVariables.E2ETestSignIn))
     {
-        builder.Configuration.GetSection("DFESignInSettings").Bind(options.Settings);
-        options.Events.OnRejectPrincipal = response =>
-            Log.Logger.Warning("Token refresh failed: {ErrorDescription} ", response.ErrorDescription);
-        options.Events.OnSpuriousAuthenticationRequest =
-            _ => Log.Logger.Warning("Spurious log in attempt received for DFE sign in");
-        options.Events.OnRemoteFailure = ctx =>
-            Log.Logger.Warning("Remote failure for DFE-sign in: {Failure}", ctx.Failure?.Message);
-        options.Events.OnValidatedPrincipal = ctx =>
-            Log.Logger.Debug(
-                "Valid principal received: {Identity} ({Organisation})",
-                ctx.Principal?.UserGuid(),
-                ctx.Principal?.Organisation().Id);
-        options.Events.OnNotValidatedPrincipal = (ctx, ex) =>
-            Log.Logger.Warning(
-                "Token validated, but additional validation failed for {Identity} ({Organisation}): {ErrorMessage}",
-                ctx.Principal?.UserGuid(),
-                ctx.Principal?.Organisation().Id,
-                ex.Message);
-    });
+        builder.Services.AddE2ETestSignIn(dfeSignInSettings, builder.Environment.IsDevelopment());
+    }
+    else
+    {
+        builder.Services.AddDfeSignIn(options =>
+        {
+            builder.Configuration.GetSection("DFESignInSettings").Bind(options.Settings);
+            options.Events.OnRejectPrincipal = response =>
+                Log.Logger.Warning("Token refresh failed: {ErrorDescription} ", response.ErrorDescription);
+            options.Events.OnSpuriousAuthenticationRequest =
+                _ => Log.Logger.Warning("Spurious log in attempt received for DFE sign in");
+            options.Events.OnRemoteFailure = ctx =>
+                Log.Logger.Warning("Remote failure for DFE-sign in: {Failure}", ctx.Failure?.Message);
+            options.Events.OnValidatedPrincipal = ctx =>
+                Log.Logger.Debug(
+                    "Valid principal received: {Identity} ({Organisation})",
+                    ctx.Principal?.UserGuid(),
+                    ctx.Principal?.Organisation().Id);
+            options.Events.OnNotValidatedPrincipal = (ctx, ex) =>
+                Log.Logger.Warning(
+                    "Token validated, but additional validation failed for {Identity} ({Organisation}): {ErrorMessage}",
+                    ctx.Principal?.UserGuid(),
+                    ctx.Principal?.Organisation().Id,
+                    ex.Message);
+        });
+    }
 
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {

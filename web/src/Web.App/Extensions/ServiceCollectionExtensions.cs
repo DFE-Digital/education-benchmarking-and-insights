@@ -24,8 +24,11 @@ using Web.App.Infrastructure.WebAssets;
 using Web.App.Middleware.Markdown;
 using Web.App.Services;
 using Web.App.Telemetry;
+using Web.App.TestSignIn;
 using Web.App.Validators;
 using Web.App.ViewModels;
+using Newtonsoft.Json;
+using Serilog;
 using Westwind.AspNetCore.Markdown;
 using UriBuilder = Web.App.Builders.UriBuilder;
 
@@ -35,6 +38,7 @@ public static class ServiceCollectionExtensions
 {
     private const string WebAssetsConfigSectionPath = "WebAssets";
     private const string UrisConfigSectionPath = "Uris";
+    private const string ProductionDfeSignInHost = "oidc.signin.education.gov.uk";
 
     public static IServiceCollection AddDfeSignIn(this IServiceCollection services,
         Action<DfeSignInOptions>? optionCfg = null)
@@ -54,6 +58,56 @@ public static class ServiceCollectionExtensions
             .AddDfeSignInOpenIdConnect(opts);
 
         return services;
+    }
+
+    /// <summary>
+    ///     Replaces DfE Sign-in with the test sign-in handler (automated test environments only). The principal is built
+    ///     exactly as in the DfE Sign-in token validated event: organisation claim, then claims identified for it.
+    /// </summary>
+    public static IServiceCollection AddE2ETestSignIn(this IServiceCollection services,
+        DfeSignInSettings dfeSignInSettings, bool isDevelopment)
+    {
+        if (Uri.TryCreate(dfeSignInSettings.MetadataAddress, UriKind.Absolute, out var metadata) &&
+            string.Equals(metadata.Host, ProductionDfeSignInHost, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"{EnvironmentVariables.E2ETestSignIn} must not be enabled when configured for the production DfE Sign-in");
+        }
+
+        Log.Logger.Warning("{Setting} is enabled: DfE Sign-in is replaced by test sign-in", EnvironmentVariables.E2ETestSignIn);
+
+        services.AddAntiForgery(isDevelopment);
+        return services.AddTestSignIn(async (context, identity) =>
+        {
+            var organisation = new Organisation
+            {
+                Id = identity.OrganisationId,
+                Name = identity.Name,
+                Category = new OrganisationItem { Id = identity.CategoryId, Name = identity.CategoryName },
+                URN = identity.Urn,
+                EstablishmentNumber = identity.EstablishmentNumber,
+                CompanyRegistrationNumber = identity.CompanyRegistrationNumber
+            };
+
+            var claims = new List<Claim>
+            {
+                new("sub", identity.UserId.ToString()),
+                new(ClaimTypes.NameIdentifier, identity.UserId.ToString()),
+                new(ClaimTypes.Email, identity.Email),
+                new(ClaimNames.Email, identity.Email),
+                new(ClaimNames.GivenName, "E2E"),
+                new(ClaimNames.FamilyName, identity.Key),
+                new("name", $"E2E {identity.Key}"),
+                new(ClaimNames.Organisation, JsonConvert.SerializeObject(organisation))
+            };
+
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestSignIn", "name", ClaimTypes.Role));
+
+            var service = context.RequestServices.GetRequiredService<IClaimsIdentifierService>();
+            var (schools, trusts, localAuthorities) = await service.IdentifyValidClaims(organisation);
+
+            return principal.ApplyClaims(null, schools, trusts, localAuthorities);
+        }, isDevelopment);
     }
 
     public static IServiceCollection AddBenchmarkApi(this IServiceCollection services)

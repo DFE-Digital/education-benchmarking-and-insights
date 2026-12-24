@@ -1,5 +1,4 @@
-﻿@DSISignIn
-Feature: Local Authority access to School curriculum and financial planning for its schools.
+﻿Feature: Local Authority access to School curriculum and financial planning for its schools.
 
     Background:
         Given I am on the service home

@@ -217,6 +217,7 @@ The following optional environment variables may also be set to control the beha
 | Name                      | Purpose                                                              |
 |---------------------------|----------------------------------------------------------------------|
 | `DISABLE_ORG_CLAIM_CHECK` | Skips the Organisation Claim check in `SchoolAuthorizationAttribute` |
+| `E2E_TEST_SIGN_IN` | Replaces DfE Sign-in with the test-only handler in `Web.App.TestSignIn`, for the automated test environment only. The test selects an organisation via the `e2e-sign-in-organisation` cookie or `organisation` query string. The app refuses to start if this is combined with the production DSI metadata host. |
 
 #### Build the front-end assets
 

@@ -1,5 +1,4 @@
-@DSISignIn
-Feature: Trust create comparator set
+﻿Feature: Trust create comparator set
 
     Background:
         Given I am on the service home

@@ -1,5 +1,4 @@
-﻿@DSISignIn
-Feature: School curriculum and financial planning
+﻿Feature: School curriculum and financial planning
 
     Background:
         Given I am on the service home

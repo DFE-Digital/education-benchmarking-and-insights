@@ -42,4 +42,7 @@
         <PackageReference Include="Swashbuckle.AspNetCore"/>
         <PackageReference Include="Westwind.AspNetCore.Markdown"/>
     </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Web.App.TestSignIn\Web.App.TestSignIn.csproj"/>
+    </ItemGroup>
 </Project>
