@@ -870,12 +870,8 @@
           "Serilog.Sinks.ApplicationInsights": "[5.0.1, )",
           "SmartBreadcrumbs": "[3.6.1, )",
           "Swashbuckle.AspNetCore": "[10.3.1, )",
-          "Web.App.TestSignIn": "[1.0.0, )",
           "Westwind.AspNetCore.Markdown": "[3.40.0, )"
         }
-      },
-      "web.app.testsignin": {
-        "type": "Project"
       },
       "Azure.Identity": {
         "type": "CentralTransitive",

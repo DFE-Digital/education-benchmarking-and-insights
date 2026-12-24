@@ -92,7 +92,7 @@ if (!builder.Environment.IsIntegration())
 
     if (builder.Configuration.GetValue<bool>(EnvironmentVariables.E2ETestSignIn))
     {
-        builder.Services.AddE2ETestSignIn(dfeSignInSettings, builder.Environment.IsDevelopment());
+        builder.Services.AddE2ETestSignIn(dfeSignInSettings, builder.Configuration[EnvironmentVariables.DeployedEnvironment], builder.Environment.IsDevelopment());
     }
     else
     {

@@ -23,6 +23,7 @@ public class TestSignInHandler(
     public Task SignOutAsync(AuthenticationProperties? properties)
     {
         Response.Cookies.Delete(IdentityCookieName);
+        RedirectToLocal(properties?.RedirectUri);
         return Task.CompletedTask;
     }
 
@@ -52,11 +53,13 @@ public class TestSignInHandler(
 
         Logger.LogWarning("Test sign-in: signed in as {Organisation}", identity.Key);
 
-        var redirectUri = properties.RedirectUri;
+        RedirectToLocal(properties.RedirectUri);
+    }
+
+    private void RedirectToLocal(string? redirectUri) =>
         Response.Redirect(!string.IsNullOrEmpty(redirectUri) && Uri.IsWellFormedUriString(redirectUri, UriKind.Relative) && !redirectUri.StartsWith("//")
             ? redirectUri
             : "/");
-    }
 
     private async Task WriteSignInPage()
     {

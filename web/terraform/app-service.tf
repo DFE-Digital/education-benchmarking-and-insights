@@ -107,6 +107,7 @@ resource "azurerm_windows_web_app" "education-benchmarking-as" {
     "DFESignInSettings__SignOutUri"                         = var.dfe-signin.sign-out-uri
     "DFESignInSettings__SignInUri"                          = var.dfe-signin.sign-in-uri
     "DISABLE_ORG_CLAIM_CHECK"                               = var.configuration[var.environment].DISABLE_ORG_CLAIM_CHECK
+    "DEPLOYED_ENVIRONMENT"                                  = var.environment
     "E2E_TEST_SIGN_IN"                                      = var.environment == "automated-test" ? "true" : "false"
     "SessionData__Using"                                    = "Cosmos"
     "SessionData__Settings__ConnectionString"               = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.session-cache-account-connection-string.versionless_id})"

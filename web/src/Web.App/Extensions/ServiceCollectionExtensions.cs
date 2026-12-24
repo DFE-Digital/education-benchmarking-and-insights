@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
 {
     private const string WebAssetsConfigSectionPath = "WebAssets";
     private const string UrisConfigSectionPath = "Uris";
+    private const string AutomatedTestEnvironment = "automated-test";
     private const string ProductionDfeSignInHost = "oidc.signin.education.gov.uk";
 
     public static IServiceCollection AddDfeSignIn(this IServiceCollection services,
@@ -65,8 +66,14 @@ public static class ServiceCollectionExtensions
     ///     exactly as in the DfE Sign-in token validated event: organisation claim, then claims identified for it.
     /// </summary>
     public static IServiceCollection AddE2ETestSignIn(this IServiceCollection services,
-        DfeSignInSettings dfeSignInSettings, bool isDevelopment)
+        DfeSignInSettings dfeSignInSettings, string? deployedEnvironment, bool isDevelopment)
     {
+        if (!isDevelopment && !string.Equals(deployedEnvironment, AutomatedTestEnvironment, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"{EnvironmentVariables.E2ETestSignIn} can only be enabled in the Development environment or when {EnvironmentVariables.DeployedEnvironment} is {AutomatedTestEnvironment}");
+        }
+
         if (Uri.TryCreate(dfeSignInSettings.MetadataAddress, UriKind.Absolute, out var metadata) &&
             string.Equals(metadata.Host, ProductionDfeSignInHost, StringComparison.OrdinalIgnoreCase))
         {
