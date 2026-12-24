@@ -5,16 +5,12 @@ namespace Web.App.TestSignIn;
 
 public static class TestSignInExtensions
 {
-    // Matches OpenIdConnectScheme so the application's existing challenge/sign-out calls resolve here.
     private const string OpenIdConnectScheme = "OpenIdConnect";
 
     /// <summary>
     ///     Registers the test sign-in handler in place of DfE Sign-in. Uses the same scheme names and cookie as the real
     ///     flow so the rest of the application is unaware of the substitution.
     /// </summary>
-    /// <param name="services">The service collection.</param>
-    /// <param name="createPrincipal">Builds the signed-in principal for a test organisation, as the real sign-in flow would.</param>
-    /// <param name="isDevelopment">Relaxes cookie security for local http hosting.</param>
     public static IServiceCollection AddTestSignIn(
         this IServiceCollection services,
         Func<HttpContext, TestIdentity, Task<ClaimsPrincipal>> createPrincipal,

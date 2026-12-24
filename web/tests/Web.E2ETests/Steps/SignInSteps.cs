@@ -7,7 +7,6 @@ namespace Web.E2ETests.Steps;
 [Binding]
 public class SignInSteps(PageDriver driver)
 {
-    // Identity selection read by the application's test sign-in handler (E2E_TEST_SIGN_IN), which replaces DfE Sign-in.
     private const string TestSignInIdentityCookie = "e2e-sign-in-organisation";
 
     [Given("I have signed in with organisation '(.*)'")]
