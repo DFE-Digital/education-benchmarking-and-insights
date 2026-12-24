@@ -13,6 +13,7 @@ This file defines strictly AI-specific operational guidelines and guardrails for
 - **Surgical Updates**: Prioritize localized, targeted changes over broad refactors. Align strictly with the established architectural direction of the module being modified.
 - **Verification is Mandatory**: A task is not complete until its behavioral correctness is verified through automated tests and its structural integrity is confirmed within the project context.
 - **Azure Boards Utility**: Use `scripts\azure-boards\app.py` for Azure Boards work-item reads and writes. Read [scripts/azure-boards/README.md](./scripts/azure-boards/README.md) before use. Writes require explicit user approval; preview them with dry-run mode and add `--apply` only after approval.
+- **Azure Authentication**: The user must complete `az login` as setup before the agent uses Azure CLI or Azure Boards. The agent must use the existing login only. Do not run `az login`, open a browser sign-in flow or request credentials. Before an Azure operation, run `az account show --only-show-errors --output none`; stop and report authentication or permission errors instead of starting interactive login.
 
 ## Documentation Standards
 

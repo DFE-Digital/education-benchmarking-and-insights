@@ -34,6 +34,7 @@ NUMBER_FIELDS = {
     "Microsoft.VSTS.Scheduling.Effort",
 }
 HTML_FIELDS = {"System.Description", "Microsoft.VSTS.Common.AcceptanceCriteria"}
+ASSIGNEE_FIELD = "System.AssignedTo"
 RELATIONS = {
     "parent": "System.LinkTypes.Hierarchy-Reverse",
     "related": "System.LinkTypes.Related",
@@ -78,6 +79,8 @@ def read_fields(path: Path) -> dict[str, object]:
     for name, value in fields.items():
         if name in TEXT_FIELDS:
             valid = isinstance(value, str)
+        elif name == ASSIGNEE_FIELD:
+            valid = isinstance(value, str) and bool(value.strip())
         elif name in NUMBER_FIELDS:
             valid = (isinstance(value, int) and not isinstance(value, bool)) or (
                 isinstance(value, float) and math.isfinite(value)
@@ -192,6 +195,19 @@ class HtmlContent(HTMLParser):
 
 
 def matching_field(name: str, expected: object, actual: object) -> bool:
+    if name == ASSIGNEE_FIELD and isinstance(expected, str):
+        if isinstance(actual, str):
+            return expected.casefold() == actual.casefold()
+        if isinstance(actual, dict):
+            unique_name = actual.get("uniqueName")
+            display_name = actual.get("displayName")
+            expected_name = expected.strip().casefold()
+            if isinstance(unique_name, str) and (
+                expected_name == unique_name.strip().casefold()
+                or expected_name + "@education.gov.uk" == unique_name.strip().casefold()
+            ):
+                return True
+            return isinstance(display_name, str) and expected_name == display_name.strip().casefold()
     if name in HTML_FIELDS and isinstance(expected, str) and isinstance(actual, str):
         left, right = HtmlContent(), HtmlContent()
         left.feed(expected)
@@ -425,11 +441,27 @@ def parser() -> argparse.ArgumentParser:
         if name == "create":
             command.add_argument("--type", required=True, dest="item_type")
             command.add_argument("--parent", type=positive_integer)
+            command.add_argument(
+                "--assigned-to",
+                help="Azure Boards assignee by display name or unique name.",
+            )
+            command.add_argument(
+                "--sprint",
+                help="Sprint name, such as 'Sprint 80', or a full iteration path.",
+            )
         else:
             command.add_argument(
                 "--id", required=True, type=positive_integer, dest="item_id"
             )
             command.add_argument("--revision", required=True, type=positive_integer)
+            command.add_argument(
+                "--assigned-to",
+                help="Azure Boards assignee by display name or unique name.",
+            )
+            command.add_argument(
+                "--iteration",
+                help="Full iteration path, or a sprint name such as 'Sprint 80'.",
+            )
         if name == "link":
             command.add_argument("--relation", required=True, choices=RELATIONS)
             command.add_argument("--target", required=True, type=positive_integer)
@@ -469,6 +501,23 @@ def main(argv: list[str] | None = None) -> int:
             options["fields"] = (
                 read_fields(args.fields) if hasattr(args, "fields") else {}
             )
+            assigned_to = options.pop("assigned_to", None)
+            if assigned_to:
+                options["fields"][ASSIGNEE_FIELD] = assigned_to
+            sprint = options.pop("sprint", None)
+            iteration = options.pop("iteration", None)
+            if sprint:
+                options["fields"]["System.IterationPath"] = (
+                    sprint
+                    if "\\" in sprint
+                    else f"{boards.project}\\{sprint}"
+                )
+            if iteration:
+                options["fields"]["System.IterationPath"] = (
+                    iteration
+                    if "\\" in iteration
+                    else f"{boards.project}\\{iteration}"
+                )
             output = boards.change(args.command, **options)
         print(json.dumps(output, ensure_ascii=True, allow_nan=False, indent=2))
         return 0

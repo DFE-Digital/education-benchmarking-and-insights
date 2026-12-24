@@ -11,6 +11,11 @@ The wrapper uses the current Azure CLI login. Complete `az login` separately,
 using the organisation's approved tenant and MFA process. The wrapper does not
 accept, retrieve or store credentials.
 
+The user must complete `az login` separately as setup, before agent use.
+Agents must not start `az login`, open a browser sign-in flow or request credentials.
+Before an Azure Boards operation, agents must run `az account show --only-show-errors --output none`.
+Authentication and permission failures must stop the operation for human review.
+
 On Windows, a batch-file Azure CLI launcher must have the bundled `python.exe`
 provided by the Azure CLI installer. The wrapper invokes that interpreter directly
 to avoid `cmd.exe` interpreting URLs or paths as shell commands.
@@ -27,8 +32,8 @@ Global options must precede the command.
 | Command | Required options | Optional options | Behaviour |
 | :--- | :--- | :--- | :--- |
 | `get` | `--ids ID [ID ...]` | `--details` | Reads up to 200 distinct IDs in one batch, preserving requested order and removing duplicate IDs. |
-| `create` | `--type TYPE --fields PATH` | `--parent ID --apply` | Creates one item. The fields must include `System.Title`. A supplied parent is linked in the same request. |
-| `update` | `--id ID --revision REV --fields PATH` | `--apply` | Patches only the supplied fields, guarded by the supplied revision. |
+| `create` | `--type TYPE --fields PATH` | `--parent ID --assigned-to USER --sprint SPRINT --apply` | Creates one item. The fields must include `System.Title`. A supplied parent is linked in the same request. |
+| `update` | `--id ID --revision REV --fields PATH` | `--assigned-to USER --iteration SPRINT --apply` | Patches only the supplied fields, guarded by the supplied revision. |
 | `link` | `--id ID --revision REV --relation TYPE --target ID` | `--apply` | Adds a `parent`, `related` or `predecessor` link. Existing identical links are a no-op; reparenting is refused. |
 
 Reads return JSON summaries with ID, revision, title, type and state. `--details`
@@ -109,6 +114,18 @@ area or assign a sprint.
 python @boards create --type 'User Story' --parent 12345 --fields "$env:TEMP\azure-boards-fields.json"
 python @boards link --id 12346 --revision 1 --relation predecessor --target 12347
 ```
+
+The convenience options simplify the most frequent workflow:
+
+```powershell
+python @boards create --type 'User Story' --parent 12345 --assigned-to murdo.moyse --sprint 'Sprint 80' --fields "$env:TEMP\azure-boards-fields.json"
+python @boards update --id 12346 --revision 1 --assigned-to murdo.moyse --iteration 'Sprint 80' --fields "$env:TEMP\azure-boards-fields.json"
+```
+
+`--assigned-to` accepts a display name or Azure Boards unique name. `murdo.moyse`
+is accepted as the shorthand for `murdo.moyse@education.gov.uk`. `--sprint` and
+`--iteration` accept a full iteration path or a sprint name. A sprint name is
+prefixed with the selected project name.
 
 These are previews. Add `--apply` only after approval. For a predecessor link,
 the target is the item that must precede the source item.

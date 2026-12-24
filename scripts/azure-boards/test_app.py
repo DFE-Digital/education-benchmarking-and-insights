@@ -48,11 +48,13 @@ class BoardsCliTests(unittest.TestCase):
         self.fields_path.write_text(json.dumps(values), encoding="utf-8")
         return str(self.fields_path)
 
-    def invoke(self, *arguments: str) -> tuple[int, str]:
+    def invoke(
+        self, *arguments: str, project: str = PROJECT
+    ) -> tuple[int, str]:
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             status = app.main(
-                ["--organization", ORGANIZATION, "--project", PROJECT, *arguments]
+                ["--organization", ORGANIZATION, "--project", project, *arguments]
             )
         return status, output.getvalue()
 
@@ -72,6 +74,92 @@ class BoardsCliTests(unittest.TestCase):
         self.assertEqual(json.loads(output)["mode"], "dry-run")
         self.assertNotIn("Private draft content", output)
         request.assert_not_called()
+
+    @patch.object(app.AzureCli, "request")
+    def test_create_accepts_assignee_and_sprint_options(self, request):
+        status, output = self.invoke(
+            "create",
+            "--type",
+            "User Story",
+            "--parent",
+            "100",
+            "--assigned-to",
+            "murdo.moyse",
+            "--sprint",
+            "Sprint 80",
+            "--fields",
+            self.fields({"System.Title": "Add agent tooling"}),
+        )
+
+        self.assertEqual(status, 0)
+        preview = json.loads(output)
+        request.assert_not_called()
+        self.assertEqual(preview["relation"], "parent")
+        self.assertEqual(preview["target"], 100)
+        self.assertIn("System.AssignedTo", preview["field_names"])
+        self.assertIn("System.IterationPath", preview["field_names"])
+
+    @patch.object(app.AzureCli, "request")
+    def test_update_accepts_assignee_and_iteration_options(self, request):
+        request.side_effect = [
+            batch(
+                work_item(
+                    101,
+                    revision=3,
+                    fields={"System.TeamProject": "s198-DfE-Benchmarking-service"},
+                )
+            ),
+            {"id": 101},
+            batch(
+                work_item(
+                    101,
+                    revision=4,
+                    fields={
+                        "System.TeamProject": "s198-DfE-Benchmarking-service",
+                        "System.Title": "Updated story",
+                        "System.AssignedTo": {
+                            "uniqueName": "murdo.moyse@education.gov.uk"
+                        },
+                        "System.IterationPath":
+                            "s198-DfE-Benchmarking-service\\Sprint 80",
+                    },
+                )
+            ),
+        ]
+
+        status, output = self.invoke(
+            "update",
+            "--id",
+            "101",
+            "--revision",
+            "3",
+            "--assigned-to",
+            "murdo.moyse",
+            "--iteration",
+            "Sprint 80",
+            "--fields",
+            self.fields({"System.Title": "Updated story"}),
+            "--apply",
+            project="s198-DfE-Benchmarking-service",
+        )
+
+        self.assertEqual(status, 0)
+        self.assertTrue(json.loads(output)["verified"])
+        patch_body = request.call_args_list[1].args[2]
+        assigned_field = next(
+            operation
+            for operation in patch_body
+            if operation["path"].endswith("/System.AssignedTo")
+        )
+        iteration_field = next(
+            operation
+            for operation in patch_body
+            if operation["path"].endswith("/System.IterationPath")
+        )
+        self.assertEqual(assigned_field["value"], "murdo.moyse")
+        self.assertEqual(
+            iteration_field["value"], "s198-DfE-Benchmarking-service\\Sprint 80"
+        )
 
     @patch.object(app.AzureCli, "request")
     def test_create_adds_parent_atomically_and_reads_saved_item_back(self, request):
