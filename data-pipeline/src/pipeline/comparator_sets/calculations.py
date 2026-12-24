@@ -1,11 +1,11 @@
-import logging
-
 import numpy as np
 import pandas as pd
 
+from pipeline.utils.log import setup_logger
+
 from .config import *
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def prepare_data(data: pd.DataFrame) -> pd.DataFrame:

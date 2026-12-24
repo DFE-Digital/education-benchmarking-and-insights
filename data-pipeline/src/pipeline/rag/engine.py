@@ -20,7 +20,7 @@ def init_worker(processed_data: pd.DataFrame, comparator_map: Dict[str, dict]):
     Initializer for each worker process. Caches data once per process.
     """
     global _WORKER_GLOBALS
-    logger.info(f"Initializing worker process: {os.getpid()}")
+    logger.debug(f"Initializing worker process: {os.getpid()}")
     _WORKER_GLOBALS["processed_data"] = processed_data
     _WORKER_GLOBALS["column_cache"] = CategoryColumnCache(processed_data.columns)
     _WORKER_GLOBALS["comparator_map"] = comparator_map
@@ -45,7 +45,9 @@ def run_rag_for_urn_worker(school_urn: str) -> list:
         return list(results_generator)
 
     except Exception as e:
-        logger.error(f"Error processing URN {school_urn} in worker {os.getpid()}: {e}")
+        logger.exception(
+            f"Error processing URN {school_urn} in worker {os.getpid()}: {e}"
+        )
         return []
 
 
@@ -77,7 +79,9 @@ def _run_rag_computation_engine(
             )
             all_results = list(rag_generator)
         except Exception as e:
-            logger.error(f"Failed to calculate RAG for target URN {target_urn}: {e}")
+            logger.exception(
+                f"Failed to calculate RAG for target URN {target_urn}: {e}"
+            )
             return empty_rag_df
     else:
         # --- Parallelised ---
@@ -104,7 +108,7 @@ def _run_rag_computation_engine(
 
             all_results = list(itertools.chain.from_iterable(results_list_of_lists))
         except Exception as e:
-            logger.error("Parallel RAG calculation failed: {e}", exc_info=True)
+            logger.error(f"Parallel RAG calculation failed: {e}", exc_info=True)
             return empty_rag_df
 
     return pd.DataFrame(all_results).set_index("URN") if all_results else empty_rag_df

@@ -1,4 +1,3 @@
-import logging
 from warnings import simplefilter
 
 import numpy as np
@@ -21,11 +20,12 @@ from pipeline.pre_processing.common.part_year import (
     map_has_building_comparator_data,
     map_has_pupil_comparator_data,
 )
+from pipeline.utils.log import setup_logger
 
 simplefilter(action="ignore", category=pd.errors.PerformanceWarning)
 simplefilter(action="ignore", category=FutureWarning)
 
-logger = logging.getLogger("aar")
+logger = setup_logger(__name__)
 
 
 def prepare_aar_data(aar_path, year: int):

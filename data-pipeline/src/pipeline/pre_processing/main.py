@@ -377,6 +377,9 @@ def pre_process_all_schools(run_type, run_id, data_ref):
 
     insert_trusts(run_type, run_id, academies)
     mask = academies.index.duplicated(keep=False) & ~academies["Valid To"].isna()
+    dropped_transitioning = int(mask.sum())
+    if dropped_transitioning:
+        logger.info(f"Filtered out {dropped_transitioning} transitioning academy rows.")
     academies = academies[~mask]
     # TODO: this overwrites the previous one inc. transitioning academies.
     write_blob(
@@ -387,6 +390,11 @@ def pre_process_all_schools(run_type, run_id, data_ref):
 
     all_schools = pd.concat([academies, maintained_schools], axis=0)
     # TODO: Shouldn't need to filter this out
+    missing_fin_pos = int(all_schools["Financial Position"].isna().sum())
+    if missing_fin_pos:
+        logger.warning(
+            f"Filtered out {missing_fin_pos} school rows with missing Financial Position."
+        )
     all_schools = all_schools[~all_schools["Financial Position"].isna()]
     stats_collector.collect_combined_school_counts(all_schools)
 

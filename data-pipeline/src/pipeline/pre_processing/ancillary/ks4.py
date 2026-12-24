@@ -1,11 +1,10 @@
-import logging
-
 import numpy as np
 import pandas as pd
 
 from pipeline import input_schemas
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def prepare_ks4_data(ks4_path):

@@ -1,10 +1,9 @@
-import logging
-
 import pandas as pd
 
 from pipeline.input_schemas.bfr import bfr_3y_cols, bfr_sofa_cols
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def load_bfr_sofa(bfr_sofa_data_path, current_year) -> pd.DataFrame:

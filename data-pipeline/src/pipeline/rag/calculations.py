@@ -211,6 +211,7 @@ def process_single_urn(
     This function is designed to be called by both serial and parallel executors.
     """
     if target_school.get("Partial Years Present", False):
+        logger.debug(f"Skipping URN {school_urn}: partial years present")
         return
 
     try:

@@ -1,11 +1,10 @@
-import logging
-
 import pandas as pd
 from pandas._typing import FilePath, ReadCsvBuffer
 
 from pipeline.input_schemas import high_exec_pay, high_exec_pay_column_mappings
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def build_high_exec_pay_data(
