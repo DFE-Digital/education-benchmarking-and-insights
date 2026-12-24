@@ -41,10 +41,10 @@ def build_transparency_files(
     # 1. Read Raw CFR Data
     schema = input_schemas.cfr_raw_cols.get(year, input_schemas.cfr_raw_cols["default"])
     cfr_raw = pd.read_csv(cfr_raw_blob, usecols=schema.keys(), dtype=schema)
-    logger.info(f"Loaded raw CFR data. Shape: {cfr_raw.shape}")
+    logger.debug(f"Loaded raw CFR data. Shape: {cfr_raw.shape}")
 
     # 2. Add DNS rows for federations and join ancillary data
-    logger.info("Building federation context...")
+    logger.debug("Building federation context...")
     cfr_federations_with_context = build_federation_context(
         cfr_raw=cfr_raw,
         gias=gias,
@@ -61,19 +61,19 @@ def build_transparency_files(
         ilr=ilr,
         gias_links=gias_links,
     )
-    logger.info(f"Built federation context. Shape: {cfr_federations_with_context.shape}")
+    logger.debug(f"Built federation context. Shape: {cfr_federations_with_context.shape}")
 
     # 3. Create additive columns
-    logger.info("Merging CFR raw data and adding financials...")
+    logger.debug("Merging CFR raw data and adding financials...")
     cfr_raw_fin = cfr_raw.copy().rename(columns={"LEAEstab": "LAEstab"})
     merged = cfr_federations_with_context.merge(
         cfr_raw_fin, on="LAEstab", how="left", suffixes=("", "_raw")
     )
     mergedworking = add_financials(merged)
-    logger.info(f"Financials added. Merged working dataframe shape: {mergedworking.shape}")
+    logger.debug(f"Financials added. Merged working dataframe shape: {mergedworking.shape}")
 
     # 4. Format final dataframe for the transparency file and data pipeline
-    logger.info("Formatting final dataframes for SFB Maintained, Master List, and Download File...")
+    logger.debug("Formatting final dataframes for SFB Maintained, Master List, and Download File...")
     sfb_maintained = build_sfb_maintained(mergedworking, lookup_la)
     master_list = build_maintained_schools_master_list(sfb_maintained, year=year)
     download_file = build_maintained_schools_download_file(sfb_maintained, year=year)

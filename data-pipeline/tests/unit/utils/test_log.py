@@ -4,28 +4,41 @@ from io import StringIO
 
 from pythonjsonlogger.json import JsonFormatter
 
-from pipeline.utils.log import setup_logger
+from pipeline.utils.log import PrettyFormatter, log_context, setup_logger
+
+
+def _find_handler(logger: logging.Logger) -> logging.StreamHandler:
+    current = logger
+    while current:
+        if current.handlers:
+            return current.handlers[0]
+        current = current.parent
+    raise AssertionError(f"No handler found for logger {logger.name}")
 
 
 def _emit_exception_and_capture(logger: logging.Logger) -> str:
     stream = StringIO()
-    logger.handlers[0].setStream(stream)
+    handler = _find_handler(logger)
+    previous_stream = handler.setStream(stream)
     try:
-        raise ValueError("boom")
-    except ValueError:
-        logger.exception("something failed")
-    return stream.getvalue()
+        try:
+            raise ValueError("boom")
+        except ValueError:
+            logger.exception("something failed")
+        return stream.getvalue()
+    finally:
+        if previous_stream is not None:
+            handler.setStream(previous_stream)
 
 
 def test_setup_logger_uses_json_formatter_by_default(monkeypatch):
     monkeypatch.delenv("ENV", raising=False)
     monkeypatch.delenv("LOG_FORMAT", raising=False)
 
-    logger = setup_logger("test.log.default")
-    logger.handlers.clear()
-    logger = setup_logger("test.log.default")
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.log.default")
 
-    assert isinstance(logger.handlers[0].formatter, JsonFormatter)
+    assert isinstance(_find_handler(logger).formatter, JsonFormatter)
     output = _emit_exception_and_capture(logger)
     parsed = json.loads(output)
     assert parsed["levelname"] == "ERROR"
@@ -37,13 +50,12 @@ def test_setup_logger_uses_pretty_formatter_in_dev(monkeypatch):
     monkeypatch.setenv("ENV", "dev")
     monkeypatch.delenv("LOG_FORMAT", raising=False)
 
-    logger = setup_logger("test.log.dev")
-    logger.handlers.clear()
-    logger = setup_logger("test.log.dev")
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.log.dev")
 
-    assert not isinstance(logger.handlers[0].formatter, JsonFormatter)
+    assert isinstance(_find_handler(logger).formatter, PrettyFormatter)
     output = _emit_exception_and_capture(logger)
-    assert "ERROR [test.log.dev] something failed" in output
+    assert output.startswith("ERROR [test.log.dev] something failed")
     assert "Traceback (most recent call last):" in output
     assert "ValueError: boom" in output
 
@@ -52,15 +64,80 @@ def test_setup_logger_respects_log_format_override(monkeypatch):
     monkeypatch.setenv("ENV", "dev")
     monkeypatch.setenv("LOG_FORMAT", "json")
 
-    logger = setup_logger("test.log.override_json")
-    logger.handlers.clear()
-    logger = setup_logger("test.log.override_json")
-    assert isinstance(logger.handlers[0].formatter, JsonFormatter)
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.log.override_json")
+    assert isinstance(_find_handler(logger).formatter, JsonFormatter)
 
     monkeypatch.delenv("ENV", raising=False)
     monkeypatch.setenv("LOG_FORMAT", "pretty")
 
-    logger = setup_logger("test.log.override_pretty")
-    logger.handlers.clear()
-    logger = setup_logger("test.log.override_pretty")
-    assert not isinstance(logger.handlers[0].formatter, JsonFormatter)
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.log.override_pretty")
+    assert isinstance(_find_handler(logger).formatter, PrettyFormatter)
+
+
+def test_log_context_attaches_fields_to_json_and_resets(monkeypatch):
+    monkeypatch.delenv("ENV", raising=False)
+    monkeypatch.delenv("LOG_FORMAT", raising=False)
+
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.log.context_json")
+
+    stream = StringIO()
+    handler = _find_handler(logger)
+    previous_stream = handler.setStream(stream)
+    try:
+        with log_context(run_id=2025, run_type="default", empty=None):
+            logger.info("inside context")
+        logger.info("outside context")
+    finally:
+        if previous_stream is not None:
+            handler.setStream(previous_stream)
+
+    lines = [json.loads(line) for line in stream.getvalue().strip().splitlines()]
+    assert lines[0]["run_id"] == "2025"
+    assert lines[0]["run_type"] == "default"
+    assert "empty" not in lines[0]
+    assert "run_id" not in lines[1]
+
+
+def test_pretty_formatter_omits_timestamp_and_context(monkeypatch):
+    monkeypatch.setenv("ENV", "dev")
+    monkeypatch.delenv("LOG_FORMAT", raising=False)
+
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.log.context_pretty")
+
+    with log_context(run_id="2025", run_type="default"):
+        output = _emit_exception_and_capture(logger)
+
+    first_line = output.splitlines()[0]
+    assert first_line == "ERROR [test.log.context_pretty] something failed"
+    assert "Traceback (most recent call last):" in output
+
+
+def test_pipeline_child_logger_shares_parent_handler(monkeypatch):
+    monkeypatch.delenv("ENV", raising=False)
+    monkeypatch.delenv("LOG_FORMAT", raising=False)
+
+    logging.getLogger("pipeline").handlers.clear()
+    child = setup_logger("pipeline.test.child")
+
+    assert child.handlers == []
+    assert len(logging.getLogger("pipeline").handlers) == 1
+    output = _emit_exception_and_capture(child)
+    parsed = json.loads(output)
+    assert parsed["name"] == "pipeline.test.child"
+
+
+def test_setup_logger_reconciles_formatter_on_env_change(monkeypatch):
+    monkeypatch.delenv("ENV", raising=False)
+    monkeypatch.delenv("LOG_FORMAT", raising=False)
+
+    logging.getLogger("pipeline").handlers.clear()
+    logger = setup_logger("pipeline.test.reconcile")
+    assert isinstance(_find_handler(logger).formatter, JsonFormatter)
+
+    monkeypatch.setenv("ENV", "dev")
+    setup_logger("pipeline.test.reconcile")
+    assert isinstance(_find_handler(logger).formatter, PrettyFormatter)

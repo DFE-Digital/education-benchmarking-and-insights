@@ -67,7 +67,7 @@ def load_s251_budget(
         reader_config_by_year=la_budget_reader_config,
         raw_column_mappings_by_year=input_schemas.la_budget_raw_column_mappings,
     )
-    logger.info(f"Loaded S251 budget raw shape: {df.shape}")
+    logger.debug(f"Loaded S251 budget raw shape: {df.shape}")
     return df
 
 
@@ -83,5 +83,5 @@ def load_s251_outturn(
         reader_config_by_year=la_outturn_reader_config,
         raw_column_mappings_by_year=input_schemas.la_outturn_raw_column_mappings,
     )
-    logger.info(f"Loaded S251 outturn raw shape: {df.shape}")
+    logger.debug(f"Loaded S251 outturn raw shape: {df.shape}")
     return df

@@ -12,8 +12,10 @@ from azure.core.exceptions import (
 from azure.storage.blob import BlobServiceClient
 from azure.storage.queue import QueueClient, QueueServiceClient
 
+from pipeline.utils.log import setup_logger
+
 azure_logger = logging.getLogger("azure")
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 azure_logger.setLevel(logging.WARNING)
 
 
@@ -47,10 +49,10 @@ def connect_to_queue(queue_service_client, queue_name) -> QueueClient:
     try:
         queue = queue_service_client.get_queue_client(queue_name)
     except ClientAuthenticationError:
-        logging.error("Azure Authentication failed. Please check your credentials.")
+        logger.error("Azure Authentication failed. Please check your credentials.")
         return None
     except ResourceNotFoundError:
-        logging.error(f"The queue '{queue_name}' was not found.")
+        logger.error(f"The queue '{queue_name}' was not found.")
         return None
     with suppress(ResourceExistsError):
         queue.create_queue()
@@ -73,12 +75,8 @@ def get_blob(container_name: str, blob_name: str, encoding=None) -> BytesIO | St
     blob_client = container_client.get_blob_client(blob_name)
 
     content = blob_client.download_blob(encoding=encoding).readall()
-    properties = blob_client.get_blob_properties()
-    size = properties.size
-    name = properties.name
-    content_md5 = properties.content_settings.content_md5
-    md5_hash = content_md5.hex() if content_md5 else "None"
-    logger.info(f"Downloaded blob: {name=} {size=} {md5_hash=}")
+    size_mb = blob_client.get_blob_properties().size / (1024 * 1024)
+    logger.info(f"Downloaded blob: {container_name}/{blob_name} ({size_mb:.2f} MB)")
 
     return BytesIO(content) if encoding is None else StringIO(content)
 
@@ -91,7 +89,7 @@ def try_get_blob(
         io_blob_content = get_blob(container_name, blob_name, encoding)
         return io_blob_content
     except ResourceNotFoundError:
-        logger.debug(f"'{blob_name=}' does not exist, skipping download")
+        logger.info(f"Optional blob '{container_name}/{blob_name}' not found, skipping")
         return None
 
 

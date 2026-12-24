@@ -66,7 +66,9 @@ def run_rag_pipeline(
             logger.warning("No RAG results to combine or insert")
 
     except Exception as e:
-        logger.error(f"Critical error during RAG computation: {e}", exc_info=True)
+        logger.error(
+            f"Critical error during RAG computation for {run_type}/{run_id}: {e}"
+        )
         raise
 
     total_duration = time.time() - overall_start_time
@@ -98,6 +100,13 @@ def run_user_defined_rag_pipeline(
 
         # STEP 2: PREPARE INPUTS FOR THE ENGINE
         valid_urns = [urn for urn in comparator_set if urn in processed_data.index]
+        missing_urns = [
+            urn for urn in comparator_set if urn not in processed_data.index
+        ]
+        if missing_urns:
+            logger.warning(
+                f"Excluded {len(missing_urns)} comparator URNs not found in {year} data: {missing_urns}"
+            )
         if not valid_urns:
             raise ValueError("No valid comparator URNs found in the dataset")
 
@@ -128,7 +137,7 @@ def run_user_defined_rag_pipeline(
 
     except Exception as e:
         logger.error(
-            f"Critical error during user-defined RAG computation: {e}", exc_info=True
+            f"Critical error during user-defined RAG computation for {target_urn}: {e}"
         )
         raise
 

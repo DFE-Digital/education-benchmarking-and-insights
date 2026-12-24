@@ -1,11 +1,10 @@
-import logging
-
 import numpy as np
 import pandas as pd
 
 from pipeline import input_schemas
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def prepare_ks4_data(ks4_path):
@@ -17,7 +16,7 @@ def prepare_ks4_data(ks4_path):
             na_values=["NP", "NE", "SUPP", "LOWCOV"],
             engine="calamine",
         )
-        logger.info(f"KS4 Data raw shape: {ks4.shape}")
+        logger.debug(f"KS4 Data raw shape: {ks4.shape}")
 
         ks4.rename(
             columns=input_schemas.ks4_column_mappings["default"],
@@ -68,7 +67,7 @@ def prepare_la_ks4_data(ks4_path, year: int) -> tuple[pd.DataFrame, float]:
         na_values=["NP", "NE", "SUPP", "LOWCOV"],
         engine="calamine",
     )
-    logger.info(f"LA KS4 Data raw shape: {ks4.shape}")
+    logger.debug(f"LA KS4 Data raw shape: {ks4.shape}")
 
     ks4.rename(columns=column_mappings, inplace=True)
     ks4["AverageAttainment"] = pd.to_numeric(
