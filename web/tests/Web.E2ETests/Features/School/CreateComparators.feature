@@ -1,5 +1,4 @@
-@DSISignIn
-Feature: School create comparator set
+﻿Feature: School create comparator set
 
     Background:
         Given I am on create comparators page for school with URN '777042'

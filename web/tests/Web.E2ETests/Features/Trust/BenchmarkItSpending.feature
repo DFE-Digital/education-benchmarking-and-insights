@@ -1,5 +1,4 @@
-@DSISignIn
-Feature: Trust benchmark IT spending
+﻿Feature: Trust benchmark IT spending
 
     Background:
         Given I am on the service home
