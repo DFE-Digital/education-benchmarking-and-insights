@@ -12,6 +12,7 @@ This file defines strictly AI-specific operational guidelines and guardrails for
 - **Source Control**: Do not stage or commit changes unless specifically requested. Follow existing commit message styles.
 - **Surgical Updates**: Prioritize localized, targeted changes over broad refactors. Align strictly with the established architectural direction of the module being modified.
 - **Verification is Mandatory**: A task is not complete until its behavioral correctness is verified through automated tests and its structural integrity is confirmed within the project context.
+- **Azure Boards Utility**: Use `scripts\azure-boards\app.py` for Azure Boards work-item reads and writes. Read [scripts/azure-boards/README.md](./scripts/azure-boards/README.md) before use. Writes require explicit user approval; preview them with dry-run mode and add `--apply` only after approval.
 
 ## Documentation Standards
 

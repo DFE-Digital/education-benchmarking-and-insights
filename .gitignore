@@ -13,6 +13,9 @@ Thumbs.db
 # IDEs & Editors
 # ==========================================
 .agents
+.github/*
+!.github/agents/
+data-regression-tests/reports
 skills-lock.json
 .idea/
 **/.idea/
@@ -162,3 +165,4 @@ data-pipeline/tests/output/
 web/**/appsettings.*.json
 chart-renderer/local.settings.json
 platform/**/local.settings.json
+presentations
