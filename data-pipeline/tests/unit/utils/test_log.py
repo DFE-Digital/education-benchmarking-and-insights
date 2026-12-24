@@ -4,13 +4,7 @@ from io import StringIO
 
 from pythonjsonlogger.json import JsonFormatter
 
-from pipeline.utils.log import (
-    PrettyFormatter,
-    get_log_context,
-    log_context,
-    set_log_context,
-    setup_logger,
-)
+from pipeline.utils.log import PrettyFormatter, log_context, setup_logger
 
 
 def _find_handler(logger: logging.Logger) -> logging.StreamHandler:
@@ -107,7 +101,7 @@ def test_log_context_attaches_fields_to_json_and_resets(monkeypatch):
     assert "run_id" not in lines[1]
 
 
-def test_log_context_formats_pretty_prefix(monkeypatch):
+def test_pretty_formatter_omits_timestamp_and_context(monkeypatch):
     monkeypatch.setenv("ENV", "dev")
     monkeypatch.delenv("LOG_FORMAT", raising=False)
 
@@ -118,8 +112,7 @@ def test_log_context_formats_pretty_prefix(monkeypatch):
         output = _emit_exception_and_capture(logger)
 
     first_line = output.splitlines()[0]
-    assert first_line.startswith("ERROR [test.log.context_pretty] something failed")
-    assert "[default:2025]" in first_line
+    assert first_line == "ERROR [test.log.context_pretty] something failed"
     assert "Traceback (most recent call last):" in output
 
 
@@ -148,14 +141,3 @@ def test_setup_logger_reconciles_formatter_on_env_change(monkeypatch):
     monkeypatch.setenv("ENV", "dev")
     setup_logger("pipeline.test.reconcile")
     assert isinstance(_find_handler(logger).formatter, PrettyFormatter)
-
-
-def test_get_and_set_log_context():
-    with log_context(run_id="2025", run_type="default"):
-        captured = get_log_context()
-    assert get_log_context() == {}
-    try:
-        set_log_context(captured)
-        assert get_log_context() == {"run_id": "2025", "run_type": "default"}
-    finally:
-        set_log_context({})

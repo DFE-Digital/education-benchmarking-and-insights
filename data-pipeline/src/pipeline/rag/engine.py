@@ -1,11 +1,13 @@
 import itertools
 import os
+import sys
+import time
 from multiprocessing import Pool
-from typing import Dict, Optional
+from typing import Dict, Iterable, Optional
 
 import pandas as pd
 
-from pipeline.utils.log import get_log_context, set_log_context, setup_logger
+from pipeline.utils.log import setup_logger
 
 from .calculations import RAG_RESULT_COLUMNS, CategoryColumnCache, process_single_urn
 
@@ -15,17 +17,11 @@ logger = setup_logger(__name__)
 _WORKER_GLOBALS = {}
 
 
-def init_worker(
-    processed_data: pd.DataFrame,
-    comparator_map: Dict[str, dict],
-    log_ctx: Optional[dict[str, str]] = None,
-):
+def init_worker(processed_data: pd.DataFrame, comparator_map: Dict[str, dict]):
     """
     Initializer for each worker process. Caches data once per process.
     """
     global _WORKER_GLOBALS
-    if log_ctx:
-        set_log_context(log_ctx)
     logger.debug(f"Initializing worker process: {os.getpid()}")
     _WORKER_GLOBALS["processed_data"] = processed_data
     _WORKER_GLOBALS["column_cache"] = CategoryColumnCache(processed_data.columns)
@@ -55,6 +51,45 @@ def run_rag_for_urn_worker(school_urn: str) -> list:
             "Error processing URN %s in worker %s", school_urn, os.getpid()
         )
         return []
+
+
+def _iter_with_progress(
+    results_iter: Iterable[list],
+    total: int,
+    bar_width: int = 20,
+) -> list[list]:
+    """Collect parallel worker results while showing local TTY or milestone progress."""
+    is_tty = sys.stderr.isatty()
+    start = time.monotonic()
+    last_draw = 0.0
+    next_milestone = 25
+    collected: list[list] = []
+
+    for done, item in enumerate(results_iter, start=1):
+        collected.append(item)
+        pct = (done / total) * 100
+        now = time.monotonic()
+
+        if is_tty:
+            if done == total or (now - last_draw) >= 0.2:
+                filled = int(bar_width * done // total)
+                bar = "#" * filled + "-" * (bar_width - filled)
+                elapsed = now - start
+                sys.stderr.write(
+                    f"\rRAG [{bar}] {pct:3.0f}% ({done:,}/{total:,}) {elapsed:.1f}s"
+                )
+                sys.stderr.flush()
+                last_draw = now
+        elif pct >= next_milestone:
+            logger.info("RAG progress: %d/%d schools (%.0f%%)", done, total, pct)
+            while next_milestone <= pct:
+                next_milestone += 25
+
+    if is_tty and total > 0:
+        sys.stderr.write("\n")
+        sys.stderr.flush()
+
+    return collected
 
 
 def _run_rag_computation_engine(
@@ -99,15 +134,19 @@ def _run_rag_computation_engine(
         try:
             num_processes = os.cpu_count() or 2
             logger.debug(f"Utilizing {num_processes} worker processes.")
-            pool_init_args = (processed_data, comparator_map, get_log_context())
+            pool_init_args = (processed_data, comparator_map)
+            chunksize = max(1, len(schools_to_process) // (num_processes * 20))
 
             with Pool(
                 processes=num_processes,
                 initializer=init_worker,
                 initargs=pool_init_args,
             ) as pool:
-                results_list_of_lists = pool.map(
-                    run_rag_for_urn_worker, schools_to_process
+                results_iter = pool.imap(
+                    run_rag_for_urn_worker, schools_to_process, chunksize=chunksize
+                )
+                results_list_of_lists = _iter_with_progress(
+                    results_iter, total=len(schools_to_process)
                 )
 
             all_results = list(itertools.chain.from_iterable(results_list_of_lists))
