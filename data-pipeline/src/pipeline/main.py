@@ -8,8 +8,6 @@ from azure.core.exceptions import ResourceNotFoundError
 from azure.storage.queue import QueueClient, QueueMessage
 from dotenv import load_dotenv
 
-from pipeline.utils.stats import stats_collector
-
 load_dotenv()
 
 from pipeline.comparator_sets import run_comparator_sets_pipeline
@@ -17,6 +15,7 @@ from pipeline.laa_risk_scores import run_laa_risk_scores_pipeline
 from pipeline.pre_processing import pre_process_custom_data, pre_process_data
 from pipeline.rag import run_rag_pipeline, run_user_defined_rag_pipeline
 from pipeline.utils.log import log_context, setup_logger
+from pipeline.utils.stats import stats_collector
 from pipeline.utils.message import (
     DefaultMessage,
     MessageType,
@@ -24,6 +23,7 @@ from pipeline.utils.message import (
     check_run_until_gate,
     get_message_type,
 )
+from pipeline.utils.stats import stats_collector
 from pipeline.utils.storage import (
     complete_queue_name,
     connect_to_queue,
@@ -33,7 +33,7 @@ from pipeline.utils.storage import (
     worker_queue_name,
 )
 
-logger = setup_logger("fbit-data-pipeline")
+logger = setup_logger("pipeline.main" if __name__ == "__main__" else __name__)
 message_visibility_timeout = 300
 
 
