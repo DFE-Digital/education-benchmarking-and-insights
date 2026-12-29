@@ -2,7 +2,8 @@ namespace Web.A11yTests;
 
 public static class TestOrganisations
 {
-    public const string LocalAuthorityCode = "006";    public const string LocalAuthoritySchool = "990033";
+    public const string LocalAuthorityCode = "006";
+    public const string LocalAuthoritySchool = "990033";
 
     private const string LocalAuthority = "002: FBIT TEST - Local Authority";
     private const string MultiAcademyTrust = "010: FBIT TEST - Multi-Academy Trust";
