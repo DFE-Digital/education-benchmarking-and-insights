@@ -92,7 +92,7 @@ public class CreateComparatorsSteps(PageDriver driver)
     public async Task ThenTheSchoolHomePageIsDisplayed()
     {
         Assert.NotNull(_schoolHomepage);
-        await _schoolHomepage.IsDisplayed(isUserDefinedComparator: true);
+        await _schoolHomepage.IsDisplayed(isUserDefinedComparator: true, hasPerformanceIndicators: true);
     }
 
     private async Task SelectTheOptionByAndClickContinue(ComparatorsByTypes type)

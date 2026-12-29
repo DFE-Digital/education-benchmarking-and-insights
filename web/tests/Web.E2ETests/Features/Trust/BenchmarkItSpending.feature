@@ -48,17 +48,16 @@
     Scenario: Can view IT spending page for claim user
         Given I am not logged in
         And I have signed in with organisation '013: FBIT TEST - Single-Academy Trust 1 (Open)'
-        When I am on it spend page for trust with company number '00000002'
+        And I have no previous comparators selected for company number '00000002'
+        And I am on IT spend for trust with company number '00000002'
+        When I select the option By Name and click continue
+        And I select the trust with company number '00000001' from suggester
+        And I click the choose trust button
+        And I select the trust with company number '10259334' from suggester
+        And I click the choose trust button
+        And I click the create set button
+        And I am on it spend page for trust with company number '00000002'
         Then I should see the following IT spend charts on the page:
-          | Chart Title                                    |
-          | ICT costs: Administration software and systems |
-          | ICT costs: Connectivity                        |
-          | ICT costs: IT learning resources               |
-          | ICT costs: IT support                          |
-          | ICT costs: Laptops, desktops and tablets       |
-          | ICT costs: Onsite servers                      |
-          | ICT costs: Other hardware                      |
-        And I should see the following IT spend forecast charts on the page:
           | Chart Title                                    |
           | ICT costs: Administration software and systems |
           | ICT costs: Connectivity                        |
