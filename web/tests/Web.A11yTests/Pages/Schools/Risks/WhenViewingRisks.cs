@@ -12,7 +12,7 @@ public class WhenViewingRisks(
 {
     protected override string PageUrl => $"/local-authority/{TestOrganisations.LocalAuthorityCode}/risks/school/{TestOrganisations.LocalAuthoritySchool}";
 
-    [Fact(Skip = "Test schools have no risk indicator data in the shared test environment")]
+    [Fact]
     public async Task ThenThereAreNoAccessibility()
     {
         await GoToPage();
