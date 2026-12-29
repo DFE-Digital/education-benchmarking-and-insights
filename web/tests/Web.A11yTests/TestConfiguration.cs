@@ -30,19 +30,9 @@ public static class TestConfiguration
 
     public static bool Headless => Instance.GetValue<bool?>("Headless") ?? true;
 
-    public static AuthenticationSettings Authentication => Instance.GetSection(nameof(Authentication)).Get<AuthenticationSettings>() ??
-                                                           throw new InvalidOperationException(
-                                                               "Authentication settings missing from configuration");
-
     public record ApiEndpoint
     {
         public string? Host { get; init; }
         public string? Key { get; init; }
-    }
-
-    public record AuthenticationSettings
-    {
-        public string Username { get; init; } = string.Empty;
-        public string Password { get; init; } = string.Empty;
     }
 }

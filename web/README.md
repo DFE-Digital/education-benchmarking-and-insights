@@ -335,10 +335,6 @@ Add the following configuration in `appsettings.local.json` in the root of `Web.
   "Benchmark": {
     "Host": "[INSERT URL OF BENCHMARK API]",
     "Key": "[INSERT BENCHMARK API KEY]"
-  },
-  "Authentication": {
-    "Username": "[INSERT DSI USERNAME]",
-    "Password": "[INSERT DSI PASSWORD]"
   }
 }
 ```
@@ -351,16 +347,7 @@ dotnet test tests\Web.A11yTests
 
 _Playwright is used for end-to-end and accessibility testing which opens a browser and navigates like a user._
 
-> **NOTE:** Running _all_ accessibility tests locally using DSI credentials that are not configured to be able to access
-> the
-> school defined in config will result in test failures for those in the `CustomData` and `FinancialPlanning` xUnit
-> categories
-> unless the feature flag `DisableOrganisationClaimCheck` has been set to `true`. To skip these tests use the following
-> filter:
-
-```bat
-dotnet test tests\Web.A11yTests --filter "Category!=CustomData&Category!=FinancialPlanning"
-```
+Tests that need a signed-in user sign in through the test-only sign-in used by the end-to-end tests (see `Web.App.TestSignIn`), so no DSI credentials are needed. The service under test must be running with `E2E_TEST_SIGN_IN=true` (already set on the automated-test environments; locally use the `https:e2e:sign-in` launch profile of `Web.App`). The identity is chosen from the page under test (`TestOrganisations`).
 
 ## 🧹 Managing code formatting
 
