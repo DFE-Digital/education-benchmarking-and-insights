@@ -3,10 +3,12 @@ import pandas as pd
 from pipeline.input_schemas import (
     dsg_filenames,
     get_head_teacher_breakdowns_schema,
+    get_la_sen2_schema,
+    get_la_statistical_neighbours_schema,
+    get_ons_population_schema,
     get_pupil_census_schema,
     get_workforce_census_schema,
     high_needs_places_filenames,
-    la_sen2_filenames,
 )
 from pipeline.pre_processing.aar.academies import prepare_aar_data
 from pipeline.pre_processing.aar.central_services import prepare_central_services_data
@@ -316,12 +318,11 @@ def pre_process_central_services(
 
 
 def pre_process_la_statistical_neighbours(s251_year, run_id):
-    logger.info(
-        f"Reading LA statistical neighbours: default/{s251_year}/High-needs-local-authority-benchmarking-tool.xlsm"
-    )
+    filename = get_la_statistical_neighbours_schema(s251_year).filename
+    logger.info(f"Reading LA statistical neighbours: default/{s251_year}/{filename}")
     la_statistical_neighbours_data = get_blob(
         raw_container,
-        f"default/{s251_year}/High-needs-local-authority-benchmarking-tool.xlsm",
+        f"default/{s251_year}/{filename}",
     )
     la_statistical_neighbours = prepare_la_statistical_neighbours(
         la_statistical_neighbours_data, s251_year
@@ -330,19 +331,18 @@ def pre_process_la_statistical_neighbours(s251_year, run_id):
 
 
 def pre_process_ons_population_estimates(s251_year, run_id):
-    logger.info(
-        f"Reading ONS LA population data: default/{s251_year}/2018 SNPP Population persons.csv"
-    )
+    filename = get_ons_population_schema(s251_year).filename
+    logger.info(f"Reading ONS LA population data: default/{s251_year}/{filename}")
     la_ons_data = get_blob(
         raw_container,
-        f"default/{s251_year}/2018 SNPP Population persons.csv",
+        f"default/{s251_year}/{filename}",
     )
     ons_population_estimates = prepare_ons_population_estimates(la_ons_data, s251_year)
     return ons_population_estimates
 
 
 def pre_process_sen2(s251_year, run_id):
-    filename = la_sen2_filenames.get(s251_year, la_sen2_filenames["default"])
+    filename = get_la_sen2_schema(s251_year).filename
     logger.info(f"Reading LA SEN2 ECHP plan data: default/{s251_year}/{filename}")
     la_sen2_data = get_blob(
         raw_container,

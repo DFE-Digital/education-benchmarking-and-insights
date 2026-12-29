@@ -18,22 +18,16 @@ def pivot_sen2_caseload_data(
     :param year: financial year in question
     :return: unpivoted Local Authority SEN2 caseload data
     """
-    schema = input_schemas.la_sen2.get(year, input_schemas.la_sen2["default"])
-    na_values = input_schemas.la_sen2_na_values.get(
-        year, input_schemas.la_sen2_na_values["default"]
-    )["num_caseload"]
-    column_mappings = input_schemas.la_sen2_caseload_column_mappings.get(
-        year, input_schemas.la_sen2_caseload_column_mappings[2026]
-    )
-    legacy_na_columns = input_schemas.la_sen2_caseload_na_columns.get(
-        year, input_schemas.la_sen2_caseload_na_columns["default"]
-    )
-    id_vars = input_schemas.la_sen2_caseload_id_vars.get(
-        year, input_schemas.la_sen2_caseload_id_vars["default"]
-    )
-    group_rules = input_schemas.la_sen2_caseload_group_rules.get(
-        year, input_schemas.la_sen2_caseload_group_rules["default"]
-    )
+    schema = input_schemas.get_la_sen2_schema(year)
+    if schema.caseload is None:
+        raise ValueError(f"SEN2 caseload schema is not configured for year {year}")
+
+    caseload = schema.caseload
+    na_values = list(schema.reader.na_values["num_caseload"])
+    column_mappings = caseload.column_mappings
+    legacy_na_columns = caseload.na_columns
+    id_vars = caseload.id_vars
+    group_rules = caseload.group_rules
     usecols = id_vars + list(column_mappings.keys())
 
     df = pd.read_csv(
@@ -76,7 +70,7 @@ def pivot_sen2_caseload_data(
         "num_caseload",
     ]
 
-    return df[output_columns].astype(schema)
+    return df[output_columns].astype(schema.columns)
 
 
 def prepare_sen2_data(
@@ -97,27 +91,17 @@ def prepare_sen2_data(
     :return: Local Authority SEN2 data
     """
     logger.info("Processing Local Authority SEN2 data.")
-    if year in input_schemas.la_sen2_caseload_column_mappings:
+    schema = input_schemas.get_la_sen2_schema(year)
+    if schema.caseload is not None:
         df = pivot_sen2_caseload_data(sen2_filepath_or_buffer, year)
     else:
-        df = pd.read_csv(
-            sen2_filepath_or_buffer,
-            usecols=input_schemas.la_sen2.get(
-                year, input_schemas.la_sen2["default"]
-            ).keys(),
-            na_values=input_schemas.la_sen2_na_values.get(
-                year, input_schemas.la_sen2_na_values["default"]
-            ),
-            dtype=input_schemas.la_sen2.get(year, input_schemas.la_sen2["default"]),
-        )
+        df = input_schemas.read_source(sen2_filepath_or_buffer, schema)
 
     df = df[~df["old_la_code"].isna()]
     df = df[df["time_period"] == str(year)]
     df = df[df["ehcp_or_statement"] == "Total"]
 
-    _pivot = input_schemas.la_sen2_pivot.get(
-        year, input_schemas.la_sen2_pivot["default"]
-    )
+    _pivot = schema.pivot.to_kwargs()
     # Drop any extraneous columns before pivoting.
     df = df[_pivot["index"] + _pivot["columns"] + _pivot["values"]]
     df = df.pivot(**_pivot).reset_index()
@@ -129,9 +113,6 @@ def prepare_sen2_data(
         df.columns,
     )
 
-    for column, eval_ in input_schemas.la_sen2_eval.get(
-        year, input_schemas.la_sen2_eval["default"]
-    ).items():
-        df[column] = df.eval(eval_)
+    df = input_schemas.apply_column_eval(df, schema.column_eval)
 
-    return df.set_index(input_schemas.la_sen2_index_column)
+    return df.set_index(schema.index_col)

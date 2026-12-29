@@ -15,7 +15,7 @@ def test_load_s251_budget_csv_default_year(la_budget: pd.DataFrame):
 
     result = load_s251_budget(buffer, year=2024)
 
-    assert list(result.columns) == list(input_schemas.la_budget["default"].keys())
+    assert list(result.columns) == input_schemas.get_s251_budget_schema(2024).usecols
     assert str(result["old_la_code"].dtype) == "Int64"
     assert (result["time_period"] == "202324").all()
 
@@ -45,7 +45,7 @@ def test_load_s251_outturn_csv_cp1252_default_year(la_outturn: pd.DataFrame):
 
     result = load_s251_outturn(buffer, year=2024)
 
-    assert list(result.columns) == list(input_schemas.la_outturn["default"].keys())
+    assert list(result.columns) == input_schemas.get_s251_outturn_schema(2024).usecols
     assert str(result["old_la_code"].dtype) == "Int64"
     assert (result["time_period"] == "202324").all()
 

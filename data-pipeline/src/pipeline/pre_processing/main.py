@@ -26,7 +26,7 @@ from pipeline.utils.message import check_run_until_gate
 from pipeline.utils.stats import stats_collector
 from pipeline.utils.storage import get_blob, raw_container, try_get_blob, write_blob
 
-from ..input_schemas import la_budget_filename, la_outturn_filename
+from ..input_schemas import get_s251_budget_schema, get_s251_outturn_schema
 from .aar.academies import build_academy_data, map_academy_data
 from .aar.trusts import build_trust_data
 from .ancillary.custom_data import update_custom_data
@@ -584,11 +584,11 @@ def pre_process_local_authorities(year: int, run_id: str, all_schools: pd.DataFr
     :param year: financial year in question
     :param all_schools: Schools data for pupil numbers
     """
-    budget_filename = la_budget_filename.get(year, la_budget_filename["default"])
+    budget_filename = get_s251_budget_schema(year).filename
     logger.info(f"Reading LA Section 251 budget data: default/{year}/{budget_filename}")
     la_budget_data = get_blob(raw_container, f"default/{year}/{budget_filename}")
 
-    outturn_filename = la_outturn_filename.get(year, la_outturn_filename["default"])
+    outturn_filename = get_s251_outturn_schema(year).filename
     logger.info(
         f"Reading LA Section 251 outturn data: default/{year}/{outturn_filename}"
     )
