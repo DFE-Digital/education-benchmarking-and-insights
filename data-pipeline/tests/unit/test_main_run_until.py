@@ -1,10 +1,62 @@
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 from azure.storage.queue import QueueMessage
 
 from pipeline.main import handle_msg
+
+
+@pytest.mark.parametrize("pipeline_error", [None, RuntimeError("Pipeline failed")])
+@patch("pipeline.main.pre_process_data", return_value=10.0)
+def test_handle_msg_sends_completion_before_deleting_worker_message(
+    mock_pre_process, pipeline_error
+):
+    mock_pre_process.side_effect = pipeline_error
+    mock_msg = MagicMock(spec=QueueMessage)
+    mock_msg.content = json.dumps(
+        {
+            "runId": 2023,
+            "year": {"aar": 2022, "cfr": 2023, "bfr": 2022, "s251": 2021},
+            "runUntil": "pre-processing",
+        }
+    )
+    queues = MagicMock()
+
+    result = handle_msg(mock_msg, queues.worker, queues.complete)
+
+    assert result["success"] is (pipeline_error is None)
+    assert queues.mock_calls == [
+        call.complete.send_message(json.dumps(result)),
+        call.worker.delete_message(mock_msg),
+    ]
+
+
+@pytest.mark.parametrize("pipeline_error", [None, RuntimeError("Pipeline failed")])
+@patch("pipeline.main.pre_process_data", return_value=10.0)
+def test_handle_msg_preserves_worker_message_when_completion_send_fails(
+    mock_pre_process, pipeline_error
+):
+    mock_pre_process.side_effect = pipeline_error
+    mock_msg = MagicMock(spec=QueueMessage)
+    mock_msg.content = json.dumps(
+        {
+            "runId": 2023,
+            "year": {"aar": 2022, "cfr": 2023, "bfr": 2022, "s251": 2021},
+            "runUntil": "pre-processing",
+        }
+    )
+    mock_worker_queue = MagicMock()
+    mock_complete_queue = MagicMock()
+    send_error = RuntimeError("Completion queue unavailable")
+    mock_complete_queue.send_message.side_effect = send_error
+
+    with pytest.raises(RuntimeError, match="Completion queue unavailable") as exc_info:
+        handle_msg(mock_msg, mock_worker_queue, mock_complete_queue)
+
+    assert exc_info.value is send_error
+    mock_complete_queue.send_message.assert_called_once()
+    mock_worker_queue.delete_message.assert_not_called()
 
 
 def test_handle_msg_invalid_run_until():
