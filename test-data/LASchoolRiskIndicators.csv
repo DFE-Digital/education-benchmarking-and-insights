@@ -4,3 +4,39 @@ URN,RunId,RiskGroup,RiskIndicator,RiskIndicatorValue,RiskIndicatorFlag,RiskIndic
 990116,2022,Educational Performance,Test indicator 3,0.75,No flag,1.00,3.00,Decimal
 990116,2022,Educational Performance,Test indicator 4,0.75,No flag,0.25,3.00,Percentage
 990116,2022,School Characteristics,Test indicator 5,foo,Minor,0.25,3.00,String
+990033,2021,Financial,Current revenue reserve as % income,-0.03,Minor,1.00,3.00,Percentage
+990033,2021,Financial,Previous revenue reserve as % income,0.01,No flag,0.00,1.50,Percentage
+990033,2021,Financial,School has loan,Yes,Minor,0.25,0.25,Boolean
+990033,2021,Financial,% spend on premises,0.12,Minor,0.25,0.50,Percentage
+990033,2021,Financial,% expenditure on staff,0.82,Minor,0.75,1.50,Percentage
+990033,2021,Financial,Change in spend over 4 years as % of income,0.10,No flag,0.00,1.50,Percentage
+990033,2021,Financial,Current long term balance deficit,No,No flag,0.00,3.00,Boolean
+990033,2021,Financial,Current long term surplus above threshold,No,No flag,0.00,1.00,Boolean
+990033,2021,Financial,Overspend,0.02,No flag,0.00,3.00,Percentage
+990033,2021,Financial,Large decrease in balance from last year,No,No flag,0.00,1.50,Boolean
+990033,2021,School Characteristics,% capacity,0.68,Minor,0.30,1.50,Percentage
+990033,2021,School Characteristics,Change in pupil numbers from last year,-0.02,Minor,0.25,1.00,Percentage
+990033,2021,School Characteristics,Change in pupil numbers over 4 years,0.01,No flag,0.00,1.00,Percentage
+990033,2021,School Characteristics,Number of 6th form pupils,0,No flag,0.00,0.50,Decimal
+990033,2021,School Characteristics,Current % total pupil absence,0.05,Minor,0.20,1.00,Percentage
+990033,2021,School Characteristics,Parental preference,0.95,No flag,0.00,0.50,Percentage
+990033,2021,Educational Performance,Educational progress (KS2/KS4),0.10,Minor,0.25,1.50,Decimal
+990033,2021,Educational Performance,Educational attainment score (KS2/KS4),62.00,Minor,0.25,1.50,Decimal
+990033,2022,Financial,Current revenue reserve as % income,-0.03,Minor,1.00,3.00,Percentage
+990033,2022,Financial,Previous revenue reserve as % income,0.01,No flag,0.00,1.50,Percentage
+990033,2022,Financial,School has loan,Yes,Minor,0.25,0.25,Boolean
+990033,2022,Financial,% spend on premises,0.12,Minor,0.25,0.50,Percentage
+990033,2022,Financial,% expenditure on staff,0.82,Minor,0.75,1.50,Percentage
+990033,2022,Financial,Change in spend over 4 years as % of income,0.10,No flag,0.00,1.50,Percentage
+990033,2022,Financial,Current long term balance deficit,No,No flag,0.00,3.00,Boolean
+990033,2022,Financial,Current long term surplus above threshold,No,No flag,0.00,1.00,Boolean
+990033,2022,Financial,Overspend,0.02,No flag,0.00,3.00,Percentage
+990033,2022,Financial,Large decrease in balance from last year,No,No flag,0.00,1.50,Boolean
+990033,2022,School Characteristics,% capacity,0.68,Minor,0.30,1.50,Percentage
+990033,2022,School Characteristics,Change in pupil numbers from last year,-0.02,Minor,0.25,1.00,Percentage
+990033,2022,School Characteristics,Change in pupil numbers over 4 years,0.01,No flag,0.00,1.00,Percentage
+990033,2022,School Characteristics,Number of 6th form pupils,0,No flag,0.00,0.50,Decimal
+990033,2022,School Characteristics,Current % total pupil absence,0.05,Minor,0.20,1.00,Percentage
+990033,2022,School Characteristics,Parental preference,0.95,No flag,0.00,0.50,Percentage
+990033,2022,Educational Performance,Educational progress (KS2/KS4),0.10,Minor,0.25,1.50,Decimal
+990033,2022,Educational Performance,Educational attainment score (KS2/KS4),62.00,Minor,0.25,1.50,Decimal
