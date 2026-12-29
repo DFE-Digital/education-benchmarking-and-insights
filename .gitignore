@@ -162,3 +162,4 @@ data-pipeline/tests/output/
 web/**/appsettings.*.json
 chart-renderer/local.settings.json
 platform/**/local.settings.json
+.claude
