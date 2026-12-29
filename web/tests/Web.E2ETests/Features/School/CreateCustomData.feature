@@ -1,5 +1,4 @@
-@DSISignIn
-Feature: School create custom data
+﻿Feature: School create custom data
 
     Background:
         Given I am on the service home

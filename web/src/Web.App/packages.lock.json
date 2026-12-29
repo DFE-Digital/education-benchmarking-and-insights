@@ -614,6 +614,9 @@
         "dependencies": {
           "System.Drawing.Common": "6.0.0"
         }
+      },
+      "web.app.testsignin": {
+        "type": "Project"
       }
     },
     "net10.0/win-x64": {

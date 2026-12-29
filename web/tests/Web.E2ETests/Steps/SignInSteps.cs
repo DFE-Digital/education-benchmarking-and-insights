@@ -1,4 +1,4 @@
-﻿using Microsoft.Playwright;
+using Microsoft.Playwright;
 using Web.E2ETests.Drivers;
 using Web.E2ETests.Pages;
 
@@ -7,6 +7,8 @@ namespace Web.E2ETests.Steps;
 [Binding]
 public class SignInSteps(PageDriver driver)
 {
+    private const string TestSignInIdentityCookie = "e2e-sign-in-organisation";
+
     [Given("I have signed in with organisation '(.*)'")]
     public async Task GivenIHaveSignedInWithOrganisation(string organisation)
     {
@@ -45,20 +47,18 @@ public class SignInSteps(PageDriver driver)
             return;
         }
 
+        await page.Context.AddCookiesAsync([
+            new Cookie
+            {
+                Name = TestSignInIdentityCookie,
+                Value = Uri.EscapeDataString(organisation),
+                Url = TestConfiguration.ServiceUrl
+            }
+        ]);
+
         await page.SignInLink().ClickAsync();
 
-        await page.Locator("input[id='username']").Fill(TestConfiguration.LoginEmail);
-        await page.Locator("button[type='submit']").Click();
-        await page.Locator("h1:text-is('Enter your password')").CheckVisible();
-        await page.Locator("input[id='password']").Fill(TestConfiguration.LoginPassword);
-        await page.Locator("button[type='submit']").Click();
-        await page.Locator("label", new PageLocatorOptions
-        {
-            HasTextString = organisation
-        }).Check();
-        await page.Locator("input[type='submit']").Click();
-
-        await page.SignOutLink().IsVisibleAsync();
+        await page.SignOutLink().ShouldBeVisible();
     }
 
     private async Task SignOut()

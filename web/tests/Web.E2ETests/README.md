@@ -49,3 +49,16 @@ dotnet run --project src/Web.App -e Serilog__MinimumLevel__Default=Warning
 ```
 
 Alternatively, run the `Web.App: https:e2e` configuration from Rider IDE.
+
+### 5. Run the sign-in tests locally
+
+Scenarios that require a signed-in user do not use DfE Sign-in. Clicking Sign in signs the user in as the test
+organisation chosen by the scenario, using the test-only sign-in enabled by `E2E_TEST_SIGN_IN`.
+
+- **Against the automated test environment (d02):** set `"ServiceUrl"` in `appsettings.local.json` to the d02 URL. The
+  environment has `E2E_TEST_SIGN_IN` and `DEPLOYED_ENVIRONMENT=automated-test` set by Terraform.
+- **Against a local Web App:** select the `Web.App: https:e2e:sign-in` launch profile (or run
+  `dotnet run --project src/Web.App --launch-profile https:e2e:sign-in`) and set `"ServiceUrl"` to
+  `https://localhost:7095`. `DEPLOYED_ENVIRONMENT` is not needed in the Development environment. `appsettings.Development.json` sets
+  `DISABLE_ORG_CLAIM_CHECK` to `true`, so set it to `false` (e.g. as an environment variable) to exercise the scenarios
+  where a user without the right claim is denied.

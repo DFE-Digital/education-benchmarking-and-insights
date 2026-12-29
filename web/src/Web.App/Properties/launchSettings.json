@@ -29,6 +29,17 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Serilog__MinimumLevel__Default": "Warning"
       }
+    },
+    "https:e2e:sign-in": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "https://localhost:7095",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Serilog__MinimumLevel__Default": "Warning",
+        "E2E_TEST_SIGN_IN": "true"
+      }
     }
   }
 }

@@ -1,5 +1,4 @@
-@DSISignIn
-Feature: View Trust comparator set
+﻿Feature: View Trust comparator set
 
     Background:
         Given I am on the service home
