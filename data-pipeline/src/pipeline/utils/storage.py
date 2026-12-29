@@ -46,16 +46,15 @@ def get_queue_service_client() -> QueueServiceClient:
 def connect_to_queue(queue_service_client, queue_name) -> QueueClient:
     try:
         queue = queue_service_client.get_queue_client(queue_name)
+        with suppress(ResourceExistsError):
+            queue.create_queue()
+        return queue
     except ClientAuthenticationError:
-        logging.error("Azure Authentication failed. Please check your credentials.")
-        return None
+        logger.error("Azure Authentication failed. Please check your credentials.")
+        raise
     except ResourceNotFoundError:
-        logging.error(f"The queue '{queue_name}' was not found.")
-        return None
-    with suppress(ResourceExistsError):
-        queue.create_queue()
-
-    return queue
+        logger.error(f"The queue '{queue_name}' was not found.")
+        raise
 
 
 def create_container(container_name):

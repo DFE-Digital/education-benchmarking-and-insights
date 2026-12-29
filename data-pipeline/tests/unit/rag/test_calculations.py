@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock, patch
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -11,7 +13,36 @@ from pipeline.rag.calculations import (
     get_positive_values_series,
     is_close,
     prepare_data_for_rag,
+    process_single_urn,
 )
+
+
+@patch("pipeline.rag.calculations.compute_category_rag_statistics")
+def test_process_single_urn_propagates_exception_after_yield(
+    mock_compute_category, target_school, sample_school_data
+):
+    expected_result = {"URN": 1, "RAG": "amber"}
+    error = RuntimeError("RAG calculation failed")
+
+    def failing_statistics(*args):
+        yield expected_result
+        raise error
+
+    mock_compute_category.side_effect = failing_statistics
+    results = process_single_urn(
+        school_urn=1,
+        target_school=target_school,
+        processed_data=sample_school_data,
+        comparators={"Pupil": [1, 2], "Building": [1, 2]},
+        column_cache=MagicMock(),
+    )
+
+    assert next(results) == expected_result
+    with pytest.raises(RuntimeError, match="RAG calculation failed") as exc_info:
+        next(results)
+    assert exc_info.value is error
+    mock_compute_category.assert_called_once()
+
 
 # --- Tests for Comparator Functions ---
 
