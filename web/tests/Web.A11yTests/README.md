@@ -1,4 +1,4 @@
-﻿# Running Accessibility (A11y) Tests Locally
+# Running Accessibility (A11y) Tests Locally
 
 This guide provides an overview for setting up and running accessibility (A11y) tests for the project,
 consistent with the CI/CD pipeline configuration.
@@ -17,11 +17,7 @@ Ensure you:
 
 - Set the correct `"ServiceUrl"` for the [automated test environment](https://s198d02-education-benchmarking-fqhxhwdsdyh3cded.a02.azurefd.net)
 
-### 2. Manage Secrets Securely
-
-- **Credentials** (`dfe-signin-testa11y-username` and `dfe-signin-testa11y-password`) are stored securely in Azure DevOps:
-
-  > `Library` → `Automated Tests App Settings`
+### 2. Manage Secrets
 
 Fetch any other required variable values from the same library.
 
