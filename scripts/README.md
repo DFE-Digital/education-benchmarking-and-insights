@@ -1,10 +1,20 @@
 # Development Scripts
 
-This directory contains utility scripts to assist with local development, environment management, and documentation. All scripts are standalone C# applications that follow a standard execution pattern:
+This directory contains utility scripts to assist with local development, environment management, and documentation. The C# scripts are standalone applications that follow a standard execution pattern:
 
 ```bash
 dotnet run scripts/[tool-name]/app.cs [arguments]
 ```
+
+## Azure DevOps Utilities
+
+### Azure Boards CLI
+
+The [Azure Boards CLI](./azure-boards/README.md) is a standalone Python utility
+for batch reads, revision-checked updates and parent, related or predecessor
+links. It uses authenticated Azure CLI requests, defaults writes to dry-run and
+verifies applied changes by reading them back. It requires no third-party Python
+packages.
 
 ## Environment Management
 
