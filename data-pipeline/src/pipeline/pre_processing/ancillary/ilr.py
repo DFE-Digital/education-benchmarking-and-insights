@@ -10,112 +10,39 @@ from . import gias
 logger = log.setup_logger(__name__)
 
 
-def _build_ilr_fsm_data(
+def _build_ilr_sheet(
     filepath_or_buffer: FilePath | ReadCsvBuffer[bytes] | ReadCsvBuffer[str],
+    sheet_schema: input_schemas.InputFileSchema,
     year: int,
 ) -> pd.DataFrame:
     """
-    Build the ILR-FSM dataset.
-
-    Specifically, this uses the `FSM` worksheet of the ILR Excel file.
+    Build an ILR worksheet dataset (`FSM` or `EHCP`).
 
     Note: the headers are split across 3 different lines and as such,
     require some manipulation.
 
     :param filepath_or_buffer: source for ILR data
+    :param sheet_schema: schema specification for the target worksheet
     :param year: financial year in question
-    :return: ILR-FSM data
+    :return: processed ILR worksheet data
     """
-    ilr_fsm = pd.read_excel(
+    df = pd.read_excel(
         filepath_or_buffer,
-        header=input_schemas.ilr_fsm_header.get(
-            year,
-            input_schemas.ilr_fsm_header["default"],
-        ),
-        sheet_name=input_schemas.ilr_fsm_sheet_name.get(
-            year,
-            input_schemas.ilr_fsm_sheet_name["default"],
-        ),
-        engine="calamine",
+        header=sheet_schema.reader.header,
+        sheet_name=sheet_schema.reader.sheet_name,
+        engine=sheet_schema.reader.engine,
     )
-    logger.info(f"ILR FSM raw {year=} shape: {ilr_fsm.shape}")
+    logger.info(f"ILR {sheet_schema.reader.sheet_name} raw {year=} shape: {df.shape}")
     # fix the multi-index columns.
-    ilr_fsm.columns = [
-        b if not b.startswith("Unnamed") else a for a, b in ilr_fsm.columns
-    ]
-    dtypes = input_schemas.ilr_fsm.get(
-        year,
-        input_schemas.ilr_fsm["default"],
-    )
-    index = input_schemas.ilr_index.get(
-        year,
-        input_schemas.ilr_index["default"],
-    )
-    ilr_fsm = (
-        ilr_fsm[dtypes.keys()].astype(dtypes).dropna(subset=[index]).set_index(index)
+    df.columns = [b if not b.startswith("Unnamed") else a for a, b in df.columns]
+    df = (
+        df[sheet_schema.usecols]
+        .astype(sheet_schema.columns)
+        .dropna(subset=[sheet_schema.index_col])
+        .set_index(sheet_schema.index_col)
     )
 
-    for column, eval_ in input_schemas.ilr_fsm_column_eval.get(
-        year,
-        input_schemas.ilr_fsm_column_eval["default"],
-    ).items():
-        ilr_fsm[column] = ilr_fsm.eval(eval_)
-
-    return ilr_fsm
-
-
-def _build_ilr_ehcp_data(
-    filepath_or_buffer: FilePath | ReadCsvBuffer[bytes] | ReadCsvBuffer[str],
-    year: int,
-) -> pd.DataFrame:
-    """
-    Build the ILR-EHCP dataset.
-
-    Specifically, this uses the `EHCP` worksheet of the ILR Excel file.
-
-    Note: the headers are split across 3 different lines and as such,
-    require some manipulation.
-
-    :param filepath_or_buffer: source for ILR data
-    :param year: financial year in question
-    :return: ILR-EHCP data
-    """
-    ilr_ehcp = pd.read_excel(
-        filepath_or_buffer,
-        header=input_schemas.ilr_ehcp_header.get(
-            year,
-            input_schemas.ilr_ehcp_header["default"],
-        ),
-        sheet_name=input_schemas.ilr_ehcp_sheet_name.get(
-            year,
-            input_schemas.ilr_ehcp_sheet_name["default"],
-        ),
-        engine="calamine",
-    )
-    logger.info(f"ILR EHCP raw {year=} shape: {ilr_ehcp.shape}")
-    # fix the multi-index columns.
-    ilr_ehcp.columns = [
-        b if not b.startswith("Unnamed") else a for a, b in ilr_ehcp.columns
-    ]
-    dtypes = input_schemas.ilr_ehcp.get(
-        year,
-        input_schemas.ilr_ehcp["default"],
-    )
-    index = input_schemas.ilr_index.get(
-        year,
-        input_schemas.ilr_index["default"],
-    )
-    ilr_ehcp = (
-        ilr_ehcp[dtypes.keys()].astype(dtypes).dropna(subset=[index]).set_index(index)
-    )
-
-    for column, eval_ in input_schemas.ilr_ehcp_column_eval.get(
-        year,
-        input_schemas.ilr_ehcp_column_eval["default"],
-    ).items():
-        ilr_ehcp[column] = ilr_ehcp.eval(eval_)
-
-    return ilr_ehcp
+    return input_schemas.apply_column_eval(df, sheet_schema.column_eval)
 
 
 def build_ilr_data(
@@ -135,14 +62,13 @@ def build_ilr_data(
     :param year: financial year in question
     :return: ILR data
     """
-    columns = input_schemas.ilr_column_mappings.get(
-        year, input_schemas.ilr_column_mappings["default"]
-    )
+    ilr_schema = input_schemas.get_ilr_schema(year)
+    columns = ilr_schema.combined_column_mappings
 
     combined_ilr_data = (
-        _build_ilr_fsm_data(filepath_or_buffer, year)
+        _build_ilr_sheet(filepath_or_buffer, ilr_schema.fsm, year)
         .join(
-            _build_ilr_ehcp_data(filepath_or_buffer, year),
+            _build_ilr_sheet(filepath_or_buffer, ilr_schema.ehcp, year),
             how="inner",
             lsuffix="",
             rsuffix="_ehcp",

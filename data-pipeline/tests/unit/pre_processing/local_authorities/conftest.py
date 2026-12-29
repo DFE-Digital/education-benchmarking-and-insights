@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from pipeline import input_schemas
-from pipeline.input_schemas.dsg import flat_high_needs_block_cols
+from pipeline.pre_processing.ancillary import dsg as dsg_module
 from pipeline.pre_processing.ancillary.dsg import prepare_dsg_data
 from pipeline.pre_processing.ancillary.ons_population_estimates import (
     prepare_ons_population_estimates,
@@ -543,7 +543,9 @@ def la_place_numbers() -> pd.DataFrame:
     6k/10k columns that are used in the recoupment calculation.
     """
     year = 2024
-    six_k_col, ten_k_col, post_16_col = input_schemas.get_six_and_ten_k_cols(year)
+    six_k_col, ten_k_col, post_16_col = input_schemas.get_high_needs_places_schema(
+        year
+    ).normalised_columns
 
     data = {"URN": [3, 4], six_k_col: [10, 5], ten_k_col: [0, 3], post_16_col: [1, 1]}
 
@@ -642,7 +644,10 @@ def la_dsg_raw() -> io.BytesIO:
     df = pd.DataFrame(values, columns=index)
 
     # Build a minimal High_needs_block sheet
-    high_needs_cols = [("", "", ""), ("", "", flat_high_needs_block_cols[2024])]
+    high_needs_cols = [
+        ("", "", ""),
+        ("", "", input_schemas.get_dsg_schema(2024).high_needs_block_col),
+    ]
     high_needs_index = pd.MultiIndex.from_tuples(high_needs_cols)
     high_needs_values = np.array(
         [
@@ -669,12 +674,15 @@ def la_dsg_raw() -> io.BytesIO:
 
 @pytest.fixture
 def la_dsg_preprocessed(la_dsg_raw, monkeypatch):
-    monkeypatch.setitem(
-        flat_high_needs_block_cols,
-        9999,
-        (
-            "Unnamed: 1_level_0 Unnamed: 1_level_1 "
-            "Total high needs block before deductions (£s) [I]  = [A] + ( [B] * [C] ) + [D] + [E] + [F] + [H]"
+    col = (
+        "Unnamed: 1_level_0 Unnamed: 1_level_1 "
+        + input_schemas.get_dsg_schema(2024).high_needs_block_col
+    )
+    monkeypatch.setattr(
+        dsg_module,
+        "get_dsg_schema",
+        lambda _year: input_schemas.DsgSchema(
+            filename="dummy.ods", high_needs_block_col=col
         ),
     )
     return prepare_dsg_data(la_dsg_raw, 9999)
@@ -834,7 +842,9 @@ def la_outturn_2026() -> pd.DataFrame:
 @pytest.fixture
 def la_place_numbers_2026() -> pd.DataFrame:
     year = 2026
-    six_k_col, ten_k_col, post_16_col = input_schemas.get_six_and_ten_k_cols(year)
+    six_k_col, ten_k_col, post_16_col = input_schemas.get_high_needs_places_schema(
+        year
+    ).normalised_columns
     return pd.DataFrame(
         {"URN": [3, 4], six_k_col: [10, 5], ten_k_col: [0, 3], post_16_col: [1, 1]}
     )

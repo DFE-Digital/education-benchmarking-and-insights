@@ -8,19 +8,14 @@ from pipeline import input_schemas
 logger = logging.getLogger(__name__)
 
 
-def prepare_ks4_data(ks4_path):
+def prepare_ks4_data(ks4_path, year: int = 2025):
     if ks4_path is not None:
-        ks4 = pd.read_excel(
-            ks4_path,
-            dtype=input_schemas.ks4["default"],
-            usecols=input_schemas.ks4["default"].keys(),
-            na_values=["NP", "NE", "SUPP", "LOWCOV"],
-            engine="calamine",
-        )
+        schema = input_schemas.get_ks4_schema(year)
+        ks4 = input_schemas.read_source(ks4_path, schema)
         logger.info(f"KS4 Data raw shape: {ks4.shape}")
 
         ks4.rename(
-            columns=input_schemas.ks4_column_mappings["default"],
+            columns=schema.column_mappings,
             inplace=True,
         )
         ks4["AverageAttainment"] = ks4["AverageAttainment"].astype(float).fillna(0)
@@ -56,21 +51,12 @@ def prepare_la_ks4_data(ks4_path, year: int) -> tuple[pd.DataFrame, float]:
         ).set_index("LEA")
         return empty_la, np.nan
 
-    schema = input_schemas.ks4.get(year, input_schemas.ks4["default"])
-    column_mappings = input_schemas.ks4_column_mappings.get(
-        year, input_schemas.ks4_column_mappings["default"]
-    )
+    schema = input_schemas.get_ks4_schema(year)
 
-    ks4 = pd.read_excel(
-        ks4_path,
-        dtype=schema,
-        usecols=schema.keys(),
-        na_values=["NP", "NE", "SUPP", "LOWCOV"],
-        engine="calamine",
-    )
+    ks4 = input_schemas.read_source(ks4_path, schema)
     logger.info(f"LA KS4 Data raw shape: {ks4.shape}")
 
-    ks4.rename(columns=column_mappings, inplace=True)
+    ks4.rename(columns=schema.column_mappings, inplace=True)
     ks4["AverageAttainment"] = pd.to_numeric(
         ks4["AverageAttainment"], errors="coerce"
     ).fillna(0)

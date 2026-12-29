@@ -166,7 +166,7 @@ def _calculate_dsg_recoupments(
         return ensure_dsg_recoupment_columns_are_present(local_authority_data)
 
     six_k_places_col, ten_k_places_col, post_16_col = (
-        input_schemas.get_six_and_ten_k_cols(year)
+        input_schemas.get_high_needs_places_schema(year).normalised_columns
     )
     place_numbers_with_la = place_numbers.set_index("URN").join(
         school_to_la_mapping, how="left"

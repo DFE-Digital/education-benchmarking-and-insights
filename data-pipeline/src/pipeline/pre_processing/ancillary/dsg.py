@@ -1,7 +1,7 @@
 import pandas as pd
 from pandas._typing import FilePath, ReadCsvBuffer
 
-from pipeline.input_schemas.dsg import flat_high_needs_block_cols
+from pipeline.input_schemas import get_dsg_schema
 
 
 def prepare_dsg_data(
@@ -84,7 +84,7 @@ def prepare_dsg_data(
         dsg_high_needs_block[dsg_high_needs_block.columns[0]], errors="coerce"
     )
     just_las = dsg_high_needs_block[numeric_series.notna()]
-    flat_high_needs_block_col = flat_high_needs_block_cols.get(s251_year)
+    flat_high_needs_block_col = get_dsg_schema(s251_year).high_needs_block_col
     just_las_cols_renamed = just_las.rename(
         {
             just_las.columns[0]: "LA",

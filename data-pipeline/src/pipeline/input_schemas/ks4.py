@@ -1,23 +1,30 @@
-from .utils import evolve_schema
+from .base import ExcelReader, InputFileSchema, VersionedSchema
 
-ks4_index_col = "URN"
+_BASE = InputFileSchema(
+    filename="ks4.xlsx",
+    reader=ExcelReader(
+        engine="calamine",
+        na_values=("NP", "NE", "SUPP", "LOWCOV"),
+    ),
+    index_col="URN",
+    columns={
+        "URN": "Int64",
+        "ATT8SCR": "float",
+        "P8MEA": "float",
+        "P8_BANDING": "string",
+        "RECTYPE": "Int64",
+        "LEA": "Int64",
+    },
+    column_mappings={
+        "ATT8SCR": "AverageAttainment",
+        "P8MEA": "Progress8Measure",
+        "P8_BANDING": "Progress8Banding",
+    },
+)
 
-_ks4_base = {
-    "URN": "Int64",
-    "ATT8SCR": "float",
-    "P8MEA": "float",
-    "P8_BANDING": "string",
-    "RECTYPE": "Int64",
-    "LEA": "Int64",
-}
+_KS4 = VersionedSchema(base=_BASE)
 
 
-ks4 = {"default": _ks4_base}
-
-_ks4_column_mappings_base = {
-    "ATT8SCR": "AverageAttainment",
-    "P8MEA": "Progress8Measure",
-    "P8_BANDING": "Progress8Banding",
-}
-
-ks4_column_mappings = {"default": _ks4_column_mappings_base}
+def get_ks4_schema(year: int = 2025) -> InputFileSchema:
+    """Return the KS4 input schema effective for ``year``."""
+    return _KS4.for_year(year)

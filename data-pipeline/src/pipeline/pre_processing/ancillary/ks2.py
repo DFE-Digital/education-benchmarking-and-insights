@@ -2,19 +2,14 @@ import logging
 
 import pandas as pd
 
-from pipeline.input_schemas import ks2_schema
+from pipeline.input_schemas import get_ks2_schema, read_source
 
 logger = logging.getLogger(__name__)
 
 
-def prepare_ks2_data(ks2_path):
+def prepare_ks2_data(ks2_path, year: int = 2025):
     if ks2_path is not None:
-        ks2 = pd.read_excel(
-            ks2_path,
-            usecols=list(ks2_schema.keys()),
-            dtype=ks2_schema,
-            engine="calamine",
-        )
+        ks2 = read_source(ks2_path, get_ks2_schema(year))
         logger.info(f"KS2 Data raw shape: {ks2.shape}")
         ks2["READPROG"] = ks2["READPROG"].replace({"SUPP": "0", "LOWCOV": "0"})
         ks2["MATPROG"] = ks2["MATPROG"].replace({"SUPP": "0", "LOWCOV": "0"})
