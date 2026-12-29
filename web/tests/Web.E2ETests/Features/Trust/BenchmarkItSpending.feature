@@ -48,6 +48,14 @@
     Scenario: Can view IT spending page for claim user
         Given I am not logged in
         And I have signed in with organisation '013: FBIT TEST - Single-Academy Trust 1 (Open)'
+        And I have no previous comparators selected for company number '00000002'
+        And I am on IT spend for trust with company number '00000002'
+        And I select the option By Name and click continue
+        And I select the trust with company number '00000001' from suggester
+        And I click the choose trust button
+        And I select the trust with company number '10259334' from suggester
+        And I click the choose trust button
+        And I click the create set button
         When I am on it spend page for trust with company number '00000002'
         Then I should see the following IT spend charts on the page:
           | Chart Title                                    |
