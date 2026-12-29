@@ -27,12 +27,12 @@ def create_master_list(
 
     maintained_schools_list.replace("DNS", np.nan, inplace=True)
 
-    maintained_schools_dtypes = input_schemas.maintained_schools_master_list_cols.get(
-        year, input_schemas.maintained_schools_master_list_cols["default"]
+    schema = input_schemas.get_maintained_schools_master_list_schema(
+        year if year is not None else 0
     )
-    maintained_schools_list = maintained_schools_list.astype(
-        maintained_schools_dtypes
-    ).set_index(input_schemas.maintained_schools_master_list_index_col)
+    maintained_schools_list = maintained_schools_list.astype(schema.columns).set_index(
+        schema.index_col
+    )
 
     maintained_schools = maintained_schools_list.merge(
         schools.reset_index(), left_index=True, right_on="URN"

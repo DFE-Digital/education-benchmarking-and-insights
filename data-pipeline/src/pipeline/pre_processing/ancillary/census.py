@@ -27,65 +27,35 @@ def prepare_census_data(
     :param pupil_census_path: readable source for pupil census
     :param year: financial year in question
     """
-    school_workforce_census = pd.read_excel(
-        workforce_census_path,
-        header=input_schemas.workforce_census_header_row.get(
-            year, input_schemas.workforce_census_header_row["default"]
-        ),
-        usecols=input_schemas.workforce_census.get(
-            year, input_schemas.workforce_census["default"]
-        ).keys(),
-        dtype=input_schemas.workforce_census.get(
-            year, input_schemas.workforce_census["default"]
-        ),
-        na_values=["x", "u", "c", "z", ":"],
-        keep_default_na=True,
-        engine="calamine",
-    ).rename(
-        columns=input_schemas.workforce_census_column_mappings.get(
-            year, input_schemas.workforce_census_column_mappings["default"]
-        ),
-    )
+    workforce_schema = input_schemas.get_workforce_census_schema(year)
+    school_workforce_census = input_schemas.read_source(
+        workforce_census_path, workforce_schema
+    ).rename(columns=workforce_schema.column_mappings)
     logger.info(
         f"School workforce census raw {year=} shape: {school_workforce_census.shape}"
     )
     school_workforce_census = (
-        school_workforce_census.dropna(
-            subset=[input_schemas.workforce_census_index_col]
-        )
+        school_workforce_census.dropna(subset=[workforce_schema.index_col])
         .drop_duplicates()
-        .set_index(input_schemas.workforce_census_index_col)
+        .set_index(workforce_schema.index_col)
     )
     school_workforce_census = ensure_non_leadership_teacher_columns_are_present(
         school_workforce_census
     )
 
-    for column, eval_ in input_schemas.workforce_census_column_eval.get(
-        year, input_schemas.workforce_census_column_eval["default"]
-    ).items():
-        school_workforce_census[column] = school_workforce_census.eval(eval_)
-
-    school_pupil_census = pd.read_csv(
-        pupil_census_path,
-        encoding="cp1252",
-        usecols=input_schemas.pupil_census.get(
-            year, input_schemas.pupil_census["default"]
-        ).keys(),
-        dtype=input_schemas.pupil_census.get(
-            year, input_schemas.pupil_census["default"]
-        ),
-        na_values=["x", "u", "c", "z"],
-        keep_default_na=True,
-    ).rename(
-        columns=input_schemas.pupil_census_column_mappings.get(
-            year, input_schemas.pupil_census_column_mappings["default"]
-        ),
+    school_workforce_census = input_schemas.apply_column_eval(
+        school_workforce_census, workforce_schema.column_eval
     )
+
+    pupil_schema = input_schemas.get_pupil_census_schema(year)
+    school_pupil_census = input_schemas.read_source(
+        pupil_census_path, pupil_schema
+    ).rename(columns=pupil_schema.column_mappings)
     logger.info(f"School pupil census raw {year=} shape: {school_pupil_census.shape}")
     school_pupil_census = (
-        school_pupil_census.dropna(subset=[input_schemas.pupil_census_index_col])
+        school_pupil_census.dropna(subset=[pupil_schema.index_col])
         .drop_duplicates()
-        .set_index(input_schemas.pupil_census_index_col)
+        .set_index(pupil_schema.index_col)
     )
 
     school_pupil_census["Pupil Dual Registrations"] = school_pupil_census.get(
@@ -107,10 +77,9 @@ def prepare_census_data(
         .rename(columns=config.census_column_map)
     )
 
-    for column, eval_ in input_schemas.joined_census_column_eval.get(
-        year, input_schemas.joined_census_column_eval["default"]
-    ).items():
-        census[column] = census.eval(eval_)
+    census = input_schemas.apply_column_eval(
+        census, input_schemas.get_joined_census_eval(year)
+    )
 
     census["Number of pupils"] = (
         census["Number of pupils"] + census["Pupil Dual Registrations"]
@@ -135,15 +104,9 @@ def get_census_head_teacher_breakdowns(
     head_teacher_breakdowns_path,
     year: int,
 ) -> pd.DataFrame:
-    encoding = input_schemas.head_teacher_breakdowns_file_encodings.get(
-        year, input_schemas.head_teacher_breakdowns_file_encodings["default"]
-    )
-    head_teacher_breakdowns = pd.read_csv(
-        head_teacher_breakdowns_path,
-        usecols=input_schemas.head_teacher_breakdowns["default"].keys(),
-        dtype=input_schemas.head_teacher_breakdowns["default"],
-        encoding=encoding,
-        na_values=["x"],
+    htb_schema = input_schemas.get_head_teacher_breakdowns_schema(year)
+    head_teacher_breakdowns = input_schemas.read_source(
+        head_teacher_breakdowns_path, htb_schema
     )
 
     academic_year_code = ((year - 1) * 100) + year % 100

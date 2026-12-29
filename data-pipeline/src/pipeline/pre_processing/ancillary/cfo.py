@@ -17,21 +17,12 @@ def build_cfo_data(cfo_data_path, year: int) -> pd.DataFrame:
     :param year: financial year in question
     :return: CFO DataFrame
     """
-    cfo_data = pd.read_excel(
-        cfo_data_path,
-        usecols=input_schemas.cfo.get(year, input_schemas.cfo["default"]).keys(),
-        dtype=input_schemas.cfo.get(year, input_schemas.cfo["default"]),
-        engine="calamine",
-    ).rename(
-        columns=input_schemas.cfo_column_mappings.get(
-            year, input_schemas.cfo_column_mappings["default"]
-        ),
+    schema = input_schemas.get_cfo_schema(year)
+    cfo_data = input_schemas.read_source(cfo_data_path, schema).rename(
+        columns=schema.column_mappings,
     )
     logger.info(f"CFO raw {year=} data shape: {cfo_data.shape}")
 
-    for column, eval_ in input_schemas.cfo_column_eval.get(
-        year, input_schemas.cfo_column_eval["default"]
-    ).items():
-        cfo_data[column] = cfo_data.eval(eval_)
+    cfo_data = input_schemas.apply_column_eval(cfo_data, schema.column_eval)
 
     return cfo_data[["Companies House Number", "CFO name", "CFO email"]]

@@ -41,16 +41,9 @@ def build_maintained_school_data(
     pru,
     lookup_la,
 ):
-    maintained_school_schema = input_schemas.maintained_schools_master_list_cols.get(
-        year, input_schemas.maintained_schools_master_list_cols["default"]
-    )
-    maintained_schools_list = pd.read_csv(
-        maintained_schools_data_path,
-        encoding="unicode-escape",
-        # TODO: explicit schema as per below?
-        # index_col=input_schemas.maintained_schools_master_list_cols_index_col,
-        # dtype=maintained_school_schema,
-        usecols=maintained_school_schema.keys(),
+    schema = input_schemas.get_maintained_schools_master_list_schema(year)
+    maintained_schools_list = input_schemas.read_source(
+        maintained_schools_data_path, schema, apply_dtype=False
     )
 
     maintained_schools = create_master_list(
@@ -71,22 +64,8 @@ def build_maintained_school_data(
         config.nonaggregated_income_category_map["maintained_schools"],
     )
 
-    maintained_schools_column_eval = (
-        input_schemas.maintained_schools_master_list_column_eval.get(
-            year, input_schemas.maintained_schools_master_list_column_eval["default"]
-        )
-    )
     maintained_schools = eval_cost_income_categories(
-        maintained_schools, maintained_schools_column_eval
-    )
-
-    maintained_schools_column_eval = (
-        input_schemas.maintained_schools_master_list_column_eval.get(
-            year, input_schemas.maintained_schools_master_list_column_eval["default"]
-        )
-    )
-    maintained_schools = eval_cost_income_categories(
-        maintained_schools, maintained_schools_column_eval
+        maintained_schools, schema.column_eval
     )
 
     maintained_schools = join_federations(maintained_schools, year)

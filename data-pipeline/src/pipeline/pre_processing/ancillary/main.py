@@ -2,7 +2,9 @@ import pandas as pd
 
 from pipeline.input_schemas import (
     dsg_filenames,
-    head_teacher_breakdowns_filenames,
+    get_head_teacher_breakdowns_schema,
+    get_pupil_census_schema,
+    get_workforce_census_schema,
     high_needs_places_filenames,
     la_sen2_filenames,
 )
@@ -47,18 +49,25 @@ def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing Census Data: {run_type}/{year}/census_workforce.xlsx")
-    head_teacher_breakdowns_filename = head_teacher_breakdowns_filenames.get(year)
+    workforce_schema = get_workforce_census_schema(year)
+    pupil_schema = get_pupil_census_schema(year)
+    htb_schema = get_head_teacher_breakdowns_schema(year)
+
+    logger.info(
+        f"Processing Census Data: {run_type}/{year}/{workforce_schema.filename}"
+    )
 
     workforce_census_data = get_blob(
-        raw_container, f"{run_type}/{year}/census_workforce.xlsx"
+        raw_container, f"{run_type}/{year}/{workforce_schema.filename}"
     )
     head_teacher_breakdowns_census_data = try_get_blob(
         raw_container,
-        f"{run_type}/{year}/{head_teacher_breakdowns_filename}",
+        f"{run_type}/{year}/{htb_schema.filename}",
     )
     pupil_census_data = get_blob(
-        raw_container, f"{run_type}/{year}/census_pupils.csv", encoding="cp1252"
+        raw_container,
+        f"{run_type}/{year}/{pupil_schema.filename}",
+        encoding=pupil_schema.reader.encoding,
     )
 
     census = prepare_census_data(
