@@ -5,6 +5,9 @@ public static class TestOrganisations
     public const string LocalAuthorityCode = "006";
     public const string LocalAuthoritySchool = "990033";
 
+    public const string DefaultSchool = "777042";
+    public const string DefaultTrust = "00000001";
+
     private const string LocalAuthority = "002: FBIT TEST - Local Authority";
     private const string MultiAcademyTrust = "010: FBIT TEST - Multi-Academy Trust";
 
@@ -28,6 +31,10 @@ public static class TestOrganisations
         [6] = "013: FBIT TEST - Single-Academy Trust 5",
         [7] = "013: FBIT TEST - Single-Academy Trust 6"
     };
+
+    public static bool IsSchool(string urn) => Schools.ContainsKey(urn);
+
+    public static bool IsTrust(string companyNumber) => int.TryParse(companyNumber, out var number) && Trusts.ContainsKey(number);
 
     public static string ForPageUrl(string pageUrl)
     {
