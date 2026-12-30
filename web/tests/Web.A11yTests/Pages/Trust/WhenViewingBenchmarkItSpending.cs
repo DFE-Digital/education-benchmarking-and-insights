@@ -4,6 +4,7 @@ using Xunit.Abstractions;
 
 namespace Web.A11yTests.Pages.Trust;
 
+[Collection(nameof(TrustComparatorSubmitCollection))]
 public class WhenViewingBenchmarkItSpending(ITestOutputHelper testOutputHelper, WebDriver webDriver) : AuthPageBase(testOutputHelper, webDriver)
 {
     protected override string PageUrl => $"/trust/{TestConfiguration.Trust}/comparators/create/by/name?redirectUri=/trust/{TestConfiguration.Trust}/benchmark-it-spending";

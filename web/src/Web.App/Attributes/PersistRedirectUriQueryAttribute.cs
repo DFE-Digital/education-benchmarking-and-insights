@@ -7,33 +7,33 @@ namespace Web.App.Attributes;
 public class PersistRedirectUriQueryAttribute : ActionFilterAttribute
 {
     public const string RedirectUriQuery = "redirectUri";
-    private string? _redirectUriValue;
 
     public override void OnActionExecuting(ActionExecutingContext context)
     {
-        _redirectUriValue = context.HttpContext.Request.Query[RedirectUriQuery];
+        context.HttpContext.Items[RedirectUriQuery] = context.HttpContext.Request.Query[RedirectUriQuery].ToString();
         base.OnActionExecuting(context);
     }
 
     public override void OnResultExecuting(ResultExecutingContext context)
     {
-        if (!string.IsNullOrWhiteSpace(_redirectUriValue))
+        var redirectUriValue = context.HttpContext.Items[RedirectUriQuery] as string;
+        if (!string.IsNullOrWhiteSpace(redirectUriValue))
         {
             switch (context.Result)
             {
                 case ViewResult view:
-                    view.ViewData[RedirectUriQuery] = _redirectUriValue;
+                    view.ViewData[RedirectUriQuery] = redirectUriValue;
                     break;
                 case RedirectResult redirect:
-                    redirect.Url = QueryHelpers.AddQueryString(redirect.Url, RedirectUriQuery, _redirectUriValue);
+                    redirect.Url = QueryHelpers.AddQueryString(redirect.Url, RedirectUriQuery, redirectUriValue);
                     break;
                 case RedirectToActionResult redirect:
                     redirect.RouteValues ??= new RouteValueDictionary();
-                    redirect.RouteValues[RedirectUriQuery] = _redirectUriValue;
+                    redirect.RouteValues[RedirectUriQuery] = redirectUriValue;
                     break;
                 case RedirectToRouteResult redirect:
                     redirect.RouteValues ??= new RouteValueDictionary();
-                    redirect.RouteValues[RedirectUriQuery] = _redirectUriValue;
+                    redirect.RouteValues[RedirectUriQuery] = redirectUriValue;
                     break;
             }
         }

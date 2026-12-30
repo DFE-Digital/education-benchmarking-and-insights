@@ -5,6 +5,7 @@ using Xunit.Abstractions;
 namespace Web.A11yTests.Pages.Trust.Comparators;
 
 [Trait("Category", "Comparators")]
+[Collection(nameof(TrustComparatorSubmitCollection))]
 public class WhenViewingComparators(ITestOutputHelper testOutputHelper, WebDriver webDriver) : AuthPageBase(testOutputHelper, webDriver)
 {
     protected override string PageUrl => $"/trust/{TestConfiguration.Trust}/comparators/create/by/name";
