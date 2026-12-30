@@ -72,7 +72,11 @@ def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
     workforce_schema = get_workforce_census_schema(year)
     pupil_schema = get_pupil_census_schema(year)
-    htb_schema = get_head_teacher_breakdowns_schema(year)
+    try:
+        htb_filename = get_head_teacher_breakdowns_schema(year).filename
+    except ValueError:
+        logger.info(f"No head teacher breakdowns schema configured for {year}")
+        htb_filename = None
 
     logger.info(
         f"Processing Census Data: {run_type}/{year}/{workforce_schema.filename}"
@@ -81,9 +85,10 @@ def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
     workforce_census_data = get_blob(
         raw_container, f"{run_type}/{year}/{workforce_schema.filename}"
     )
-    head_teacher_breakdowns_census_data = try_get_blob(
-        raw_container,
-        f"{run_type}/{year}/{htb_schema.filename}",
+    head_teacher_breakdowns_census_data = (
+        try_get_blob(raw_container, f"{run_type}/{year}/{htb_filename}")
+        if htb_filename is not None
+        else None
     )
     pupil_census_data = get_blob(
         raw_container,
@@ -403,7 +408,11 @@ def pre_process_sen2(s251_year, run_id):
 
 
 def pre_process_dsg(s251_year):
-    filename = get_dsg_schema(s251_year).filename
+    try:
+        filename = get_dsg_schema(s251_year).filename
+    except ValueError:
+        logger.info(f"No DSG schema configured for {s251_year}")
+        return None
     if dsg_data := try_get_blob(raw_container, f"default/{s251_year}/{filename}"):
         dsg = prepare_dsg_data(dsg_data, s251_year)
         logger.info(f"Preprocessed DSG data for {s251_year}")
@@ -413,7 +422,11 @@ def pre_process_dsg(s251_year):
 
 
 def pre_process_high_needs_places(s251_year):
-    filename = get_high_needs_places_schema(s251_year).filename
+    try:
+        filename = get_high_needs_places_schema(s251_year).filename
+    except ValueError:
+        logger.info(f"No high needs places schema configured for {s251_year}")
+        return None
     if place_numbers_data := try_get_blob(
         raw_container, f"default/{s251_year}/{filename}"
     ):
