@@ -422,45 +422,9 @@ pupils &= \sqrt{0.33\left(\dfrac{\Delta Pupils}{range(pupils)}\right)^2 + 0.33\l
 
 ## RAG Calculation
 
-Once the comparator set has been computed, the pipeline calculates RAG ratings and benchmarking metrics for each eligible school across all spending subcategories.
+Once the comparator set has been computed, we can move on to calculate the RAG and metrics for a target school in the comparator set.
 
-Rather than iterating school by school across worker processes, the RAG engine evaluates all schools in a vectorised relational Pandas pass per comparator type (`Pupil` and `Building`):
-
-* **Prune and filter:** Keep only the base school attributes, `*_Per Unit` columns, and `Partial Years Present`, excluding part-year schools from RAG generation.
-* **Explode and deduplicate:** Expand each school's `Pupil` or `Building` comparator list into deduplicated `(URN, ComparatorURN)` pairs and retain targets present in their own comparator set.
-* **Count close comparators once per type:** Apply the pupil or building closeness tolerances across the exploded pairs and sum once per `URN`, rather than recomputing per category.
-* **Grouped statistics:** Apply the positive-or-self mask (`value > 0` or `ComparatorURN == URN`), compute grouped medians and count-based percentiles (`count(<= target) / count(positive)`) across all `*_Per Unit` columns together, derive `DiffMedian`, `PercentDiff` (defaulting to `0.0` when the median is `0` or non-finite), and integer `Decile`.
-* **Lookup RAG status:** Map `(Category, Ofsted + close-count key, min(Decile, 9))` against `rag_category_settings`.
-
-```mermaid
-flowchart TD
-    accTitle: Vectorised RAG calculation
-    accDescr: Relational Pandas flow for computing RAG ratings across schools and subcategories
-
-    school_data[["Pre-processed school data"]]
-    comp_sets[["Comparator sets (Pupil and Building)"]]
-    prune("Prune to RAG columns and exclude partial-year schools")
-    explode("Explode to deduplicated (URN, ComparatorURN) pairs")
-    close_counts("Count close comparators once per URN (Pupil / Building tolerances)")
-    pos_mask("Apply positive-or-self mask on *_Per Unit columns")
-    grouped_stats("Compute grouped Median and count-based Percentile")
-    metrics("Derive DiffMedian, PercentDiff (0 when Median = 0), and Decile")
-    rag_lookup("Map (Category, Ofsted + close-count key, min(Decile, 9)) to RAG")
-    metric_rag[["MetricRAG (Database and Parquet)"]]
-
-    school_data --> prune
-    comp_sets --> explode
-    prune --> explode
-    explode --> close_counts
-    explode --> pos_mask
-    pos_mask --> grouped_stats
-    grouped_stats --> metrics
-    close_counts --> rag_lookup
-    metrics --> rag_lookup
-    rag_lookup --> metric_rag
-```
-
-A RAG calculation maps the school spend in a given [cost category](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/DfEFinancialBenchmarking/_layouts/15/Doc.aspx?sourcedoc=%7B622FB0F9-7CB1-445A-8FFA-664F8857F036%7D&file=Benchmarking%20cost%20categories%20and%20sub-categories.docx&action=default&mobileredirect=true&DefaultItemOpen=1) to a Red/Amber/Green status based on which decile that school's spend sits within for that cost category. A further breakdown of the RAG requirements can be found in the [RAG Rating and methodology document](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/DfEFinancialBenchmarking/_layouts/15/Doc.aspx?sourcedoc=%7BF41024D4-0C39-4337-BCBC-73E33118CA28%7D&file=RAG%20Rating%20methodology.docx&action=default&mobileredirect=true&DefaultItemOpen=1%3Fweb%3D1).
+A RAG calculation maps the school spend in a given [cost category](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/DfEFinancialBenchmarking/_layouts/15/Doc.aspx?sourcedoc=%7B622FB0F9-7CB1-445A-8FFA-664F8857F036%7D&file=Benchmarking%20cost%20categories%20and%20sub-categories.docx&action=default&mobileredirect=true&DefaultItemOpen=1) to a Red/Amber/Green status based on which decile that schools spend sits within, for that cost category. A further breakdown of the RAG requirements can be found in the [RAG Rating and methodology document](https://educationgovuk.sharepoint.com.mcas.ms/:w:/r/sites/DfEFinancialBenchmarking/_layouts/15/Doc.aspx?sourcedoc=%7BF41024D4-0C39-4337-BCBC-73E33118CA28%7D&file=RAG%20Rating%20methodology.docx&action=default&mobileredirect=true&DefaultItemOpen=1%3Fweb%3D1)
 
 A RAG record consists of the following attributes:
 
@@ -479,7 +443,7 @@ A RAG record consists of the following attributes:
 
 **Mapping RAG status:**
 
-The mapping of the decile to RAG statuses depends on whether the target school has a set of *close comparators* or not. A close comparator is a comparator school that fits within the following criteria:
+The mapping of the decile to RAG statuses depends on whether the target school has a set of *close comparators* or not. A close comparator is a comparator school that fits with in the following criteria:
 
 **Pupil Based RAG**
 
@@ -490,11 +454,11 @@ The mapping of the decile to RAG statuses depends on whether the target school h
 **Building Based RAG**
 
 * **Total Internal Floor Area** within 10%
-* **Age Average Score** within 20 years (absolute tolerance)
+* **Age Average Score** within 20%
 
 If there are more than 10 close comparators then a distinct RAG mapping is used `{OfstedRating}_10`, otherwise we use the Ofsted rating to choose the RAG mapping that is required.
 
-The currently configured mappings are defined in `rag_category_settings` inside `data-pipeline/src/pipeline/config/__init__.py`.
+The currently configured mappings can be found [here](https://github.com/DFE-Digital/education-benchmarking-and-insights/blob/188b00c31ca9041d78b63152cc0d96af9f287b09/data-pipeline/src/pipeline/config.py#L128)
 
 ## Storing the calculations
 
