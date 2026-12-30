@@ -10,6 +10,20 @@ from .aar_central_services import (  # noqa
     aar_central_services_column_mappings,
     aar_central_services_index_col,
 )
+from .base import (  # noqa
+    CsvReader,
+    DsgSchema,
+    ExcelReader,
+    HighNeedsPlacesSchema,
+    IlrFileSchema,
+    InputFileSchema,
+    PivotSpec,
+    S251FileSchema,
+    Sen2CaseloadSpec,
+    Sen2FileSchema,
+    VersionedSchema,
+    strict_year_lookup,
+)
 from .cdc import cdc_index_col, cdc_schema
 from .census_pupils import (  # noqa
     joined_census_column_eval,
@@ -63,6 +77,7 @@ from .ilr import (
 )
 from .ks2 import ks2_schema
 from .ks4 import ks4, ks4_column_mappings, ks4_index_col
+from .loader import apply_column_eval, read_source  # noqa
 from .local_authority import (  # noqa
     la_budget,
     la_budget_column_eval,
