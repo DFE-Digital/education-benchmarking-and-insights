@@ -1,12 +1,19 @@
-import logging
-
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
-from .config import *
-
-logger = logging.getLogger(__name__)
+from .config import (
+    AGE_WEIGHT,
+    BASE_SET_SIZE,
+    FINAL_SET_SIZE,
+    FSM_WEIGHT,
+    GIFA_WEIGHT,
+    PUPILS_WEIGHT,
+    SEN_WEIGHT,
+    SPECIAL_FSM_WEIGHT,
+    SPECIAL_PUPILS_WEIGHT,
+    ColumnNames,
+)
 
 BOUNDARY_TIE_TOLERANCE = 1e-12
 SMALL_QUERY_THRESHOLD = 64
@@ -61,61 +68,6 @@ class ComparatorCalculator:
             ~valid_rows.index.duplicated(keep="first")
         ].copy()
 
-    def _delta_range_ratio_squared(self, input_array: np.array) -> np.array:
-        """
-        Calculates the squared ratio of the absolute difference between
-        all combinations in the input, divided by the range of the input.
-        """
-        with np.errstate(divide="ignore", invalid="ignore"):
-            input_range = np.ptp(input_array)
-            if input_range == 0:
-                return np.zeros((len(input_array), len(input_array)))
-            diff_matrix = np.abs(input_array[:, None] - input_array[None, :])
-            ratio = diff_matrix / input_range
-            return np.power(ratio, 2)
-
-    def _compute_weighted_distance(
-        self, group_data: pd.DataFrame, metrics: dict
-    ) -> np.ndarray:
-        """
-        A generic function to compute the square root of the sum of
-        weighted, squared-delta-range-ratio calculations.
-        """
-        distance_components = [
-            weight * self._delta_range_ratio_squared(np.array(group_data[col]))
-            for col, weight in metrics.items()
-        ]
-        return np.sqrt(sum(distance_components))
-
-    def _compute_pupils_distance(
-        self, phase: str, group_data: pd.DataFrame
-    ) -> np.ndarray:
-        """Computes pupil distance, delegating to special or standard logic."""
-        if phase.lower() == "special":
-            base_metrics = {
-                ColumnNames.PUPILS: SPECIAL_PUPILS_WEIGHT,
-                ColumnNames.FSM: SPECIAL_FSM_WEIGHT,
-            }
-            pupil_dist = self._compute_weighted_distance(group_data, base_metrics)
-            sen_metrics = {col: 1.0 for col in ColumnNames.SEN_NEEDS}
-            sen_dist = self._compute_weighted_distance(group_data, sen_metrics)
-            return pupil_dist + sen_dist
-        else:
-            standard_metrics = {
-                ColumnNames.PUPILS: PUPILS_WEIGHT,
-                ColumnNames.FSM: FSM_WEIGHT,
-                ColumnNames.SEN: SEN_WEIGHT,
-            }
-            return self._compute_weighted_distance(group_data, standard_metrics)
-
-    def _compute_buildings_distance(self, group_data: pd.DataFrame) -> np.ndarray:
-        """Computes the building distance metric."""
-        metrics = {
-            ColumnNames.GIFA: GIFA_WEIGHT,
-            ColumnNames.AGE_SCORE: AGE_WEIGHT,
-        }
-        return self._compute_weighted_distance(group_data, metrics)
-
     def _rank_priority_urns(
         self,
         target_index: int,
@@ -161,40 +113,13 @@ class ComparatorCalculator:
 
         return np.concatenate(ordered_groups)[:FINAL_SET_SIZE]
 
-    def _select_top_urns(
-        self,
-        target_index: int,
-        phase_arrays: dict,
-        distances: np.ndarray,
-        include_mask: np.ndarray,
-    ) -> np.ndarray:
-        """
-        Determines the URNs of the most similar schools based on a
-        hierarchy of criteria, ensuring each URN appears at most once.
-        """
-        phase_urns = phase_arrays[ColumnNames.URN]
-        target_urn = phase_urns[target_index]
-
-        valid_mask = (
-            (np.arange(len(phase_urns)) != target_index)
-            & (phase_urns != target_urn)
-            & include_mask
-        )
-        valid_positions = np.flatnonzero(valid_mask)
-        other_distances = distances[valid_positions]
-        sorted_indices = np.argsort(other_distances, kind="stable")[:BASE_SET_SIZE]
-        top_candidate_positions = valid_positions[sorted_indices]
-
-        return self._rank_priority_urns(
-            target_index, phase_arrays, top_candidate_positions
-        )
-
     def _scale_metric_coordinates(
         self, group_data: pd.DataFrame, metrics: dict[str, float]
     ) -> np.ndarray:
         """
         Scales phase metric columns by sqrt(weight) / range over the full phase group
-        so Euclidean distance equals _compute_weighted_distance.
+        so Euclidean distance matches the square root of the weighted sum of squared
+        delta-range ratios.
         """
         coords = np.zeros((len(group_data), len(metrics)), dtype=np.float64)
         for col_idx, (col, weight) in enumerate(metrics.items()):

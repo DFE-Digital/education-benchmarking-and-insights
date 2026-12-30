@@ -241,36 +241,28 @@ flowchart TD
 
 ## Comparator set computation
 
-Comparator set computation consumes pre-processed `academies` and `maintained_schools` datasets independently (federations are already aggregated into maintained schools during pre-processing, and trusts are not included in school comparator sets). For each school phase (`SchoolPhaseType`), it derives two comparator sets of up to 30 URNs: a **pupil** set and a **building** (area) set.
-
-To avoid allocating multi-gigabyte $O(N^2)$ pairwise distance matrices and sorting every school against the full phase, the calculation scales metric columns across the phase group and selects the nearest 60 candidates (`BASE_SET_SIZE`) using:
-
-* **`scipy.spatial.cKDTree`** for standard 3D pupil phases and all 2D building phases, paired with a `query_ball_point` check whenever distance ties straddle rank 60 so tie-breaking remains strictly deterministic by phase index order.
-* **Blocked composite distance evaluation** (256-row blocks) for the Special phase pupil metric (`pupil_dist + sen_dist`), which sums two separate Euclidean norms rather than a single tree distance.
-* **Direct $1 \times M$ or small-matrix evaluation** for custom single-URN runs and small phases, skipping tree construction overhead.
-
-Within the top 60 candidates, up to 30 unique URNs are selected in strict deduplicated priority order: target URN first, then PFI matches (if the target is PFI), Boarding matches (if the target is Boarding), same-region matches, and nearest-distance fallback.
+Computing comparator sets involves taking the data from the pre-processed academy, maintained schools, trust and federation data and applying two computation flows, one to compute the comparator set using the pupil metric distances and the other using the area metric distances. While similar there are differences, in the workflows which is why they are treated separate below.
 
 **Computing pupil metrics:**
 
-Computing pupil metrics consumes the following attributes from the input data sets. For the standard pupil calculation we use:
+Computing pupil metrics consumes the following attributes from the input data sets. For the pupil calculation we use
 
-* Number of pupils (`Number of pupils`)
-* Percentage FSM (`Percentage Free school meals`)
-* Percentage SEN (`Percentage SEN`)
+* Number of pupils (pupils)
+* Percentage FSM (FSM%)
+* Percentage SEN (SEN%) - Computed by - EHC Plan / NoOfPupils
 
-For the Special calculation:
+for the special calculation
 
 * **SPLD** - Specific Learning Difficulty
 * **MLD** - Moderate Learning Difficulty
-* **SLD** - Severe Learning Difficulty
+* **SLD** - Sever Learning Difficulty
 * **PMLD** - Profound and Multiple Learning Difficulty
 * **SEMH** - Social, emotional and mental health difficulties
 * **SLCN** - Speech, Language and Communication Needs
 * **HI** - Hearing Impairment
 * **MSI** - Multi sensory impairment
 * **PD** - Physical disability
-* **ASD** - Autistic Spectrum Disorder
+* **ASD** - Autistic Specturm Disorder
 * **Oth** - Other
 
 A full description of these categories can be found [here](https://www.jrs.w-berks.sch.uk/userfiles/files/9%20SEN%20Category%20Descriptors.pdf)
@@ -278,22 +270,50 @@ A full description of these categories can be found [here](https://www.jrs.w-ber
 ```mermaid
 flowchart TD
     accTitle: Pupil comparator set calculation
-    accDescr: Flow for computing a pupil comparator set using cKDTree, blocked composite search, or direct evaluation
+    accDescr: Logic flow for computing a pupil comparator set
 
-    inputs[["Academies / Maintained Schools (processed separately)"]]
-    split_by_phase("Group by SchoolPhaseType and build eligible candidate pool (exclude partial years, DNS, missing data)")
-    scale["Scale metrics by sqrt(weight) / range over full phase"]
-    standard["Standard phases (3D: Pupils, FSM%, SEN%) -> cKDTree top-60 query + rank-60 tie-ball check"]
-    special["Special phase (composite: pupil_dist + sen_dist) -> blocked 256-row argpartition top-60 + stable tie-break"]
-    small["Custom single URN or small phase -> direct 1xM / small distance matrix -> stable top-60"]
-    rank["Deduplicated priority ranking within top 60: Target URN -> PFI -> Boarding -> Same region -> Nearest fallback"]
-    comparator_set[["Pupil Comparator Set (up to 30 URNs)"]]
+    academies[[Academies]]
+    ms[[Maintained Schools]]
+    trusts[[Trusts]]
+    federations[[Federations]]
+    as[[Mixed - All Schools]]
+    phases[[Phases]]
+    split_by_phase(Split by phase)
+    prod(Cartesian Product\n 'compare each school to all others in phase')
+    non_spec(Non Special Pupil Calc)
+    spec(Special Calc)
+    dist[[Distance Result]]
+    select_top_60(Select top 60 nearest by distance)
+    select_region(Select all from same\nregion as target school)
+    select_pfi_boarding(Select top 60 PFI / boarding)
+    select_N(Select 30-N next nearest\nfrom other regions)
+    select_closest_30(Select top 30 nearest)
+    comparator_Set[[Comparator Set]]
 
-    inputs --> split_by_phase --> scale
-    scale -- Large standard phase --> standard --> rank
-    scale -- Special phase --> special --> rank
-    scale -- Custom target URN or small phase --> small --> rank
-    rank --> comparator_set
+    federations --> ms
+    academies --> as
+    ms --> as
+    as --> split_by_phase
+    split_by_phase --> phases
+
+    subgraph phase [For each phase]
+        prod -- Special --> spec --> dist
+        prod -- Non Special --> non_spec --> dist
+
+        subgraph each_school [For each school in phase]
+            select_pfi_boarding --> select_region
+            select_top_60 --> select_region
+            select_region -- < 30 --> select_N --> comparator_Set
+            select_region -- = 30 --> comparator_Set
+            select_region -- &gt; 30 --> select_closest_30 --> comparator_Set
+        end
+
+        dist -- Non PFI/Boarding school --> select_top_60
+        dist -- PFI/Boarding school --> select_pfi_boarding
+    end
+
+    trusts --> prod
+    phases --> prod
 ```
 
 **Pupil Calculation (non-special):**
@@ -320,30 +340,54 @@ result &= \sqrt{pupils} + \sqrt{ sen }
 
 **Computing area metrics:**
 
-Computing area metrics consumes the following attributes from the input data sets. For the area calculation we use:
+Computing area metrics consumes the following attributes from the input data sets. For the area calculation we use
 
 * **GIFA** - Sum of the internal floor areas of the buildings in the school
-* **Age Average** - The age average is computed by taking the indicative age of the school and multiplying by the proportional area of the building ($ProportionArea \times (Year - BuildingAge)$) during pre-processing.
+* **Age Average** - The age average is computed by taking the indicative age of the school and multiplying by the proportional area of the building. $ ProportionArea * (Year - BuildingAge)  $ this is done as part of the pre-processing phase.
 
 ```mermaid
 flowchart TD
-    accTitle: Building comparator set calculation
-    accDescr: Flow for computing a building comparator set using 2D cKDTree or direct evaluation
+    accTitle: Pupil comparator set calculation
+    accDescr: Logic flow for computing a pupil comparator set
 
-    inputs[["Academies / Maintained Schools (processed separately)"]]
-    split_by_phase("Group by SchoolPhaseType and build eligible candidate pool (exclude partial years, DNS, missing data)")
-    scale["Scale 2D coordinates (GIFA, Age Average Score) over full phase"]
-    kdtree["Large phase -> cKDTree top-60 query + rank-60 tie-ball check"]
-    small["Custom single URN or small phase -> direct 1xM / small distance matrix -> stable top-60"]
-    rank["Deduplicated priority ranking within top 60: Target URN -> PFI -> Boarding -> Same region -> Nearest fallback"]
-    comparator_set[["Building Comparator Set (up to 30 URNs)"]]
+    academies[[Academies]]
+    ms[[Maintained Schools]]
+    trusts[[Trusts]]
+    federations[[Federations]]
+    as[[All Schools]]
+    phases[[Phases]]
+    split_by_phase(Split by phase)
+    prod(Cartesian Product\n 'compare each school to all others in phase')
+    area_calc(Area Calc)
+    dist[[Distance Result]]
+    select_top_60(Select top 60 nearest by distance)
+    select_region(Select all from same\nregion as target school)
+    select_N(Select 30-N next nearest\nfrom other regions)
+    select_closest_30(Select top 30 nearest)
+    comparator_Set[[Comparator Set]]
 
-    inputs --> split_by_phase --> scale
-    scale -- Large phase --> kdtree --> rank
-    scale -- Custom target URN or small phase --> small --> rank
-    rank --> comparator_set
+    federations --> ms
+    academies --> as
+    ms --> as
+    as --> split_by_phase
+    split_by_phase --> phases
+
+    subgraph phase [For each phase]
+        prod --> area_calc --> dist
+
+        subgraph each_school [For each school in phase]
+            select_top_60 --> select_region
+            select_region -- < 30 --> select_N --> comparator_Set
+            select_region -- = 30 --> comparator_Set
+            select_region -- &gt; 30 --> select_closest_30 --> comparator_Set
+        end
+
+        dist --> select_top_60
+    end
+
+    trusts --> prod
+    phases --> prod
 ```
-
 **Area Calculation**
 
 $$ \sqrt{0.8\left(\dfrac{\Delta GIFA}{range(GIFA)}\right)^2 + 0.2\left(\dfrac{\Delta AgeAverage}{range(AgeAverage)}\right)^2 } $$

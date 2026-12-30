@@ -77,9 +77,7 @@ exclude_lines = [
 ]
 exclude_also = [
     "def compute_rag",
-    "def compute_category_rag",
-    "def compute_comparator_set",
-    "def compute_custom_comparator_set"
+    "def compute_category_rag"
 ]
 
 [tool.coverage.html]

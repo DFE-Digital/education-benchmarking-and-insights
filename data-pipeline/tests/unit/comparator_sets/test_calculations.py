@@ -3,7 +3,18 @@ import pandas as pd
 import pytest
 
 from pipeline.comparator_sets.calculations import ComparatorCalculator, prepare_data
-from pipeline.comparator_sets.config import FINAL_SET_SIZE, ColumnNames
+from pipeline.comparator_sets.config import (
+    AGE_WEIGHT,
+    BASE_SET_SIZE,
+    FINAL_SET_SIZE,
+    FSM_WEIGHT,
+    GIFA_WEIGHT,
+    PUPILS_WEIGHT,
+    SEN_WEIGHT,
+    SPECIAL_FSM_WEIGHT,
+    SPECIAL_PUPILS_WEIGHT,
+    ColumnNames,
+)
 
 from .conftest import sample_data_length
 
@@ -73,149 +84,6 @@ def _build_monotonic_school_df(
 
 
 class TestComparatorCalculator:
-    def test_delta_range_ratio_squared(self, calculator: ComparatorCalculator):
-        """Test the basic distance calculation component."""
-        input_array = np.array([0, 5, 10])
-        result = calculator._delta_range_ratio_squared(input_array)
-        expected = np.array([[0.0, 0.25, 1.0], [0.25, 0.0, 0.25], [1.0, 0.25, 0.0]])
-        np.testing.assert_allclose(result, expected)
-
-    @pytest.mark.skip(reason="this test fails as there's an unhandled bug in the code")
-    def test_delta_range_ratio_squared_zero_range(
-        self, calculator: ComparatorCalculator
-    ):
-        """Test the distance calculation component when the range is zero."""
-        input_array = np.array([5, 5, 5])
-        result = calculator._delta_range_ratio_squared(input_array)
-        expected = np.zeros((3, 3))
-        np.testing.assert_array_equal(result, expected)
-
-    def test_compute_buildings_distance(self, calculator: ComparatorCalculator):
-        """Test building distance calculation, adapted from legacy test."""
-        group_data = pd.DataFrame(
-            {
-                ColumnNames.GIFA: [150, 300, 450],
-                ColumnNames.AGE_SCORE: [5, 10, 15],
-            }
-        )
-        result = calculator._compute_buildings_distance(group_data)
-        expected = np.array([[0.0, 0.5, 1.0], [0.5, 0.0, 0.5], [1.0, 0.5, 0.0]])
-        np.testing.assert_allclose(result, expected)
-
-    def test_compute_pupils_distance_non_special(
-        self, calculator: ComparatorCalculator
-    ):
-        """Test pupil distance calculation for non-special schools."""
-        group_data = pd.DataFrame(
-            {
-                ColumnNames.PUPILS: [100, 200, 300],
-                ColumnNames.FSM: [20, 40, 60],
-                ColumnNames.SEN: [5, 10, 15],
-            }
-        )
-        result = calculator._compute_pupils_distance("Primary", group_data)
-        expected = np.array([[0.0, 0.5, 1.0], [0.5, 0.0, 0.5], [1.0, 0.5, 0.0]])
-        np.testing.assert_allclose(result, expected)
-
-    def test_compute_pupils_distance_special(self, calculator: ComparatorCalculator):
-        """Test pupil distance calculation for special schools."""
-        data = {
-            ColumnNames.PUPILS: [100, 200],
-            ColumnNames.FSM: [10, 20],
-        }
-        sen_needs = {col: [i, i + 1] for i, col in enumerate(ColumnNames.SEN_NEEDS)}
-        group_data = pd.DataFrame(data | sen_needs)
-
-        result = calculator._compute_pupils_distance("Special", group_data)
-        expected = np.array([[0.0, 4.16227766], [4.16227766, 0.0]])
-        np.testing.assert_allclose(result, expected)
-
-    def test_select_top_urns_pfi_boarding(
-        self, calculator: ComparatorCalculator, top_urns_phase_arrays: dict
-    ):
-        """
-        Tests that for a PFI/Boarding target, the top results are prioritized correctly.
-        """
-        distances = np.array([0.01 * i for i in range(sample_data_length)])
-        # Target 'A' (index 0) is PFI and Boarding
-        top_urns_phase_arrays[ColumnNames.PFI] = np.array(
-            [i % 2 == 0 for i in range(sample_data_length)]
-        )
-        top_urns_phase_arrays[ColumnNames.BOARDERS] = np.array(
-            [
-                "Boarding" if i % 2 == 0 else "Not Boarding"
-                for i in range(sample_data_length)
-            ]
-        )
-        include_mask = np.array([True] * sample_data_length)
-
-        result = calculator._select_top_urns(
-            0, top_urns_phase_arrays, distances, include_mask
-        )
-
-        # The size should be the smaller of FINAL_SET_SIZE or the total number of schools
-        expected_size = min(FINAL_SET_SIZE, sample_data_length)
-        assert len(result) == expected_size
-        assert len(set(result)) == len(result)
-        assert result[0] == "A"  # Target is always first
-        # The next results should be 'C', 'E', 'G', etc. because they are also PFI/Boarding
-        assert result[1] == "C"
-        assert result[2] == "E"
-
-    def test_select_top_urns_not_pfi_not_boarding(
-        self, calculator: ComparatorCalculator, top_urns_phase_arrays: dict
-    ):
-        """
-        Tests that for a non-PFI/Boarding target, the closest schools are chosen first.
-        """
-        distances = np.array([0.01 * i for i in range(sample_data_length)])
-        # Target 'A' (index 0) is not PFI and not Boarding
-        top_urns_phase_arrays[ColumnNames.PFI] = np.array([False] * sample_data_length)
-        top_urns_phase_arrays[ColumnNames.BOARDERS] = np.array(
-            ["Not Boarding"] * sample_data_length
-        )
-        include_mask = np.array([True] * sample_data_length)
-
-        result = calculator._select_top_urns(
-            0, top_urns_phase_arrays, distances, include_mask
-        )
-
-        # This set has not been topped up to the final size
-        assert len(result) == sample_data_length
-        assert result[0] == "A"
-        # Since no PFI/Boarding/Region criteria apply, it should just be the closest schools
-        assert result[1] == "B"
-        assert result[2] == "C"
-
-    def test_select_top_urns_fills_from_others(
-        self, calculator: ComparatorCalculator, top_urns_phase_arrays: dict
-    ):
-        """
-        Tests that the set is filled with the next closest candidates if primary criteria
-        (like region) don't produce a full set.
-        """
-        distances = np.array([0.01 * i for i in range(sample_data_length)])
-        # Only the target 'A' is in its region, and no PFI/Boarding priority applies
-        top_urns_phase_arrays[ColumnNames.PFI] = np.array([False] * sample_data_length)
-        top_urns_phase_arrays[ColumnNames.BOARDERS] = np.array(
-            ["Not Boarding"] * sample_data_length
-        )
-        top_urns_phase_arrays[ColumnNames.REGION] = np.array(
-            ["Region A"] + ["Region B"] * (sample_data_length - 1)
-        )
-        include_mask = np.array([True] * sample_data_length)
-
-        result = calculator._select_top_urns(
-            0, top_urns_phase_arrays, distances, include_mask
-        )
-
-        assert len(result) == min(FINAL_SET_SIZE, sample_data_length)
-        assert len(set(result)) == len(result)
-        assert result[0] == "A"
-        # Since only 'A' is in the region, the rest are filled by distance
-        assert result[1] == "B"
-        assert result[2] == "C"
-
     def test_calculate_all_sets_generation_logic(self, sample_data: pd.DataFrame):
         """
         Tests the logic that determines if pupil and building sets should be generated.
@@ -405,9 +273,76 @@ class TestComparatorCalculator:
         np.testing.assert_array_equal(results.loc["S00", "Building"], expected_urns)
 
 
-def _naive_reference_sets(
-    calculator: ComparatorCalculator, df: pd.DataFrame
-) -> pd.DataFrame:
+def _naive_delta_range_ratio_squared(input_array: np.ndarray) -> np.ndarray:
+    """Computes full O(N^2) pairwise squared delta-range ratios."""
+    input_range = np.ptp(input_array)
+    if input_range == 0:
+        return np.zeros((len(input_array), len(input_array)), dtype=np.float64)
+    diff_matrix = np.abs(input_array[:, None] - input_array[None, :])
+    return np.power(diff_matrix / input_range, 2)
+
+
+def _naive_weighted_distance(
+    group_data: pd.DataFrame, metrics: dict[str, float]
+) -> np.ndarray:
+    """Computes sqrt of sum of weighted pairwise squared delta-range ratios."""
+    components = [
+        weight
+        * _naive_delta_range_ratio_squared(np.asarray(group_data[col], dtype=float))
+        for col, weight in metrics.items()
+    ]
+    return np.sqrt(sum(components))
+
+
+def _naive_select_top_urns(
+    target_index: int,
+    phase_arrays: dict[str, np.ndarray],
+    distances: np.ndarray,
+    include_mask: np.ndarray,
+) -> np.ndarray:
+    """Selects top BASE_SET_SIZE peers and ranks up to FINAL_SET_SIZE unique URNs."""
+    phase_urns = phase_arrays[ColumnNames.URN]
+    target_urn = phase_urns[target_index]
+    target_pfi = phase_arrays[ColumnNames.PFI][target_index]
+    target_boarding = phase_arrays[ColumnNames.BOARDERS][target_index]
+    target_region = phase_arrays[ColumnNames.REGION][target_index]
+
+    valid_positions = np.flatnonzero(
+        (np.arange(len(phase_urns)) != target_index)
+        & (phase_urns != target_urn)
+        & include_mask
+    )
+    sorted_indices = np.argsort(distances[valid_positions], kind="stable")[
+        :BASE_SET_SIZE
+    ]
+    top_pos = valid_positions[sorted_indices]
+    urns_by_distance = phase_urns[top_pos]
+
+    selected_mask = np.zeros(len(top_pos), dtype=bool)
+    ordered_groups = [np.array([target_urn], dtype=phase_urns.dtype)]
+
+    if pd.notna(target_pfi) and target_pfi:
+        top_pfi = phase_arrays[ColumnNames.PFI][top_pos]
+        pfi_mask = pd.notna(top_pfi) & np.asarray(top_pfi, dtype=bool)
+        ordered_groups.append(urns_by_distance[pfi_mask])
+        selected_mask |= pfi_mask
+
+    if target_boarding == "Boarding":
+        top_boarding = phase_arrays[ColumnNames.BOARDERS][top_pos]
+        boarding_mask = (top_boarding == target_boarding) & ~selected_mask
+        ordered_groups.append(urns_by_distance[boarding_mask])
+        selected_mask |= boarding_mask
+
+    top_regions = phase_arrays[ColumnNames.REGION][top_pos]
+    region_mask = (top_regions == target_region) & ~selected_mask
+    ordered_groups.append(urns_by_distance[region_mask])
+    selected_mask |= region_mask
+
+    ordered_groups.append(urns_by_distance[~selected_mask])
+    return np.concatenate(ordered_groups)[:FINAL_SET_SIZE]
+
+
+def _naive_reference_sets(df: pd.DataFrame) -> pd.DataFrame:
     """Naive O(N^2) reference implementation for golden parity tests."""
     work = df.copy()
     can_gen = work[ColumnNames.FINANCIAL_DATA] & ~work[ColumnNames.DID_NOT_SUBMIT]
@@ -416,8 +351,32 @@ def _naive_reference_sets(
 
     frames = []
     for phase, group in work.groupby(ColumnNames.PHASE):
-        pupil_dists = calculator._compute_pupils_distance(phase, group)
-        building_dists = calculator._compute_buildings_distance(group)
+        if phase.lower() == "special":
+            pupil_dists = _naive_weighted_distance(
+                group,
+                {
+                    ColumnNames.PUPILS: SPECIAL_PUPILS_WEIGHT,
+                    ColumnNames.FSM: SPECIAL_FSM_WEIGHT,
+                },
+            ) + _naive_weighted_distance(
+                group, {col: 1.0 for col in ColumnNames.SEN_NEEDS}
+            )
+        else:
+            pupil_dists = _naive_weighted_distance(
+                group,
+                {
+                    ColumnNames.PUPILS: PUPILS_WEIGHT,
+                    ColumnNames.FSM: FSM_WEIGHT,
+                    ColumnNames.SEN: SEN_WEIGHT,
+                },
+            )
+        building_dists = _naive_weighted_distance(
+            group,
+            {
+                ColumnNames.GIFA: GIFA_WEIGHT,
+                ColumnNames.AGE_SCORE: AGE_WEIGHT,
+            },
+        )
 
         not_excluded = ~np.asarray(
             group[ColumnNames.PARTIAL_YEARS], dtype=bool
@@ -436,13 +395,11 @@ def _naive_reference_sets(
         pupil_sets = [empty for _ in range(len(group))]
         building_sets = [empty for _ in range(len(group))]
         for i in np.flatnonzero(np.asarray(group["_GenPupil"], dtype=bool)):
-            urns = calculator._select_top_urns(
-                i, base_arrays, pupil_dists[i], pupil_inc
-            )
+            urns = _naive_select_top_urns(i, base_arrays, pupil_dists[i], pupil_inc)
             if len(urns) > 1:
                 pupil_sets[i] = urns
         for i in np.flatnonzero(np.asarray(group["_GenBuilding"], dtype=bool)):
-            urns = calculator._select_top_urns(
+            urns = _naive_select_top_urns(
                 i, base_arrays, building_dists[i], building_inc
             )
             if len(urns) > 1:
@@ -511,7 +468,7 @@ class TestComparatorGoldenParity:
         calculator = ComparatorCalculator(prepared)
 
         actual = calculator.calculate_comparator_sets()
-        expected = _naive_reference_sets(calculator, calculator.prepared_data)
+        expected = _naive_reference_sets(calculator.prepared_data)
 
         for urn in actual.index:
             np.testing.assert_array_equal(
@@ -539,7 +496,7 @@ class TestComparatorGoldenParity:
         prepared = prepare_data(raw_df)
         calculator = ComparatorCalculator(prepared)
         actual = calculator.calculate_comparator_sets()
-        expected = _naive_reference_sets(calculator, calculator.prepared_data)
+        expected = _naive_reference_sets(calculator.prepared_data)
 
         for urn in actual.index:
             np.testing.assert_array_equal(

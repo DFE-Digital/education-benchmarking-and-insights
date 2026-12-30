@@ -1,10 +1,6 @@
-import string
-
-import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline.comparator_sets.calculations import ComparatorCalculator, prepare_data
 from pipeline.comparator_sets.config import ColumnNames
 
 sample_data_length = 26
@@ -38,25 +34,3 @@ def sample_data() -> pd.DataFrame:
     df = pd.DataFrame(data)
     df = df.set_index(ColumnNames.URN)
     return df
-
-
-@pytest.fixture
-def calculator(sample_data: pd.DataFrame) -> ComparatorCalculator:
-    """Provides an initialized ComparatorCalculator instance."""
-    prepared_df = prepare_data(sample_data)
-    return ComparatorCalculator(prepared_data=prepared_df)
-
-
-@pytest.fixture
-def top_urns_phase_arrays() -> dict:
-    """
-    Default phase_arrays dictionary for testing `_select_top_urns`.
-    Corresponds to an array of 26 schools, URNs "A" through "Z".
-    """
-    return {
-        ColumnNames.URN: np.array(list(string.ascii_uppercase)),
-        ColumnNames.PFI: np.array([True] * 26),
-        ColumnNames.BOARDERS: np.array(["Boarding"] * 26),
-        ColumnNames.REGION: np.array(["A"] * 26),
-        "include_mask": np.array([True] * 26),
-    }
