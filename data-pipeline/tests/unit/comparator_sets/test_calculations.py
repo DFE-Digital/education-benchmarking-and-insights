@@ -403,3 +403,169 @@ class TestComparatorCalculator:
         )
         np.testing.assert_array_equal(results.loc["S00", "Pupil"], expected_urns)
         np.testing.assert_array_equal(results.loc["S00", "Building"], expected_urns)
+
+
+def _naive_reference_sets(
+    calculator: ComparatorCalculator, df: pd.DataFrame
+) -> pd.DataFrame:
+    """Naive O(N^2) reference implementation for golden parity tests."""
+    work = df.copy()
+    can_gen = work[ColumnNames.FINANCIAL_DATA] & ~work[ColumnNames.DID_NOT_SUBMIT]
+    work["_GenPupil"] = can_gen & work[ColumnNames.PUPIL_DATA]
+    work["_GenBuilding"] = work["_GenPupil"] & work[ColumnNames.BUILDING_DATA]
+
+    frames = []
+    for phase, group in work.groupby(ColumnNames.PHASE):
+        pupil_dists = calculator._compute_pupils_distance(phase, group)
+        building_dists = calculator._compute_buildings_distance(group)
+
+        not_excluded = ~np.asarray(
+            group[ColumnNames.PARTIAL_YEARS], dtype=bool
+        ) & ~np.asarray(group[ColumnNames.DID_NOT_SUBMIT], dtype=bool)
+        pupil_inc = not_excluded & np.asarray(group[ColumnNames.PUPIL_DATA], dtype=bool)
+        building_inc = not_excluded & np.asarray(
+            group[ColumnNames.BUILDING_DATA], dtype=bool
+        )
+        base_arrays = {
+            ColumnNames.URN: np.array(group.index),
+            ColumnNames.PFI: np.array(group[ColumnNames.PFI]),
+            ColumnNames.BOARDERS: np.array(group[ColumnNames.BOARDERS]),
+            ColumnNames.REGION: np.array(group[ColumnNames.REGION]),
+        }
+        empty = np.array([], dtype=base_arrays[ColumnNames.URN].dtype)
+        pupil_sets = [empty for _ in range(len(group))]
+        building_sets = [empty for _ in range(len(group))]
+        for i in np.flatnonzero(np.asarray(group["_GenPupil"], dtype=bool)):
+            urns = calculator._select_top_urns(
+                i, base_arrays, pupil_dists[i], pupil_inc
+            )
+            if len(urns) > 1:
+                pupil_sets[i] = urns
+        for i in np.flatnonzero(np.asarray(group["_GenBuilding"], dtype=bool)):
+            urns = calculator._select_top_urns(
+                i, base_arrays, building_dists[i], building_inc
+            )
+            if len(urns) > 1:
+                building_sets[i] = urns
+        frames.append(
+            pd.DataFrame(
+                {"Pupil": pupil_sets, "Building": building_sets}, index=group.index
+            )
+        )
+    return pd.concat(frames)
+
+
+def _build_large_parity_df(n: int, phase: str, seed: int) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    urns = [f"{phase[:3].upper()}{i:04d}" for i in range(n)]
+    data = {
+        ColumnNames.URN: urns,
+        ColumnNames.PUPILS: rng.integers(50, 1200, n).astype(float),
+        ColumnNames.FSM: rng.uniform(0.0, 60.0, n),
+        ColumnNames.SEN: rng.uniform(0.0, 35.0, n),
+        ColumnNames.BOARDERS: rng.choice(
+            ["Boarding", "Not Boarding", "Unknown"], n, p=[0.1, 0.85, 0.05]
+        ),
+        ColumnNames.PFI: rng.choice([True, False], n, p=[0.15, 0.85]),
+        ColumnNames.REGION: rng.choice(["North", "South", "East", "West"], n),
+        ColumnNames.GIFA: rng.uniform(500.0, 8000.0, n),
+        ColumnNames.AGE_SCORE: rng.uniform(1920.0, 2022.0, n),
+        ColumnNames.PHASE: [phase] * n,
+        ColumnNames.DID_NOT_SUBMIT: rng.choice([True, False], n, p=[0.05, 0.95]),
+        ColumnNames.PARTIAL_YEARS: rng.choice([True, False], n, p=[0.05, 0.95]),
+        ColumnNames.FINANCIAL_DATA: rng.choice([True, False], n, p=[0.95, 0.05]),
+        ColumnNames.PUPIL_DATA: rng.choice([True, False], n, p=[0.95, 0.05]),
+        ColumnNames.BUILDING_DATA: rng.choice([True, False], n, p=[0.9, 0.1]),
+    }
+    for col in ColumnNames.SEN_NEEDS:
+        data[col] = rng.uniform(0.0, 20.0, n)
+
+    df = pd.DataFrame(data).set_index(ColumnNames.URN)
+
+    # Inject duplicate metric rows so exact distance ties occur both inside top-60 and at boundary
+    tie_cols = [
+        ColumnNames.PUPILS,
+        ColumnNames.FSM,
+        ColumnNames.SEN,
+        ColumnNames.GIFA,
+        ColumnNames.AGE_SCORE,
+        *ColumnNames.SEN_NEEDS,
+    ]
+    for idx in range(55, 70):
+        df.loc[urns[idx], tie_cols] = df.loc[urns[55], tie_cols]
+    for idx in range(5, 10):
+        df.loc[urns[idx], tie_cols] = df.loc[urns[5], tie_cols]
+
+    return df
+
+
+class TestComparatorGoldenParity:
+    @pytest.mark.parametrize(
+        "phase,n,seed", [("Primary", 200, 11), ("Special", 120, 22)]
+    )
+    def test_fast_comparator_sets_match_naive_reference(
+        self, phase: str, n: int, seed: int
+    ):
+        raw_df = _build_large_parity_df(n=n, phase=phase, seed=seed)
+        prepared = prepare_data(raw_df)
+        calculator = ComparatorCalculator(prepared)
+
+        actual = calculator.calculate_comparator_sets()
+        expected = _naive_reference_sets(calculator, calculator.prepared_data)
+
+        for urn in actual.index:
+            np.testing.assert_array_equal(
+                actual.loc[urn, "Pupil"], expected.loc[urn, "Pupil"]
+            )
+            np.testing.assert_array_equal(
+                actual.loc[urn, "Building"], expected.loc[urn, "Building"]
+            )
+
+    @pytest.mark.parametrize(
+        "constant_all", [False, True], ids=["one_constant_col", "all_constant_cols"]
+    )
+    def test_zero_range_constant_columns_match_naive(self, constant_all: bool):
+        raw_df = _build_large_parity_df(n=90, phase="Primary", seed=33)
+        raw_df[ColumnNames.SEN] = 5.0
+        if constant_all:
+            for col in (
+                ColumnNames.PUPILS,
+                ColumnNames.FSM,
+                ColumnNames.GIFA,
+                ColumnNames.AGE_SCORE,
+            ):
+                raw_df[col] = 10.0
+
+        prepared = prepare_data(raw_df)
+        calculator = ComparatorCalculator(prepared)
+        actual = calculator.calculate_comparator_sets()
+        expected = _naive_reference_sets(calculator, calculator.prepared_data)
+
+        for urn in actual.index:
+            np.testing.assert_array_equal(
+                actual.loc[urn, "Pupil"], expected.loc[urn, "Pupil"]
+            )
+            np.testing.assert_array_equal(
+                actual.loc[urn, "Building"], expected.loc[urn, "Building"]
+            )
+
+    @pytest.mark.parametrize(
+        "phase,n,seed", [("Primary", 180, 44), ("Special", 100, 55)]
+    )
+    def test_single_target_urn_matches_full_run(self, phase: str, n: int, seed: int):
+        raw_df = _build_large_parity_df(n=n, phase=phase, seed=seed)
+        prepared = prepare_data(raw_df)
+        calculator = ComparatorCalculator(prepared)
+
+        full_results = calculator.calculate_comparator_sets()
+        eligible = full_results[full_results["Pupil"].map(len) > 0].index[0]
+
+        single_result = calculator.calculate_comparator_sets(target_urn=eligible)
+        assert list(single_result.index) == [eligible]
+        np.testing.assert_array_equal(
+            single_result.loc[eligible, "Pupil"], full_results.loc[eligible, "Pupil"]
+        )
+        np.testing.assert_array_equal(
+            single_result.loc[eligible, "Building"],
+            full_results.loc[eligible, "Building"],
+        )
