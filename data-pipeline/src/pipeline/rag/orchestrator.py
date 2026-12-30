@@ -34,7 +34,10 @@ def run_rag_pipeline(
 
         # Prepare data and comparator map for the engine
         processed_data = prepare_data(school_data)
-        comparator_map = school_comparators.to_dict(orient="index")
+        comparator_cols = [
+            col for col in ("Pupil", "Building") if col in school_comparators.columns
+        ]
+        comparator_map = school_comparators[comparator_cols].to_dict(orient="index")
 
         # STEP 2: COMPUTE (Call the pure engine)
         start_time = time.time()
