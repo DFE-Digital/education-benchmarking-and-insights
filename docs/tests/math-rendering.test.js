@@ -152,7 +152,7 @@ describe('Eleventy build and client-side KaTeX rendering (regression-test: docs-
     }
   });
 
-  it('renders all 5 block equations and 1 inline equation on explanation/data-pipeline/processing', async () => {
+  it('renders all 3 block equations and 3 inline equations on explanation/data-pipeline/processing', async () => {
     const processingHtml = await fs.readFile(
       path.join(devSiteDir, 'explanation/data-pipeline/processing/index.html'),
       'utf8'
@@ -160,12 +160,13 @@ describe('Eleventy build and client-side KaTeX rendering (regression-test: docs-
 
     const blockMatches = processingHtml.match(/data-math="block"/g) ?? [];
     const inlineMatches = processingHtml.match(/data-math="inline"/g) ?? [];
-    assert.equal(blockMatches.length, 5, 'Expected 5 block equations on processing page');
-    assert.equal(inlineMatches.length, 1, 'Expected 1 inline equation on processing page');
+    assert.equal(blockMatches.length, 3, 'Expected 3 block equations on processing page');
+    assert.equal(inlineMatches.length, 3, 'Expected 3 inline equations on processing page');
 
     assert.match(processingHtml, /\\Delta FSM\\%/);
-    assert.match(processingHtml, /\\sum_\{\\substack\{n=1\}\}\^N/);
-    assert.match(processingHtml, /ProportionArea \* \(Year - BuildingAge\)/);
+    assert.match(processingHtml, /\\begin\{aligned\}/);
+    assert.match(processingHtml, /\\sum \\text\{ProportionArea\} \\times \(\\text\{Year\} - \\text\{IndicativeAge\}\)/);
+    assert.doesNotMatch(processingHtml, /SLD\\%/);
     assert.doesNotMatch(processingHtml, /\$\$/);
 
     const databricksDecisionHtml = await fs.readFile(
