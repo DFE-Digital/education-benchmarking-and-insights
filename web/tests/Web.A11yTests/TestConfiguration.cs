@@ -16,11 +16,13 @@ public static class TestConfiguration
                                            throw new InvalidOperationException(
                                                "Benchmark API missing from configuration");
 
-    public static string School => Instance.GetValue<string>("SchoolUrn") ??
-                                   throw new InvalidOperationException("School URN missing from configuration");
+    public static string School => Instance.GetValue<string>("SchoolUrn") is { } urn && TestOrganisations.IsSchool(urn)
+        ? urn
+        : TestOrganisations.DefaultSchool;
 
-    public static string Trust => Instance.GetValue<string>("TrustCompanyNo") ??
-                                  throw new InvalidOperationException("Trust company number missing from configuration");
+    public static string Trust => Instance.GetValue<string>("TrustCompanyNo") is { } companyNumber && TestOrganisations.IsTrust(companyNumber)
+        ? companyNumber
+        : TestOrganisations.DefaultTrust;
 
     public static string LocalAuthority => Instance.GetValue<string>("LaCode") ??
                                            throw new InvalidOperationException("Local Authority Code missing from configuration");
