@@ -1,10 +1,9 @@
-import logging
-
 import pandas as pd
 
 from pipeline import input_schemas
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def build_cfo_data(cfo_data_path, year: int) -> pd.DataFrame:
@@ -27,7 +26,7 @@ def build_cfo_data(cfo_data_path, year: int) -> pd.DataFrame:
             year, input_schemas.cfo_column_mappings["default"]
         ),
     )
-    logger.info(f"CFO raw {year=} data shape: {cfo_data.shape}")
+    logger.debug(f"CFO raw {year=} data shape: {cfo_data.shape}")
 
     for column, eval_ in input_schemas.cfo_column_eval.get(
         year, input_schemas.cfo_column_eval["default"]

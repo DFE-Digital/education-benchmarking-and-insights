@@ -1,3 +1,8 @@
+from pipeline.utils.log import setup_logger
+
+logger = setup_logger(__name__)
+
+
 # Test that Total Expenditure_CS rolls up correctly to central services totals per trust
 def test_trust_rollup(academies, central_services, tolerance=0.001) -> bool:
     """Test that academy CS totals roll up to central services totals per trust."""
@@ -28,13 +33,11 @@ def test_trust_rollup(academies, central_services, tolerance=0.001) -> bool:
     all_within_tolerance = comparison["Within_Tolerance"].all()
 
     if not all_within_tolerance:
-        print(f"\nTrusts outside tolerance:", flush=True)
         outliers = comparison[~comparison["Within_Tolerance"]]
-        print(
-            outliers[
-                ["Trust Name", "Academy_CS_Total", "Total Expenditure", "Difference"]
-            ].to_string(index=False)
-        )
+        outlier_summary = outliers[
+            ["Trust Name", "Academy_CS_Total", "Total Expenditure", "Difference"]
+        ].to_string(index=False)
+        logger.warning(f"Trusts outside tolerance:\n{outlier_summary}")
 
     return all_within_tolerance
 

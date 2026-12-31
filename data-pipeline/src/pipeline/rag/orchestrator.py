@@ -92,6 +92,11 @@ def run_user_defined_rag_pipeline(
 
     # STEP 2: PREPARE INPUTS FOR THE ENGINE
     valid_urns = [urn for urn in comparator_set if urn in processed_data.index]
+    missing_urns = [urn for urn in comparator_set if urn not in processed_data.index]
+    if missing_urns:
+        logger.warning(
+            f"Excluded {len(missing_urns)} comparator URNs not found in {year} data: {missing_urns}"
+        )
     if not valid_urns:
         raise ValueError("No valid comparator URNs found in the dataset")
 

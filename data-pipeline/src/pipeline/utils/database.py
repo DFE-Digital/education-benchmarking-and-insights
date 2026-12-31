@@ -47,11 +47,13 @@ def get_engine() -> sqlalchemy.engine.Engine:
 
     engine = create_engine(connection_url, fast_executemany=True)
 
-    @event.listens_for(engine, "before_cursor_execute")
-    def receive_before_cursor_execute(
-        conn, cursor, statement, params, context, executemany
-    ):
-        logger.debug(str(statement))
+    if os.getenv("LOG_SQL", "").strip().lower() == "true":
+
+        @event.listens_for(engine, "before_cursor_execute")
+        def receive_before_cursor_execute(
+            conn, cursor, statement, params, context, executemany
+        ):
+            logger.debug(str(statement))
 
     return engine
 

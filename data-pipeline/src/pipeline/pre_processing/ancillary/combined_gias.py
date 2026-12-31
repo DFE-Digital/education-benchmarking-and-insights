@@ -1,5 +1,3 @@
-import logging
-
 import pandas as pd
 
 import pipeline.pre_processing.common.mappings as mappings
@@ -9,8 +7,9 @@ from pipeline.input_schemas import (
     gias_links_schema,
     gias_schema,
 )
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger("fbit-data-pipeline")
+logger = setup_logger(__name__)
 
 
 def prepare_combined_gias_data(base_data_path, links_data_path, year: int):
@@ -28,7 +27,7 @@ def prepare_combined_gias_data(base_data_path, links_data_path, year: int):
         usecols=list(gias_schema.get(year, gias_schema["default"]).keys()),
         dtype=gias_schema.get(year, gias_schema["default"]),
     )
-    logger.info(f"GIAS Data raw {year=} shape: {gias.shape}")
+    logger.debug(f"GIAS Data raw {year=} shape: {gias.shape}")
 
     gias_links = pd.read_csv(
         links_data_path,
@@ -37,7 +36,7 @@ def prepare_combined_gias_data(base_data_path, links_data_path, year: int):
         usecols=gias_links_schema.keys(),
         dtype=gias_links_schema,
     )
-    logger.info(f"GIAS links Data raw {year=} shape: {gias_links.shape}")
+    logger.debug(f"GIAS links Data raw {year=} shape: {gias_links.shape}")
 
     # GIAS transformations
     gias["LA Establishment Number"] = (

@@ -1,11 +1,10 @@
-import logging
-
 import pandas as pd
 
 import pipeline.config as config
 from pipeline.input_schemas import sen_index_col, sen_schema
+from pipeline.utils.log import setup_logger
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 def prepare_sen_data(sen_path):
@@ -16,7 +15,7 @@ def prepare_sen_data(sen_path):
         dtype=sen_schema,
         usecols=list(sen_schema.keys()),
     )
-    logger.info(f"SEN data raw shape: {sen.shape}")
+    logger.debug(f"SEN data raw shape: {sen.shape}")
 
     sen["Percentage SEN"] = (
         ((sen["EHC plan"] + sen["SEN support"]) / sen["Total pupils"]) * 100.0
