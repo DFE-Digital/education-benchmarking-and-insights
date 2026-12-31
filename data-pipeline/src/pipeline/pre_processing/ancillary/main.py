@@ -1,14 +1,28 @@
 import pandas as pd
 
 from pipeline.input_schemas import (
-    dsg_filenames,
+    get_aar_academies_schema,
+    get_aar_central_services_schema,
+    get_cdc_schema,
+    get_cfo_schema,
+    get_dsg_schema,
+    get_gias_links_schema,
+    get_gias_schema,
     get_head_teacher_breakdowns_schema,
+    get_high_exec_pay_schema,
+    get_high_needs_places_schema,
+    get_hospital_schools_schema,
+    get_ilr_schema,
+    get_ks2_schema,
+    get_ks4_schema,
     get_la_sen2_schema,
     get_la_statistical_neighbours_schema,
+    get_lookup_la_schema,
     get_ons_population_schema,
+    get_pru_schema,
     get_pupil_census_schema,
+    get_sen_schema,
     get_workforce_census_schema,
-    high_needs_places_filenames,
 )
 from pipeline.pre_processing.aar.academies import prepare_aar_data
 from pipeline.pre_processing.aar.central_services import prepare_central_services_data
@@ -38,9 +52,14 @@ logger = setup_logger("preprocessing-ancillary")
 
 
 def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing CDC Data: {run_type}/{year}/cdc.csv")
+    schema = get_cdc_schema(year)
+    logger.info(f"Processing CDC Data: {run_type}/{year}/{schema.filename}")
 
-    cdc_data = get_blob(raw_container, f"{run_type}/{year}/cdc.csv", encoding="utf-8")
+    cdc_data = get_blob(
+        raw_container,
+        f"{run_type}/{year}/{schema.filename}",
+        encoding=schema.reader.encoding,
+    )
 
     cdc = prepare_cdc_data(cdc_data, year)
     logger.info(f"CDC Data preprocessed {year=} shape: {cdc.shape}")
@@ -53,7 +72,11 @@ def pre_process_cdc(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
     workforce_schema = get_workforce_census_schema(year)
     pupil_schema = get_pupil_census_schema(year)
-    htb_schema = get_head_teacher_breakdowns_schema(year)
+    try:
+        htb_filename = get_head_teacher_breakdowns_schema(year).filename
+    except ValueError:
+        logger.info(f"No head teacher breakdowns schema configured for {year}")
+        htb_filename = None
 
     logger.info(
         f"Processing Census Data: {run_type}/{year}/{workforce_schema.filename}"
@@ -62,9 +85,10 @@ def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
     workforce_census_data = get_blob(
         raw_container, f"{run_type}/{year}/{workforce_schema.filename}"
     )
-    head_teacher_breakdowns_census_data = try_get_blob(
-        raw_container,
-        f"{run_type}/{year}/{htb_schema.filename}",
+    head_teacher_breakdowns_census_data = (
+        try_get_blob(raw_container, f"{run_type}/{year}/{htb_filename}")
+        if htb_filename is not None
+        else None
     )
     pupil_census_data = get_blob(
         raw_container,
@@ -90,11 +114,16 @@ def pre_process_census(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_sen(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing SEN Data: {run_type}/{year}/sen.csv")
+    schema = get_sen_schema(year)
+    logger.info(f"Processing SEN Data: {run_type}/{year}/{schema.filename}")
 
-    sen_data = get_blob(raw_container, f"{run_type}/{year}/sen.csv", encoding="cp1252")
+    sen_data = get_blob(
+        raw_container,
+        f"{run_type}/{year}/{schema.filename}",
+        encoding=schema.reader.encoding,
+    )
 
-    sen = prepare_sen_data(sen_data)
+    sen = prepare_sen_data(sen_data, year)
     logger.info(f"SEN Data preprocessed {year=} shape: {sen.shape}")
 
     write_blob("pre-processed", f"{run_type}/{run_id}/sen.parquet", sen.to_parquet())
@@ -103,11 +132,12 @@ def pre_process_sen(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_ks2(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing KS2 Data: {run_type}/{year}/ks2.xlsx")
+    schema = get_ks2_schema(year)
+    logger.info(f"Processing KS2 Data: {run_type}/{year}/{schema.filename}")
 
-    ks2_data = try_get_blob(raw_container, f"{run_type}/{year}/ks2.xlsx")
+    ks2_data = try_get_blob(raw_container, f"{run_type}/{year}/{schema.filename}")
 
-    ks2 = prepare_ks2_data(ks2_data)
+    ks2 = prepare_ks2_data(ks2_data, year)
     logger.info(f"KS2 Data preprocessed {year=} shape: {ks2.shape}")
 
     write_blob("pre-processed", f"{run_type}/{run_id}/ks2.parquet", ks2.to_parquet())
@@ -116,11 +146,12 @@ def pre_process_ks2(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_ks4(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing KS4 Data: {run_type}/{year}/ks4.xlsx")
+    schema = get_ks4_schema(year)
+    logger.info(f"Processing KS4 Data: {run_type}/{year}/{schema.filename}")
 
-    ks4_data = try_get_blob(raw_container, f"{run_type}/{year}/ks4.xlsx")
+    ks4_data = try_get_blob(raw_container, f"{run_type}/{year}/{schema.filename}")
 
-    ks4 = prepare_ks4_data(ks4_data)
+    ks4 = prepare_ks4_data(ks4_data, year)
     logger.info(f"KS4 Data preprocessed {year=} shape: {ks4.shape}")
 
     write_blob("pre-processed", f"{run_type}/{run_id}/ks4.parquet", ks4.to_parquet())
@@ -129,9 +160,12 @@ def pre_process_ks4(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 
 
 def pre_process_la_ks4(s251_year: int) -> tuple[pd.DataFrame, float] | None:
-    logger.info(f"Processing LA KS4 Data: default/{s251_year}/ks4.xlsx")
+    schema = get_ks4_schema(s251_year)
+    logger.info(f"Processing LA KS4 Data: default/{s251_year}/{schema.filename}")
 
-    if ks4_data := try_get_blob(raw_container, f"default/{s251_year}/ks4.xlsx"):
+    if ks4_data := try_get_blob(
+        raw_container, f"default/{s251_year}/{schema.filename}"
+    ):
         la_ks4 = prepare_la_ks4_data(ks4_data, year=s251_year)
         logger.info(f"Preprocessed LA KS4 data for {s251_year}")
         return la_ks4
@@ -154,10 +188,13 @@ def pre_process_academy_ar(
     :param run_id: unique identifer for data-writes
     :return: processed AAR data, if present
     """
+    schema = get_aar_academies_schema(year)
     if academy_ar_data := try_get_blob(
-        raw_container, f"{run_type}/{year}/aar.csv", encoding="utf-8"
+        raw_container,
+        f"{run_type}/{year}/{schema.filename}",
+        encoding=schema.reader.encoding,
     ):
-        logger.info(f"Processing Academy AR Data: {run_type}/{year}/aar.csv")
+        logger.info(f"Processing Academy AR Data: {run_type}/{year}/{schema.filename}")
 
         aar = prepare_aar_data(academy_ar_data, year)
         logger.info(f"AAR Data preprocessed {year=} shape: {aar.shape}")
@@ -175,13 +212,22 @@ def pre_process_academy_ar(
 
 def pre_process_combined_gias(run_type: str, year: int, run_id: str) -> pd.DataFrame:
     """Combined gias is called schools in the database"""
-    logger.info(f"Processing GIAS Data: {run_type}/{year}/gias.csv")
+    gias_schema = get_gias_schema(year)
+    gias_links_schema = get_gias_links_schema(year)
+
+    logger.info(f"Processing GIAS Data: {run_type}/{year}/{gias_schema.filename}")
     gias_data = get_blob(
-        raw_container, f"{run_type}/{year}/gias.csv", encoding="cp1252"
+        raw_container,
+        f"{run_type}/{year}/{gias_schema.filename}",
+        encoding=gias_schema.reader.encoding,
     )
-    logger.info(f"Processing GIAS-links Data: {run_type}/{year}/gias_links.csv")
+    logger.info(
+        f"Processing GIAS-links Data: {run_type}/{year}/{gias_links_schema.filename}"
+    )
     gias_links_data = get_blob(
-        raw_container, f"{run_type}/{year}/gias_links.csv", encoding="cp1252"
+        raw_container,
+        f"{run_type}/{year}/{gias_links_schema.filename}",
+        encoding=gias_links_schema.reader.encoding,
     )
 
     schools = prepare_combined_gias_data(gias_data, gias_links_data, year)
@@ -208,12 +254,15 @@ def pre_process_gias_links(run_type: str, year: int, run_id: str) -> pd.DataFram
     :param run_id: unique identifer for data-writes
     :return: GIAS-links data
     """
-    logger.info(f"Processing GIAS-links data: {run_type}/{year}/gias_links.csv")
+    schema = get_gias_links_schema(year)
+    logger.info(f"Processing GIAS-links data: {run_type}/{year}/{schema.filename}")
     gias_links_data = get_blob(
-        raw_container, f"{run_type}/{year}/gias_links.csv", encoding="cp1252"
+        raw_container,
+        f"{run_type}/{year}/{schema.filename}",
+        encoding=schema.reader.encoding,
     )
 
-    gias_links = predecessor_links(gias_links_data)
+    gias_links = predecessor_links(gias_links_data, year)
 
     write_blob(
         "pre-processed",
@@ -239,9 +288,10 @@ def pre_process_ilr_data(
     :param schools: data containing URN/UKPRN mappings
     :return: ILR data, if present for the year in question
     """
+    filename = get_ilr_schema(year).filename
     if ilr_data := try_get_blob(
         raw_container,
-        f"{run_type}/{year}/ILR R06 cut with FSM and EHCP.xlsx",
+        f"{run_type}/{year}/{filename}",
     ):
         return build_ilr_data(
             ilr_data,
@@ -265,9 +315,10 @@ def pre_process_high_exec_pay(
     :param year: financial year in question
     :return: High exec pay data, if present for the year in question
     """
+    filename = get_high_exec_pay_schema(year).filename
     if high_exec_pay_data := try_get_blob(
         raw_container,
-        f"{run_type}/{year}/HExP.csv",
+        f"{run_type}/{year}/{filename}",
     ):
         return build_high_exec_pay_data(
             high_exec_pay_data,
@@ -278,9 +329,10 @@ def pre_process_high_exec_pay(
 
 
 def pre_process_cfo(run_type: str, year: int, run_id: str) -> pd.DataFrame:
-    logger.info(f"Processing CFO Data: {run_type}/{year}/cfo.xlsx")
+    filename = get_cfo_schema(year).filename
+    logger.info(f"Processing CFO Data: {run_type}/{year}/{filename}")
 
-    cfo_data = get_blob(raw_container, f"{run_type}/{year}/cfo.xlsx")
+    cfo_data = get_blob(raw_container, f"{run_type}/{year}/{filename}")
 
     cfo = build_cfo_data(cfo_data, year)
 
@@ -296,10 +348,13 @@ def pre_process_cfo(run_type: str, year: int, run_id: str) -> pd.DataFrame:
 def pre_process_central_services(
     run_type: str, year: int, run_id: str
 ) -> pd.DataFrame | None:
-    logger.info(f"Building Central Services Data: {run_type}/{year}/aar_cs.csv")
+    schema = get_aar_central_services_schema(year)
+    logger.info(f"Building Central Services Data: {run_type}/{year}/{schema.filename}")
 
     if academies_data := try_get_blob(
-        raw_container, f"{run_type}/{year}/aar_cs.csv", encoding="utf-8"
+        raw_container,
+        f"{run_type}/{year}/{schema.filename}",
+        encoding=schema.reader.encoding,
     ):
         central_services = prepare_central_services_data(academies_data, year)
         logger.info(
@@ -353,7 +408,11 @@ def pre_process_sen2(s251_year, run_id):
 
 
 def pre_process_dsg(s251_year):
-    filename = dsg_filenames.get(s251_year)
+    try:
+        filename = get_dsg_schema(s251_year).filename
+    except ValueError:
+        logger.info(f"No DSG schema configured for {s251_year}")
+        return None
     if dsg_data := try_get_blob(raw_container, f"default/{s251_year}/{filename}"):
         dsg = prepare_dsg_data(dsg_data, s251_year)
         logger.info(f"Preprocessed DSG data for {s251_year}")
@@ -363,7 +422,11 @@ def pre_process_dsg(s251_year):
 
 
 def pre_process_high_needs_places(s251_year):
-    filename = high_needs_places_filenames.get(s251_year)
+    try:
+        filename = get_high_needs_places_schema(s251_year).filename
+    except ValueError:
+        logger.info(f"No high needs places schema configured for {s251_year}")
+        return None
     if place_numbers_data := try_get_blob(
         raw_container, f"default/{s251_year}/{filename}"
     ):
@@ -377,14 +440,18 @@ def pre_process_high_needs_places(s251_year):
 
 
 def pre_process_pru_data(run_type, cfr_year):
-    if pru_blob_this_year := try_get_blob(raw_container, f"default/{cfr_year}/pru.csv"):
+    filename = get_pru_schema(cfr_year).filename
+    if pru_blob_this_year := try_get_blob(
+        raw_container, f"default/{cfr_year}/{filename}"
+    ):
         return prepare_pru_data(pru_blob_this_year, year=cfr_year)
     return None
 
 
 def pre_process_hospital_schools_data(run_type, cfr_year):
+    filename = get_hospital_schools_schema(cfr_year).filename
     if hospital_schools_blob_this_year := try_get_blob(
-        raw_container, f"default/{cfr_year}/hospital_schools.csv"
+        raw_container, f"default/{cfr_year}/{filename}"
     ):
         return prepare_hospital_schools_data(
             hospital_schools_blob_this_year, year=cfr_year
@@ -393,8 +460,7 @@ def pre_process_hospital_schools_data(run_type, cfr_year):
 
 
 def pre_process_lookup_la_data(run_type, cfr_year):
-    if lookup_la_blob := try_get_blob(
-        raw_container, f"default/{cfr_year}/Lookup_LACodes.csv"
-    ):
+    filename = get_lookup_la_schema(cfr_year).filename
+    if lookup_la_blob := try_get_blob(raw_container, f"default/{cfr_year}/{filename}"):
         return prepare_lookup_la_data(lookup_la_blob, year=cfr_year)
     return None

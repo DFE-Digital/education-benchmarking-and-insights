@@ -3,7 +3,7 @@ import logging
 import pandas as pd
 from pandas._typing import FilePath, ReadCsvBuffer
 
-from pipeline.input_schemas import high_exec_pay, high_exec_pay_column_mappings
+from pipeline.input_schemas import get_high_exec_pay_schema, read_source
 
 logger = logging.getLogger("fbit-data-pipeline")
 
@@ -19,21 +19,12 @@ def build_high_exec_pay_data(
     :param year: financial year in question
     :return: high exec pay data
     """
-    relevant_high_exec_pay_dtypes = high_exec_pay.get(year, high_exec_pay["default"])
-    relevant_high_exec_pay_column_mappings = high_exec_pay_column_mappings.get(
-        year, high_exec_pay_column_mappings["default"]
-    )
+    schema = get_high_exec_pay_schema(year)
 
-    high_exec_pay_data_raw = pd.read_csv(
-        filepath_or_buffer,
-        usecols=relevant_high_exec_pay_dtypes.keys(),
-        dtype=relevant_high_exec_pay_dtypes,
-    )
+    high_exec_pay_data_raw = read_source(filepath_or_buffer, schema)
     logger.info(f"High exec pay raw {year=} shape: {high_exec_pay_data_raw.shape}")
 
-    high_exec_pay_data = high_exec_pay_data_raw.rename(
-        columns=relevant_high_exec_pay_column_mappings
-    )
+    high_exec_pay_data = high_exec_pay_data_raw.rename(columns=schema.column_mappings)
 
     # The raw file has a "C" preceding all CRNs which will intefere with joins
     high_exec_pay_data["Company Registration Number"] = high_exec_pay_data[

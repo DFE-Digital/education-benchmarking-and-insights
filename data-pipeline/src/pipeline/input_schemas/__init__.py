@@ -15,7 +15,7 @@ from .base import (  # noqa
     strict_year_lookup,
 )
 from .bfr import get_bfr_3y_schema, get_bfr_sofa_schema  # noqa
-from .cdc import cdc_index_col, cdc_schema
+from .cdc import get_cdc_schema  # noqa
 from .census_pupils import get_joined_census_eval, get_pupil_census_schema  # noqa
 from .census_workforce import (  # noqa
     get_head_teacher_breakdowns_schema,
@@ -23,51 +23,34 @@ from .census_workforce import (  # noqa
 )
 from .cfo import get_cfo_schema  # noqa
 from .cfr_raw import get_cfr_raw_schema  # noqa
-from .dsg import dsg_filenames
+from .dsg import get_dsg_schema  # noqa
 from .gias import get_gias_schema  # noqa
-from .gias_links import gias_links_index_col, gias_links_schema
-from .high_exec_pay import high_exec_pay, high_exec_pay_column_mappings  # noqa
-from .high_needs_places import (
+from .gias_links import get_gias_links_schema  # noqa
+from .high_exec_pay import get_high_exec_pay_schema  # noqa
+from .high_needs_places import (  # noqa
     PRIMARY_PLACES_6K,
     PRIMARY_PLACES_10K,
     SECONDARY_PLACES_6K,
     SECONDARY_PLACES_10K,
-    get_six_and_ten_k_cols,
-    high_needs_places_columns,
-    high_needs_places_filenames,
+    get_high_needs_places_schema,
     primary,
     secondary,
 )
-from .hospital_schools import (
-    hospital_schools_cols,
-    hospital_schools_column_mappings,
-    hospital_schools_index_col,
-)
-from .ilr import (
-    ilr_column_mappings,
-    ilr_ehcp,
-    ilr_ehcp_column_eval,
-    ilr_ehcp_header,
-    ilr_ehcp_sheet_name,
-    ilr_fsm,
-    ilr_fsm_column_eval,
-    ilr_fsm_header,
-    ilr_fsm_sheet_name,
-    ilr_index,
-)
-from .ks2 import ks2_schema
-from .ks4 import ks4, ks4_column_mappings, ks4_index_col
+from .hospital_schools import get_hospital_schools_schema  # noqa
+from .ilr import get_ilr_schema  # noqa
+from .ks2 import get_ks2_schema  # noqa
+from .ks4 import get_ks4_schema  # noqa
 from .la_ons_population import get_ons_population_schema  # noqa
 from .la_sen2 import get_la_sen2_schema  # noqa
 from .la_statistical_neighbours import get_la_statistical_neighbours_schema  # noqa
 from .loader import apply_column_eval, read_source  # noqa
-from .lookup_la import lookup_la_cols, lookup_la_index_col
+from .lookup_la import get_lookup_la_schema  # noqa
 from .maintained_schools_master_list import (  # noqa
     get_maintained_schools_master_list_schema,
 )
-from .pru import pru_cols, pru_index_col
+from .pru import get_pru_schema  # noqa
 from .s251_budget import get_s251_budget_schema  # noqa
 from .s251_common import S251CommonSchema, get_s251_common_schema  # noqa
 from .s251_outturn import get_s251_outturn_schema  # noqa
-from .sen import sen_index_col, sen_schema
-from .utils import evolve_schema
+from .sen import get_sen_schema  # noqa
+from .utils import evolve_schema  # noqa

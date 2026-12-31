@@ -1,7 +1,7 @@
 import pandas as pd
 from pandas._typing import FilePath, ReadCsvBuffer
 
-from pipeline.input_schemas import gias_links_index_col, gias_links_schema
+from pipeline.input_schemas import get_gias_links_schema, read_source
 from pipeline.utils import log
 
 logger = log.setup_logger(__name__)
@@ -9,19 +9,17 @@ logger = log.setup_logger(__name__)
 
 def predecessor_links(
     filepath_or_buffer: FilePath | ReadCsvBuffer[bytes] | ReadCsvBuffer[str],
+    year: int = 2025,
 ) -> pd.DataFrame:
     """
     Read GIAS-links _Predecessor_ data.
 
     :param filepath_or_buffer: source for GIAS-links data
+    :param year: financial year in question
     :return: GIAS predecessor data
     """
-    gias_links = pd.read_csv(
-        filepath_or_buffer,
-        encoding="cp1252",
-        index_col=gias_links_index_col,
-        usecols=list(gias_links_schema.keys()),
-        dtype=gias_links_schema,
+    gias_links = read_source(
+        filepath_or_buffer, get_gias_links_schema(year), set_index=True
     )
 
     logger.info(f"Read {len(gias_links.index):,} GIAS-links records.")

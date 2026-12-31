@@ -4,19 +4,13 @@ import pandas as pd
 
 import pipeline.config as config
 import pipeline.pre_processing.common.mappings as mappings
-from pipeline.input_schemas import cdc_index_col, cdc_schema
+from pipeline.input_schemas import get_cdc_schema, read_source
 
 logger = logging.getLogger("fbit-data-pipeline")
 
 
 def prepare_cdc_data(cdc_file_path, current_year):
-    cdc = pd.read_csv(
-        cdc_file_path,
-        encoding="utf8",
-        index_col=cdc_index_col,
-        usecols=list(cdc_schema.keys()),
-        dtype=cdc_schema,
-    )
+    cdc = read_source(cdc_file_path, get_cdc_schema(current_year), set_index=True)
     logger.info(f"CDC Data raw {current_year=} shape: {cdc.shape}")
 
     cdc["Total Internal Floor Area"] = cdc.groupby(by=["URN"])["GIFA"].sum()

@@ -92,13 +92,24 @@ def test_la_sen2_schema_evolution():
     assert s2025.filename == "caseload.csv"
     assert s2025.caseload is not None
     assert "special_academy_free" in s2025.caseload.column_mappings
+    assert "special_academy_free" in s2025.columns
+    assert "special_academy_free" in s2025.reader.na_values
+    assert "old_la_code" in s2025.reader.na_values
+    assert s2025.caseload.output_columns == s2024.columns
     assert "`Special school__Hospital School`" not in s2025.column_eval["EHCPHospital"]
 
     assert s2026.filename == "caseload.csv"
     assert s2026.caseload is not None
     assert "special_academy_free" not in s2026.caseload.column_mappings
+    assert "special_academy_free" not in s2026.columns
+    assert "special_academy_free" not in s2026.reader.na_values
     assert "special_academy" in s2026.caseload.column_mappings
+    assert "special_academy" in s2026.columns
+    assert "special_academy" in s2026.reader.na_values
     assert "special_free_school" in s2026.caseload.column_mappings
+    assert "special_free_school" in s2026.columns
+    assert "special_free_school" in s2026.reader.na_values
+    assert s2026.caseload.output_columns == s2024.columns
     assert s2027 == s2026
 
 

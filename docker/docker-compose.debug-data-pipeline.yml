@@ -7,6 +7,11 @@ services:
       context: ../data-pipeline
       dockerfile: ../data-pipeline/pipeline-worker/Dockerfile
 
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+
     environment:
       STORAGE_CONNECTION_STRING: ${AZURITE_CONNECTION_STRING}
       WORKER_QUEUE_NAME: data-pipeline-job-default-start
@@ -20,6 +25,7 @@ services:
       DB_PWD: ${SA_PASSWORD}
       ENV: dev
       PYTHONUNBUFFERED: "1"
+      PYTHON_CPU_COUNT: "4"
 
     depends_on:
       azurite:

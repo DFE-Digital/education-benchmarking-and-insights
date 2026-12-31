@@ -13,6 +13,7 @@ Thumbs.db
 # IDEs & Editors
 # ==========================================
 .agents
+.github
 skills-lock.json
 .idea/
 **/.idea/
@@ -163,3 +164,4 @@ web/**/appsettings.*.json
 chart-renderer/local.settings.json
 platform/**/local.settings.json
 .claude
+presentations

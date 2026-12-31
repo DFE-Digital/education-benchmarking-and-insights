@@ -157,7 +157,9 @@ def test_calculate_dsg_recoupments_single_phase_schools():
     do not cause NaN values to cascade into DSG funding totals.
     """
     year = 2024
-    six_k_col, ten_k_col, post_16_col = input_schemas.get_six_and_ten_k_cols(year)
+    six_k_col, ten_k_col, post_16_col = input_schemas.get_high_needs_places_schema(
+        year
+    ).normalised_columns
 
     # LA 101 only has a Primary school; LA 102 only has a Secondary school
     school_to_la = pd.DataFrame(
