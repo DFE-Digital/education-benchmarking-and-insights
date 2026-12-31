@@ -13,6 +13,7 @@ Thumbs.db
 # IDEs & Editors
 # ==========================================
 .agents
+.github
 skills-lock.json
 .idea/
 **/.idea/
