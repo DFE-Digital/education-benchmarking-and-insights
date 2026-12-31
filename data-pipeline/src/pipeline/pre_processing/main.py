@@ -53,6 +53,7 @@ from .ancillary.main import (
     pre_process_sen,
     pre_process_sen2,
 )
+from .bfr.loader import load_bfr_sofa
 from .bfr.trusts import build_bfr_data, build_bfr_historical_data
 from .cfr.maintained_schools import build_maintained_school_data
 from .cfr.transparency_file.generator import build_transparency_files
@@ -478,22 +479,9 @@ def pre_process_bfr(run_id: str, year: int):
             f"default/{year - 2}/{bfr_sofa_y2_schema.filename}",
             encoding=bfr_sofa_y2_schema.reader.encoding,
         ):
-            bfr_sofa_year_minus_two = (
-                pd.read_csv(
-                    bfr_sofa_year_minus_two_file,
-                    usecols=[
-                        "TrustUPIN",
-                        "EFALineNo",
-                        "Y1P2",
-                        "Y2P2",
-                    ],
-                )
-                .rename(
-                    {"TrustUPIN": "Trust UPIN"},
-                    axis=1,
-                )
-                .query("EFALineNo in (430, 999,)")
-            )
+            bfr_sofa_year_minus_two = load_bfr_sofa(
+                bfr_sofa_year_minus_two_file, year - 2
+            ).query("EFALineNo in (430, 999,)")
             logger.info(
                 f"BFR sofa year minus two preprocessed {year=} shape: {bfr_sofa_year_minus_two.shape}"
             )
@@ -520,22 +508,9 @@ def pre_process_bfr(run_id: str, year: int):
             f"default/{year - 1}/{bfr_sofa_y1_schema.filename}",
             encoding=bfr_sofa_y1_schema.reader.encoding,
         ):
-            bfr_sofa_year_minus_one = (
-                pd.read_csv(
-                    bfr_sofa_year_minus_one_file,
-                    usecols=[
-                        "TrustUPIN",
-                        "EFALineNo",
-                        "Y1P2",
-                        "Y2P2",
-                    ],
-                )
-                .rename(
-                    {"TrustUPIN": "Trust UPIN"},
-                    axis=1,
-                )
-                .query("EFALineNo in (430, 999,)")
-            )
+            bfr_sofa_year_minus_one = load_bfr_sofa(
+                bfr_sofa_year_minus_one_file, year - 1
+            ).query("EFALineNo in (430, 999,)")
             logger.info(
                 f"BFR sofa year minus one preprocessed {year=} shape: {bfr_sofa_year_minus_one.shape}"
             )

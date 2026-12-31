@@ -76,9 +76,15 @@ def test_static_csv_and_excel_ancillary_schemas():
 
 
 def test_hospital_schools_schema_evolution():
+    s2023 = get_hospital_schools_schema(2023)
     s2024 = get_hospital_schools_schema(2024)
     s2025 = get_hospital_schools_schema(2025)
     s2027 = get_hospital_schools_schema(2027)
+
+    assert s2023.filename == "hospital_schools.csv"
+    assert "LAEstab" in s2023.columns
+    assert "GHSIndicator" in s2023.columns
+    assert s2023.column_mappings == {}
 
     assert s2024.filename == "hospital_schools.csv"
     assert "LAESTAB" in s2024.columns
@@ -87,8 +93,7 @@ def test_hospital_schools_schema_evolution():
         "GHS_indicator": "GHSIndicator",
     }
 
-    assert "LAEstab" in s2025.columns
-    assert s2025.column_mappings == {}
+    assert s2025 == s2023
     assert s2027 == s2025
 
 

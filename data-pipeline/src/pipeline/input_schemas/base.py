@@ -81,6 +81,7 @@ class Sen2CaseloadSpec:
     column_mappings: dict[str, str]
     group_rules: dict[str, str]
     na_columns: list[str]
+    output_columns: dict[str, str] = field(default_factory=dict)
 
     def evolve(self, **changes: Any) -> Self:
         """Return a shallow copy with the given field overrides applied."""

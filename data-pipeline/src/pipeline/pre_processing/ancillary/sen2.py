@@ -23,18 +23,12 @@ def pivot_sen2_caseload_data(
         raise ValueError(f"SEN2 caseload schema is not configured for year {year}")
 
     caseload = schema.caseload
-    na_values = list(schema.reader.na_values["num_caseload"])
     column_mappings = caseload.column_mappings
     legacy_na_columns = caseload.na_columns
     id_vars = caseload.id_vars
     group_rules = caseload.group_rules
-    usecols = id_vars + list(column_mappings.keys())
 
-    df = pd.read_csv(
-        caseload_filepath_or_buffer,
-        usecols=usecols,
-        na_values={col: na_values for col in [*column_mappings, "old_la_code"]},
-    )
+    df = input_schemas.read_source(caseload_filepath_or_buffer, schema)
 
     academic_year = int(f"{year - 1}{year % 100:02d}")
     df = df[(df["time_period"] == academic_year) & (df["breakdown"] == "All EHC plans")]
@@ -70,7 +64,7 @@ def pivot_sen2_caseload_data(
         "num_caseload",
     ]
 
-    return df[output_columns].astype(schema.columns)
+    return df[output_columns].astype(caseload.output_columns)
 
 
 def prepare_sen2_data(

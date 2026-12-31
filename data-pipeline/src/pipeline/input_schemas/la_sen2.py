@@ -148,11 +148,44 @@ _CASELOAD_2025 = Sen2CaseloadSpec(
         "Other FE",
         "Hospital School",
     ],
+    output_columns=_BASE.columns,
 )
+
+_CASELOAD_ID_VAR_DTYPES: dict[str, str] = {
+    "time_period": "Int64",
+    "time_identifier": "string",
+    "geographic_level": "string",
+    "country_code": "string",
+    "country_name": "string",
+    "region_code": "string",
+    "region_name": "string",
+    "new_la_code": "string",
+    "old_la_code": "Int64",
+    "la_name": "string",
+    "breakdown": "string",
+}
+
+
+def _build_caseload_columns(caseload: Sen2CaseloadSpec) -> dict[str, str]:
+    return {
+        **{col: _CASELOAD_ID_VAR_DTYPES[col] for col in caseload.id_vars},
+        **{col: "Int64" for col in caseload.column_mappings},
+    }
+
+
+def _build_caseload_reader(caseload: Sen2CaseloadSpec) -> CsvReader:
+    return CsvReader(
+        na_values={
+            col: ("x", "z") for col in [*caseload.column_mappings, "old_la_code"]
+        }
+    )
+
 
 # 2025: Switched to caseload.csv wide format and dropped Hospital School / Other FE / Sixth form from eval
 _2025 = _BASE.evolve(
     filename="caseload.csv",
+    reader=_build_caseload_reader(_CASELOAD_2025),
+    columns=_build_caseload_columns(_CASELOAD_2025),
     caseload=_CASELOAD_2025,
     column_eval=evolve_schema(
         _BASE.column_eval,
@@ -171,17 +204,21 @@ _2025 = _BASE.evolve(
 )
 
 # 2026+: special_academy_free split into special_academy and special_free_school
-_2026 = _2025.evolve(
-    caseload=_CASELOAD_2025.evolve(
-        column_mappings=evolve_schema(
-            _CASELOAD_2025.column_mappings,
-            removals=["special_academy_free"],
-            additions={
-                "special_academy": "Special - Academy/free",
-                "special_free_school": "Special - Academy/free",
-            },
-        ),
+_CASELOAD_2026 = _CASELOAD_2025.evolve(
+    column_mappings=evolve_schema(
+        _CASELOAD_2025.column_mappings,
+        removals=["special_academy_free"],
+        additions={
+            "special_academy": "Special - Academy/free",
+            "special_free_school": "Special - Academy/free",
+        },
     ),
+)
+
+_2026 = _2025.evolve(
+    reader=_build_caseload_reader(_CASELOAD_2026),
+    columns=_build_caseload_columns(_CASELOAD_2026),
+    caseload=_CASELOAD_2026,
 )
 
 _LA_SEN2 = VersionedSchema(
