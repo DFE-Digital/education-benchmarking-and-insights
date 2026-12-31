@@ -8,7 +8,7 @@ from pipeline.utils.database import insert_metric_rag
 from pipeline.utils.log import setup_logger
 from pipeline.utils.storage import get_blob, write_blob
 
-from .engine import _run_rag_computation_engine
+from .calculations import compute_rag_dataframe
 from .loader import load_school_data_and_comparators
 
 logger = setup_logger(__name__)
@@ -34,11 +34,14 @@ def run_rag_pipeline(
 
         # Prepare data and comparator map for the engine
         processed_data = prepare_data(school_data)
-        comparator_map = school_comparators.to_dict(orient="index")
+        comparator_cols = [
+            col for col in ("Pupil", "Building") if col in school_comparators.columns
+        ]
+        comparator_map = school_comparators[comparator_cols].to_dict(orient="index")
 
         # STEP 2: COMPUTE (Call the pure engine)
         start_time = time.time()
-        rag_df = _run_rag_computation_engine(
+        rag_df = compute_rag_dataframe(
             processed_data, comparator_map, target_urn=target_urn
         )
         elapsed_time = time.time() - start_time
@@ -101,7 +104,7 @@ def run_user_defined_rag_pipeline(
 
     # STEP 3: COMPUTE (Call the pure engine)
     rag_computation_start = time.time()
-    user_defined_rag_results = _run_rag_computation_engine(
+    user_defined_rag_results = compute_rag_dataframe(
         processed_data, comparator_map, target_urn=target_urn
     )
     computation_duration = time.time() - rag_computation_start

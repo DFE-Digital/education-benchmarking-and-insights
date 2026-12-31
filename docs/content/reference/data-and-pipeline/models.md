@@ -1305,7 +1305,7 @@ It is also key to note that within the service, metrics such as "cost per pupil"
 | N/A - computed                |                 | PercentDiff                | PercentDiff           | Computed as the DiffMedian / Median * 100, set to 0 for erroneous values.                                                                                               |
 | N/A - computed                |                 | Percentile                 | Percentile            | Computed by ranking the series, then dividing the Rank index of the Value, for the desired URN, by the length of the set and multiplying by 100 to give the percentile. |
 | N/A - computed                |                 | Decile                     | Decile                | Given as the integer value of  Percentile / 10                                                                                                                          |
-| N/A - defined in pipeline run |                 | RAG                        | RAG                   | Determined by mapping the Decile to a predefined list of RAG statuses in `config.py`                                                                                    |
+| N/A - defined in pipeline run |                 | RAG                        | RAG                   | Determined by mapping the Decile to `rag_category_settings` in `data-pipeline/src/pipeline/config/__init__.py`                                                          |
 
 **ComparatorSet:**
 

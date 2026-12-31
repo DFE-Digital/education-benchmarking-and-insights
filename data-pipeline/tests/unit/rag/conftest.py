@@ -28,12 +28,6 @@ def sample_school_data():
 
 
 @pytest.fixture
-def target_school(sample_school_data):
-    """Provides a single target school for comparison."""
-    return sample_school_data.loc[1]
-
-
-@pytest.fixture
 def cols_for_prepare_data():
     return [
         "Boarders (name)",

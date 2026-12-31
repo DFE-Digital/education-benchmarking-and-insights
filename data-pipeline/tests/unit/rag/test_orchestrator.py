@@ -52,7 +52,7 @@ def sample_rag_df():
 
 @patch("pipeline.rag.orchestrator.insert_metric_rag")
 @patch("pipeline.rag.orchestrator.write_blob")
-@patch("pipeline.rag.orchestrator._run_rag_computation_engine")
+@patch("pipeline.rag.orchestrator.compute_rag_dataframe")
 @patch("pipeline.rag.orchestrator.load_school_data_and_comparators")
 def test_run_rag_pipeline_orchestration(
     mock_load_data,
@@ -91,7 +91,7 @@ def test_run_rag_pipeline_propagates_load_failure(mock_load_data):
 
 @patch("pipeline.rag.orchestrator.insert_metric_rag")
 @patch("pipeline.rag.orchestrator.write_blob")
-@patch("pipeline.rag.orchestrator._run_rag_computation_engine")
+@patch("pipeline.rag.orchestrator.compute_rag_dataframe")
 @patch("pandas.read_parquet")
 @patch("pipeline.rag.orchestrator.get_blob")
 def test_run_user_defined_rag_pipeline_orchestration(
@@ -141,7 +141,7 @@ def test_run_user_defined_rag_pipeline_target_not_found(
 
 @patch("pipeline.rag.orchestrator.insert_metric_rag")
 @patch("pipeline.rag.orchestrator.write_blob")
-@patch("pipeline.rag.orchestrator._run_rag_computation_engine")
+@patch("pipeline.rag.orchestrator.compute_rag_dataframe")
 @patch("pipeline.rag.orchestrator.load_school_data_and_comparators")
 def test_run_rag_pipeline_orchestration_single_school_type_target(
     mock_load_data,
