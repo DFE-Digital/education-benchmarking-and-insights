@@ -57,50 +57,17 @@ from .ilr import (
 )
 from .ks2 import ks2_schema
 from .ks4 import ks4, ks4_column_mappings, ks4_index_col
+from .la_ons_population import get_ons_population_schema  # noqa
+from .la_sen2 import get_la_sen2_schema  # noqa
+from .la_statistical_neighbours import get_la_statistical_neighbours_schema  # noqa
 from .loader import apply_column_eval, read_source  # noqa
-from .local_authority import (  # noqa
-    la_budget,
-    la_budget_column_eval,
-    la_budget_column_mappings,
-    la_budget_filename,
-    la_budget_index_column,
-    la_budget_pivot,
-    la_budget_raw_column_mappings,
-    la_ons_population,
-    la_ons_population_index_column,
-    la_outturn,
-    la_outturn_column_eval,
-    la_outturn_column_mappings,
-    la_outturn_filename,
-    la_outturn_index_column,
-    la_outturn_pivot,
-    la_outturn_raw_column_mappings,
-    la_section_251_category_prefixes,
-    la_section_251_column_eval,
-    la_section_251_column_mappings,
-    la_section_251_columns,
-    la_section_251_index_column,
-    la_section_251_na_values,
-    la_sen2,
-    la_sen2_caseload_column_mappings,
-    la_sen2_caseload_drop_columns,
-    la_sen2_caseload_group_rules,
-    la_sen2_caseload_id_vars,
-    la_sen2_caseload_na_columns,
-    la_sen2_columns,
-    la_sen2_eval,
-    la_sen2_filenames,
-    la_sen2_index_column,
-    la_sen2_na_values,
-    la_sen2_pivot,
-    la_statistical_neighbours,
-    la_statistical_neighbours_column_mappings,
-    la_statistical_neighbours_index_col,
-)
 from .lookup_la import lookup_la_cols, lookup_la_index_col
 from .maintained_schools_master_list import (  # noqa
     get_maintained_schools_master_list_schema,
 )
 from .pru import pru_cols, pru_index_col
+from .s251_budget import get_s251_budget_schema  # noqa
+from .s251_common import S251CommonSchema, get_s251_common_schema  # noqa
+from .s251_outturn import get_s251_outturn_schema  # noqa
 from .sen import sen_index_col, sen_schema
 from .utils import evolve_schema

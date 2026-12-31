@@ -23,21 +23,9 @@ def prepare_la_statistical_neighbours(
     :return: Local Authority statistical neighbours data
     """
     logger.info("Processing Local Authority statistical neighbours data.")
-    df = pd.read_excel(
-        filepath_or_buffer,
-        engine="calamine",
-        sheet_name="SNsWithNewDorsetBCP",
-        index_col=input_schemas.la_statistical_neighbours_index_col,
-        dtype=input_schemas.la_statistical_neighbours.get(
-            year, input_schemas.la_statistical_neighbours["default"]
-        ),
-        usecols=input_schemas.la_statistical_neighbours.get(
-            year, input_schemas.la_statistical_neighbours["default"]
-        ).keys(),
-    ).rename(
-        columns=input_schemas.la_statistical_neighbours_column_mappings.get(
-            year, input_schemas.la_statistical_neighbours_column_mappings["default"]
-        ),
+    schema = input_schemas.get_la_statistical_neighbours_schema(year)
+    df = input_schemas.read_source(filepath_or_buffer, schema, set_index=True).rename(
+        columns=schema.column_mappings
     )
 
     return df[~df.index.isna()]

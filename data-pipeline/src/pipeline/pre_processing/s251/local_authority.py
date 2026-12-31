@@ -366,41 +366,25 @@ def _build_section_251_data(
     :return: Section 251 data
     """
     logger.info("Processing Local Authority budget data.")
+    budget_schema = input_schemas.get_s251_budget_schema(year)
+    outturn_schema = input_schemas.get_s251_outturn_schema(year)
+    common_schema = input_schemas.get_s251_common_schema(year)
+
     raw_budget_data = load_s251_budget(budget_filepath_or_buffer, year)
     la_budget_data = _prepare_la_section_251_data(
         raw_budget_data,
         year,
         category_column="category_of_planned_expenditure",
-        column_mappings=input_schemas.la_budget_column_mappings.get(
-            year,
-            input_schemas.la_budget_column_mappings["default"],
-        ),
-        column_eval=input_schemas.la_budget_column_eval.get(
-            year, input_schemas.la_budget_column_eval["default"]
-        ),
-        column_pivot=input_schemas.la_budget_pivot.get(
-            year, input_schemas.la_budget_pivot["default"]
-        ),
-        index_columns=input_schemas.la_budget_index_column.get(
-            year, input_schemas.la_budget_index_column["default"]
-        ),
-    ).rename(
-        columns=input_schemas.la_section_251_column_mappings.get(
-            year,
-            input_schemas.la_section_251_column_mappings["default"],
-        )
+        column_mappings=budget_schema.column_mappings,
+        column_eval=budget_schema.column_eval,
+        column_pivot=budget_schema.pivot.to_kwargs(),
+        index_columns=budget_schema.index_col,
+    ).rename(columns=common_schema.column_mappings)
+
+    la_budget_data = input_schemas.apply_column_eval(
+        la_budget_data, common_schema.column_eval
     )
-
-    for column, eval_ in input_schemas.la_section_251_column_eval.get(
-        year, input_schemas.la_section_251_column_eval["default"]
-    ).items():
-        la_budget_data[column] = la_budget_data.eval(eval_)
-
-    la_budget_data = la_budget_data[
-        input_schemas.la_section_251_columns.get(
-            year, input_schemas.la_section_251_columns["default"]
-        )
-    ].add_prefix("Budget")
+    la_budget_data = la_budget_data[common_schema.output_columns].add_prefix("Budget")
 
     logger.info(
         f"Processed {len(la_budget_data.index)} rows from Local Authority budget data."
@@ -412,36 +396,18 @@ def _build_section_251_data(
         raw_outturn_data,
         year,
         category_column="category_of_expenditure",
-        column_mappings=input_schemas.la_outturn_column_mappings.get(
-            year,
-            input_schemas.la_outturn_column_mappings["default"],
-        ),
-        column_eval=input_schemas.la_outturn_column_eval.get(
-            year, input_schemas.la_outturn_column_eval["default"]
-        ),
-        column_pivot=input_schemas.la_outturn_pivot.get(
-            year, input_schemas.la_outturn_pivot["default"]
-        ),
-        index_columns=input_schemas.la_outturn_index_column.get(
-            year, input_schemas.la_outturn_index_column["default"]
-        ),
-    ).rename(
-        columns=input_schemas.la_section_251_column_mappings.get(
-            year,
-            input_schemas.la_section_251_column_mappings["default"],
-        )
+        column_mappings=outturn_schema.column_mappings,
+        column_eval=outturn_schema.column_eval,
+        column_pivot=outturn_schema.pivot.to_kwargs(),
+        index_columns=outturn_schema.index_col,
+    ).rename(columns=common_schema.column_mappings)
+
+    la_outturn_data = input_schemas.apply_column_eval(
+        la_outturn_data, common_schema.column_eval
     )
-
-    for column, eval_ in input_schemas.la_section_251_column_eval.get(
-        year, input_schemas.la_section_251_column_eval["default"]
-    ).items():
-        la_outturn_data[column] = la_outturn_data.eval(eval_)
-
-    la_outturn_data = la_outturn_data[
-        input_schemas.la_section_251_columns.get(
-            year, input_schemas.la_section_251_columns["default"]
-        )
-    ].add_prefix("Outturn")
+    la_outturn_data = la_outturn_data[common_schema.output_columns].add_prefix(
+        "Outturn"
+    )
 
     logger.info(
         f"Processed {len(la_outturn_data.index)} rows from Local Authority outturn data."
@@ -483,19 +449,16 @@ def _prepare_la_section_251_data(
     :param index_columns: index columns to set after pivoting
     :return: Local Authority Section 251 data
     """
+    common_schema = input_schemas.get_s251_common_schema(year)
     effective_index_columns = (
-        index_columns
-        if index_columns is not None
-        else input_schemas.la_section_251_index_column
+        index_columns if index_columns is not None else common_schema.index_col
     )
 
     df = df[~df["old_la_code"].isna()]
     df = df[df["time_period"].astype(str) == f"{year - 1}{year % 100:02d}"]
     df = df[
         df[category_column].str.startswith(
-            input_schemas.la_section_251_category_prefixes.get(
-                year, input_schemas.la_section_251_category_prefixes["default"]
-            ),
+            common_schema.category_prefixes,
             na=False,
         )
     ]
@@ -510,7 +473,4 @@ def _prepare_la_section_251_data(
 
     df = df.rename(columns=column_mappings)
 
-    for column, eval_ in column_eval.items():
-        df[column] = df.eval(eval_)
-
-    return df
+    return input_schemas.apply_column_eval(df, column_eval)

@@ -9,21 +9,15 @@ def test_la_outturn(la_outturn: pd.DataFrame):
     The pivoted data must result in reduced rows.
     """
     year = 2024
+    schema = input_schemas.get_s251_outturn_schema(year)
 
     result = local_authority._prepare_la_section_251_data(
         la_outturn,
         year,
         category_column="category_of_expenditure",
-        column_mappings=input_schemas.la_outturn_column_mappings.get(
-            year,
-            input_schemas.la_outturn_column_mappings["default"],
-        ),
-        column_eval=input_schemas.la_outturn_column_eval.get(
-            year, input_schemas.la_outturn_column_eval["default"]
-        ),
-        column_pivot=input_schemas.la_outturn_pivot.get(
-            year, input_schemas.la_outturn_pivot["default"]
-        ),
+        column_mappings=schema.column_mappings,
+        column_eval=schema.column_eval,
+        column_pivot=schema.pivot.to_kwargs(),
     )
 
     assert len(la_outturn) == 20
@@ -38,21 +32,15 @@ def test_la_outturn_year(la_outturn: pd.DataFrame):
     la_outturn_old["time_period"] = "202122"
     combined = pd.concat([la_outturn, la_outturn_old])
     year = 2024
+    schema = input_schemas.get_s251_outturn_schema(year)
 
     result = local_authority._prepare_la_section_251_data(
         combined,
         year,
         category_column="category_of_expenditure",
-        column_mappings=input_schemas.la_outturn_column_mappings.get(
-            year,
-            input_schemas.la_outturn_column_mappings["default"],
-        ),
-        column_eval=input_schemas.la_outturn_column_eval.get(
-            year, input_schemas.la_outturn_column_eval["default"]
-        ),
-        column_pivot=input_schemas.la_outturn_pivot.get(
-            year, input_schemas.la_outturn_pivot["default"]
-        ),
+        column_mappings=schema.column_mappings,
+        column_eval=schema.column_eval,
+        column_pivot=schema.pivot.to_kwargs(),
     )
 
     assert len(combined) == 40

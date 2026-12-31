@@ -34,16 +34,9 @@ def prepare_ons_population_estimates(
     :return: ONS Local Authority population data
     """
     logger.info("Processing ONS Local Authority population data.")
-    dtypes = input_schemas.la_ons_population.get(
-        year, input_schemas.la_ons_population["default"]
-    )
-    dtypes[str(year - 1)] = "float"
+    schema = input_schemas.get_ons_population_schema(year)
 
-    df = pd.read_csv(
-        ons_filepath_or_buffer,
-        usecols=dtypes.keys(),
-        dtype=dtypes,
-    )
+    df = input_schemas.read_source(ons_filepath_or_buffer, schema)
 
     df = (
         df[df["AGE_GROUP"].isin(set(map(str, range(2, 19))))]
@@ -52,7 +45,7 @@ def prepare_ons_population_estimates(
         .agg("sum")
         .rename(columns={str(year - 1): "Population2To18"})
         .reset_index()
-        .set_index(input_schemas.la_ons_population_index_column)
+        .set_index(schema.index_col)
     )
 
     df["Population2To18"] = df["Population2To18"].astype(int)
