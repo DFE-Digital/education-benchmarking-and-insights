@@ -1,4 +1,4 @@
-from pipeline.input_schemas.bfr import bfr_sofa_cols
+from pipeline.input_schemas import get_bfr_sofa_schema
 
 # BFR SOFA
 SOFA_SELF_GENERATED_INCOME_EFALINES = [211, 220]
@@ -15,8 +15,7 @@ SOFA_IT_SPEND_LINES = [336, 337, 338, 339, 340, 341, 342]
 def get_sofa_year_cols(year: int) -> list[str]:
     """Dynamically returns the SOFA year columns based on the pipeline run year."""
     return list(
-        bfr_sofa_cols.get(year, bfr_sofa_cols["default"]).keys()
-        - {"TrustUPIN", "Title", "EFALineNo"}
+        get_bfr_sofa_schema(year).columns.keys() - {"TrustUPIN", "Title", "EFALineNo"}
     )
 
 

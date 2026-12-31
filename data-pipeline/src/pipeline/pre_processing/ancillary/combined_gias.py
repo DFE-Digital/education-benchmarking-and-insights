@@ -4,10 +4,10 @@ import pandas as pd
 
 import pipeline.pre_processing.common.mappings as mappings
 from pipeline.input_schemas import (
-    gias_index_col,
+    get_gias_schema,
     gias_links_index_col,
     gias_links_schema,
-    gias_schema,
+    read_source,
 )
 
 logger = logging.getLogger("fbit-data-pipeline")
@@ -21,13 +21,7 @@ def prepare_combined_gias_data(base_data_path, links_data_path, year: int):
     :param links_data_path: readable source for GIAS links
     :param year: financial year in question
     """
-    gias = pd.read_csv(
-        base_data_path,
-        encoding="cp1252",
-        index_col=gias_index_col,
-        usecols=list(gias_schema.get(year, gias_schema["default"]).keys()),
-        dtype=gias_schema.get(year, gias_schema["default"]),
-    )
+    gias = read_source(base_data_path, get_gias_schema(year), set_index=True)
     logger.info(f"GIAS Data raw {year=} shape: {gias.shape}")
 
     gias_links = pd.read_csv(

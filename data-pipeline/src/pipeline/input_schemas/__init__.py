@@ -1,15 +1,5 @@
-from .aar_academies import (  # noqa
-    aar_academies,
-    aar_academies_column_eval,
-    aar_academies_column_mappings,
-    aar_academies_index_col,
-)
-from .aar_central_services import (  # noqa
-    aar_central_services,
-    aar_central_services_column_eval,
-    aar_central_services_column_mappings,
-    aar_central_services_index_col,
-)
+from .aar_academies import get_aar_academies_schema  # noqa
+from .aar_central_services import get_aar_central_services_schema  # noqa
 from .base import (  # noqa
     CsvReader,
     DsgSchema,
@@ -24,27 +14,17 @@ from .base import (  # noqa
     VersionedSchema,
     strict_year_lookup,
 )
+from .bfr import get_bfr_3y_schema, get_bfr_sofa_schema  # noqa
 from .cdc import cdc_index_col, cdc_schema
-from .census_pupils import (  # noqa
-    joined_census_column_eval,
-    pupil_census,
-    pupil_census_column_mappings,
-    pupil_census_index_col,
-)
+from .census_pupils import get_joined_census_eval, get_pupil_census_schema  # noqa
 from .census_workforce import (  # noqa
-    head_teacher_breakdowns,
-    head_teacher_breakdowns_file_encodings,
-    head_teacher_breakdowns_filenames,
-    workforce_census,
-    workforce_census_column_eval,
-    workforce_census_column_mappings,
-    workforce_census_header_row,
-    workforce_census_index_col,
+    get_head_teacher_breakdowns_schema,
+    get_workforce_census_schema,
 )
-from .cfo import cfo, cfo_column_eval, cfo_column_mappings  # noqa
-from .cfr_raw import cfr_raw_cols, cfr_raw_filenames, cfr_raw_index_col
+from .cfo import get_cfo_schema  # noqa
+from .cfr_raw import get_cfr_raw_schema  # noqa
 from .dsg import dsg_filenames
-from .gias import gias_index_col, gias_schema  # noqa
+from .gias import get_gias_schema  # noqa
 from .gias_links import gias_links_index_col, gias_links_schema
 from .high_exec_pay import high_exec_pay, high_exec_pay_column_mappings  # noqa
 from .high_needs_places import (
@@ -118,11 +98,8 @@ from .local_authority import (  # noqa
     la_statistical_neighbours_index_col,
 )
 from .lookup_la import lookup_la_cols, lookup_la_index_col
-from .maintained_schools_master_list import (
-    get_master_list_mappings,
-    maintained_schools_master_list_cols,
-    maintained_schools_master_list_column_eval,
-    maintained_schools_master_list_index_col,
+from .maintained_schools_master_list import (  # noqa
+    get_maintained_schools_master_list_schema,
 )
 from .pru import pru_cols, pru_index_col
 from .sen import sen_index_col, sen_schema

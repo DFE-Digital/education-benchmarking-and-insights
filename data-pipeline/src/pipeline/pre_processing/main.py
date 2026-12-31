@@ -3,7 +3,12 @@ from typing import Mapping, Optional
 
 import pandas as pd
 
-from pipeline.input_schemas import cfr_raw_filenames
+from pipeline.input_schemas import (
+    get_bfr_3y_schema,
+    get_bfr_sofa_schema,
+    get_cfr_raw_schema,
+    get_maintained_schools_master_list_schema,
+)
 from pipeline.utils.database import (
     insert_bfr,
     insert_bfr_metrics,
@@ -272,13 +277,15 @@ def pre_process_maintained_schools_data(
     logger.info("Building Maintained School Set")
     logger.info(f"Processing CFR data - {run_id} - {year}.")
 
+    master_list_filename = get_maintained_schools_master_list_schema(year).filename
+
     # Generate the CFR transparency file from raw inputs if requested
     if generate_cfr_transparency_file:
         if year < 2025:
             logger.warning(
                 f"Generating CFR transparency file for {year=} - this process is only assured for 2025 onwards"
             )
-        cfr_raw_filename = cfr_raw_filenames.get(year)
+        cfr_raw_filename = get_cfr_raw_schema(year).filename
         cfr_raw_blob = get_blob(raw_container, f"{run_type}/{year}/{cfr_raw_filename}")
         master_list, transparency_file = build_transparency_files(
             cfr_raw_blob,
@@ -307,7 +314,7 @@ def pre_process_maintained_schools_data(
 
         write_blob(
             raw_container,
-            f"{run_type}/{year}/maintained_schools_master_list.csv",
+            f"{run_type}/{year}/{master_list_filename}",
             master_list.to_csv(encoding="cp1252", index=False),
         )
 
@@ -315,7 +322,7 @@ def pre_process_maintained_schools_data(
 
     maintained_schools_data = get_blob(
         raw_container,
-        f"{run_type}/{year}/maintained_schools_master_list.csv",
+        f"{run_type}/{year}/{master_list_filename}",
         encoding="cp1252",
     )
 
@@ -417,13 +424,20 @@ def pre_process_bfr(run_id: str, year: int):
     :param run_id: unique identifier for processing
     :param year: financial year in question
     """
-    logger.info(f"Processing BFR SOFA data: default/{year}/BFR_SOFA_raw.csv")
+    bfr_sofa_schema = get_bfr_sofa_schema(year)
+    bfr_3y_schema = get_bfr_3y_schema(year)
+
+    logger.info(f"Processing BFR SOFA data: default/{year}/{bfr_sofa_schema.filename}")
     bfr_sofa = get_blob(
-        raw_container, f"default/{year}/BFR_SOFA_raw.csv", encoding="unicode-escape"
+        raw_container,
+        f"default/{year}/{bfr_sofa_schema.filename}",
+        encoding=bfr_sofa_schema.reader.encoding,
     )
-    logger.info(f"Processing BFR 3Y data: default/{year}/BFR_3Y_raw.csv")
+    logger.info(f"Processing BFR 3Y data: default/{year}/{bfr_3y_schema.filename}")
     bfr_3y = get_blob(
-        raw_container, f"default/{year}/BFR_3Y_raw.csv", encoding="unicode-escape"
+        raw_container,
+        f"default/{year}/{bfr_3y_schema.filename}",
+        encoding=bfr_3y_schema.reader.encoding,
     )
 
     # TODO: handle condition where this doesn't exist.
@@ -458,10 +472,11 @@ def pre_process_bfr(run_id: str, year: int):
         )
         logger.info(f"Academies Y2 preprocessed {year=} shape: {academies_y2.shape}")
 
+        bfr_sofa_y2_schema = get_bfr_sofa_schema(year - 2)
         if bfr_sofa_year_minus_two_file := try_get_blob(
             raw_container,
-            f"default/{year - 2}/BFR_SOFA_raw.csv",
-            encoding="unicode-escape",
+            f"default/{year - 2}/{bfr_sofa_y2_schema.filename}",
+            encoding=bfr_sofa_y2_schema.reader.encoding,
         ):
             bfr_sofa_year_minus_two = (
                 pd.read_csv(
@@ -499,10 +514,11 @@ def pre_process_bfr(run_id: str, year: int):
         )
         logger.info(f"Academies Y1 preprocessed {year=} shape: {academies_y1.shape}")
 
+        bfr_sofa_y1_schema = get_bfr_sofa_schema(year - 1)
         if bfr_sofa_year_minus_one_file := try_get_blob(
             raw_container,
-            f"default/{year - 1}/BFR_SOFA_raw.csv",
-            encoding="unicode-escape",
+            f"default/{year - 1}/{bfr_sofa_y1_schema.filename}",
+            encoding=bfr_sofa_y1_schema.reader.encoding,
         ):
             bfr_sofa_year_minus_one = (
                 pd.read_csv(
