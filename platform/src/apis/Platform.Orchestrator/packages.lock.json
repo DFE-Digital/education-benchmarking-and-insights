@@ -100,12 +100,12 @@
       },
       "Microsoft.Azure.Functions.Worker.Extensions.DurableTask": {
         "type": "Direct",
-        "requested": "[1.23.0, )",
-        "resolved": "1.23.0",
-        "contentHash": "Qx2EGwR72Om7zy6kNNhLtMahggJw9WkDXEzKAtUjaJqgpeXRjyIOrlFVKmgH9iqnrmlGpAsux2oVhm8uhsXLxg==",
+        "requested": "[1.24.0, )",
+        "resolved": "1.24.0",
+        "contentHash": "otbxz0nJIjGMdDHogrHNg402euCDtVfzj4eqcuepcXN9xHq4/Sb4YBhfIf50K7HIfFKZqSW1vWhe/2ZQckbYOg==",
         "dependencies": {
           "Grpc.Net.Client": "2.84.0",
-          "Microsoft.Azure.Functions.Worker.Core": "2.51.0",
+          "Microsoft.Azure.Functions.Worker.Core": "2.52.0",
           "Microsoft.Azure.Functions.Worker.Extensions.Abstractions": "1.3.0",
           "Microsoft.Bcl.Memory": "10.0.5",
           "Microsoft.DurableTask.Analyzers": "1.28.0",
